@@ -92,13 +92,17 @@
     const painelRecrutadores = document.getElementById('em-recruiter-panel');
     const painelRede = document.getElementById('em-network-panel');
 
-    if (!buscar || !lista || !mensagens || !chat ||
-        !notificacoes || !painelNotificacoes || !recrutadores ||
-        !rede || !painelRecrutadores || !painelRede) return;
+    if (!buscar || !lista || !mensagens) return;
+
+    const temAbas = Boolean(
+        chat && notificacoes && painelNotificacoes &&
+        recrutadores && rede && painelRecrutadores && painelRede
+    );
 
     const tipos = secao.querySelector('.em-tabs');
 
     function alternarNotificacoes(ativo) {
+        if (!temAbas) return;
         chat.classList.toggle('active', !ativo);
         notificacoes.classList.toggle('active', ativo);
 
@@ -120,8 +124,8 @@
         }
     }
 
-    chat.addEventListener('click', () => alternarNotificacoes(false));
-    notificacoes.addEventListener('click', () => alternarNotificacoes(true));
+    chat?.addEventListener('click', () => alternarNotificacoes(false));
+    notificacoes?.addEventListener('click', () => alternarNotificacoes(true));
 
     function normalizar(texto) {
         return texto.toLowerCase()
@@ -189,7 +193,7 @@
                 lista,
                 'bi-chat-left-text',
                 'Nenhuma conversa',
-                'Suas conversas com recrutadores aparecer\u00e3o aqui.'
+                temAbas ? 'Suas conversas com recrutadores aparecer\u00e3o aqui.' : 'Suas conversas com candidatos aparecer\u00e3o aqui.'
             );
         }
 
@@ -204,7 +208,7 @@
                 mensagens,
                 'bi-chat-dots',
                 'Selecione uma conversa',
-                'Acompanhe seus processos seletivos e converse com recrutadores.'
+                temAbas ? 'Acompanhe seus processos seletivos e converse com recrutadores.' : 'Acompanhe seus processos seletivos e converse com candidatos.'
             );
         } else if (texto === 'Nenhuma mensagem nesta conversa.') {
             estadoVazio(
