@@ -429,13 +429,92 @@ async function abrirPerfil(id) {
         conteudo.append(sobre, skills);
       }
 
+
       if (aba === 'Projetos') {
-        const bloco = criar('article', 'ei2-profile-card ei2-profile-block');
-        bloco.append(
-          criar('h2', '', 'Projetos'),
-          criar('p', '', 'Portfolio em desenvolvimento.')
+        const bloco = criar(
+          'article', 'ei2-profile-card ei2-profile-block'
         );
+
+        bloco.append(criar('h2', '', 'Projetos'));
+
+        const lista = criar('div', 'ei2-public-projects');
+
+        lista.append(
+          criar('p', '', 'Carregando projetos...')
+        );
+
+        bloco.append(lista);
         conteudo.append(bloco);
+
+        api(`/api/social/candidatos/${id}/projetos`)
+          .then(resultado => {
+            if (consulta !== consultaPerfil || !lista.isConnected)
+              return;
+
+            lista.replaceChildren();
+
+            const projetos = resultado.items || [];
+
+            if (!projetos.length) {
+              lista.append(
+                criar('p', '', 'Nenhum projeto cadastrado.')
+              );
+              return;
+            }
+
+            projetos.forEach(projeto => {
+              const item = criar(
+                'article', 'ei2-profile-card ei2-profile-block'
+              );
+
+              item.append(
+                criar('h3', '', projeto.titulo),
+                criar('p', '', projeto.categoria),
+                criar('p', '', projeto.descricao)
+              );
+
+              const tags = criar('div', 'tags');
+
+              String(projeto.tecnologias || '')
+                .split(',')
+                .map(t => t.trim())
+                .filter(Boolean)
+                .forEach(t => {
+                  tags.append(criar('span', 'tag', t));
+                });
+
+              item.append(tags);
+
+              try {
+                const url = new URL(projeto.url);
+
+                if (['http:', 'https:'].includes(url.protocol)) {
+                  const link = criar('a', '', 'Ver projeto');
+
+                  link.href = url.href;
+                  link.target = '_blank';
+                  link.rel = 'noopener noreferrer';
+                  link.style.display = 'inline-block';
+                  link.style.marginTop = '12px';
+                  link.style.color = 'var(--text-primary, #8b5cf6)';
+                  link.style.textDecoration = 'underline';
+
+                  item.append(link);
+                }
+              } catch {}
+
+              lista.append(item);
+            });
+
+          })
+          .catch(erro => {
+            if (consulta !== consultaPerfil || !lista.isConnected)
+              return;
+
+            lista.replaceChildren(
+              criar('p', '', erro.message)
+            );
+          });
       }
 
       if (aba === 'Formacao') {

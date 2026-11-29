@@ -798,6 +798,7 @@ function navigateTo(secao) {
         ? 'Perfil da Empresa'
         : 'Meu Perfil',
     vagas: 'Vagas Publicadas',
+    processos: 'Processos seletivos',
     candidatos: 'Candidatos — Ranking IA',
     'nova-vaga': 'Publicar Nova Vaga',
     projetos: 'Projetos',
@@ -978,6 +979,7 @@ async function loadCandidatoDashboard() {
   });
 
   await loadCandidatoStats();
+  ei2AtualizarEntrevistas();
   await carregarPerfilCandidato();
   await loadCandidaturas();
   await Promise.all([
@@ -2047,7 +2049,12 @@ function renderTopVagas(resultados) {
         </div>
 
         <div class="ei2-job-match"
-             style="color:${obterCorScore(vaga.match)}">
+             data-score-level="${
+               !avaliado ? 'neutral' :
+               obterScore(vaga.match) >= 80 ? 'high' :
+               obterScore(vaga.match) >= 60 ? 'medium' :
+               obterScore(vaga.match) >= 40 ? 'partial' : 'neutral'
+             }">
           ${avaliado
             ? escHtml(scoreTexto(vaga.match)) + ' match'
             : 'N&atilde;o avaliado'}
@@ -3222,9 +3229,52 @@ function abrirDetalhesCandidato(
 
   if (!modal || !corpo) return;
 
+
+  // EI2-STATUS-OPCOES-PERMITIDAS
   if (seletor) {
-    seletor.value = candidato.status || 'pendente';
+    const atual = candidato.status || 'pendente';
+
+    const transicoes = {
+      pendente: ['em_analise','reprovado'],
+      em_analise: ['entrevista','reprovado'],
+      entrevista: ['aprovado','reprovado'],
+      aprovado: [],
+      reprovado: []
+    };
+
+    const destinos = transicoes[atual] || [];
+
+    Array.from(seletor.options).forEach(opcao => {
+      const permitido =
+        opcao.value === atual ||
+        destinos.includes(opcao.value);
+
+      opcao.disabled = !permitido;
+      opcao.hidden = !permitido;
+    });
+
+    seletor.value = atual;
+    seletor.disabled = destinos.length === 0;
+
+    const salvar = document.getElementById(
+      'btn-salvar-status'
+    );
+
+    const atualizarBotao = () => {
+      if (salvar) {
+        salvar.disabled =
+          !destinos.includes(seletor.value);
+
+        salvar.title = destinos.length === 0
+          ? 'Candidatura finalizada'
+          : 'Salvar altera\u00e7\u00e3o de status';
+      }
+    };
+
+    seletor.onchange = atualizarBotao;
+    atualizarBotao();
   }
+
 
   const match = candidato.match || {};
 
@@ -3415,7 +3465,11 @@ function initCandidatoModal() {
 
       if (modal) modal.hidden = true;
 
-      if (currentVagaIdCandidatos) {
+      // EI2-PROCESSOS-PRESERVAR-NAVEGACAO
+      if (document.getElementById('section-processos')
+          ?.classList.contains('active')) {
+        // A tela de processos atualiza os dados ao fechar o modal.
+      } else if (currentVagaIdCandidatos) {
         await loadCandidatosVaga(
           currentVagaIdCandidatos
         );
@@ -5142,4 +5196,35 @@ function ei2AbrirDetalhesVaga(vaga, origem) {
   });
 
   dialog.showModal();
+}
+
+
+// EI2-FINAL-INTERVIEW-COUNT
+async function ei2AtualizarEntrevistas() {
+    const elemento = document.getElementById(
+        'ei2-final-interviews'
+    );
+
+    if (!elemento) return;
+
+    try {
+        const params = new URLSearchParams({
+            pagina: '1',
+            limite: '1',
+            situacao: 'entrevista',
+            com_metadados: 'true'
+        });
+
+        const dados = await apiFetch(
+            `${API.candidaturas}?${params}`
+        );
+
+        if (Number.isInteger(dados?.total)) {
+            elemento.textContent = dados.total;
+        } else {
+            elemento.textContent = '\u2014';
+        }
+    } catch {
+        elemento.textContent = '\u2014';
+    }
 }

@@ -12,14 +12,24 @@
   <link rel="stylesheet" href="/static/css/dashboard.css?v=13" />
 <link rel="stylesheet" href="/static/css/chat.css?v=2">
   <link rel="icon" type="image/svg+xml" href="/static/img/easyintern-logo.svg?v=2">
+<link rel="stylesheet" href="/static/css/easyintern2-empresa.css?v=9">
+<link rel="stylesheet" href="/static/css/easyintern2-ranking.css?v=2">
+<link rel="stylesheet" href="/static/css/easyintern2-processos.css?v=5">
+<link rel="stylesheet" href="/static/css/easyintern2-perfil-recrutador.css?v=1">
+<link rel="stylesheet" href="/static/css/easyintern2-mensagens.css?v=20261128-1">
+<link rel="stylesheet" href="/static/css/easyintern2-empresa-perfil.css?v=2">
+
+<link rel="stylesheet" href="/static/css/easyintern2-configuracoes.css?v=2">
+<link rel="stylesheet" href="/static/css/easyintern2-empresa-configuracoes.css?v=3">
+
 </head>
 <body class="dash-body" data-panel="empresa">
 
 <!-- ── Sidebar Zero-G ─────────────────────────────────────────────────────── -->
 <aside class="dash-sidebar" id="dash-sidebar">
   <div class="sidebar-brand">
-    <i class="bi bi-rocket-takeoff-fill brand-icon-sm"></i>
-    <span class="brand-name">EasyIntern</span>
+    <img class="ei2-empresa-logo" src="/static/img/easyintern-logo.svg" alt="">
+    <span class="brand-name">EasyIntern <b class="ep-brand-version">2.0</b></span>
   </div>
 
   <nav class="sidebar-nav" aria-label="Menu principal">
@@ -29,7 +39,7 @@
     </a>
     <a href="#" class="nav-item" data-section="vagas" id="nav-vagas">
       <i class="bi bi-briefcase-fill"></i>
-      <span>Vagas Publicadas</span>
+      <span>Vagas</span>
       <span class="nav-badge" id="badge-vagas">0</span>
     </a>
     <a href="#" class="nav-item" data-section="candidatos" id="nav-candidatos">
@@ -37,6 +47,12 @@
       <span>Candidatos</span>
       <span class="nav-badge ai">IA</span>
     </a>
+
+    <a href="#" class="nav-item" id="nav-processos">
+      <i class="bi bi-diagram-3"></i>
+      <span>Processos seletivos</span>
+    </a>
+
     <a href="#" class="nav-item" data-section="nova-vaga" id="nav-nova-vaga">
       <i class="bi bi-plus-circle-fill"></i>
       <span>Nova Vaga</span>
@@ -50,7 +66,7 @@
 
     <a href="#" class="nav-item" data-section="perfil" id="nav-perfil">
       <i class="bi bi-building"></i>
-      <span>Perfil da Empresa</span>
+      <span>Empresa</span>
     </a>
     <a href="#" class="nav-item" data-section="configuracoes" id="nav-configuracoes">
       <i class="bi bi-sliders"></i>
@@ -82,6 +98,14 @@
       <span class="dash-greeting" id="dash-greeting">Painel do Recrutador</span>
     </div>
     <div class="dash-header-actions">
+      <button type="button" id="header-theme-toggle"
+              class="theme-toggle"
+              aria-label="Alternar tema"
+              aria-pressed="false"
+              title="Alternar tema">
+          <i class="bi bi-moon-stars ei2-moon"></i>
+          <i class="bi bi-sun ei2-sun"></i>
+      </button>
       <button class="btn btn-primary btn-sm" id="btn-nova-vaga-header">
         <i class="bi bi-plus-lg"></i> Nova Vaga
       </button>
@@ -93,39 +117,119 @@
 
   <!-- ── Seção: Overview ──────────────────────────────────────────────────── -->
   <section class="dash-section active" id="section-overview">
+    <div class="ei2-empresa-hero" id="ei2-empresa-hero">
+        <div>
+            <span class="ei2-empresa-eyebrow">PAINEL DE RECRUTAMENTO</span>
+            <h1 id="ei2-empresa-saudacao">Bem-vindo!</h1>
+            <p>Gerencie suas vagas e acompanhe seus processos seletivos.</p>
+        </div>
+        <div class="ei2-empresa-hero-icon">
+            <i class="bi bi-building-check"></i>
+        </div>
+    </div>
     <div class="stats-grid" id="stats-grid">
-      <div class="stat-card draggable-card" draggable="true" data-widget-id="stat-total-vagas-card">
+      <div class="stat-card draggable-card" draggable="true" id="stat-total-vagas-card" data-widget-id="stat-total-vagas-card">
         <div class="drag-handle" title="Arrastar e reordenar"><i class="bi bi-grip-vertical"></i></div>
         <div class="stat-icon"><i class="bi bi-briefcase-fill"></i></div>
         <div class="stat-body nf nf-stat" data-number-flow-stat>
-          <number-flow class="nf-number stat-value" id="stat-total-vagas" data-stat-number>—</number-flow>
+          <span class="nf-number stat-value" id="stat-total-vagas" data-stat-number>—</span>
           <span class="stat-label">Total de Vagas</span>
         </div>
       </div>
-      <div class="stat-card accent-green draggable-card" draggable="true" data-widget-id="stat-vagas-abertas-card">
+      <div class="stat-card accent-green draggable-card" draggable="true" id="stat-vagas-abertas-card" data-widget-id="stat-vagas-abertas-card">
         <div class="drag-handle" title="Arrastar e reordenar"><i class="bi bi-grip-vertical"></i></div>
         <div class="stat-icon"><i class="bi bi-door-open-fill"></i></div>
         <div class="stat-body nf nf-stat" data-number-flow-stat>
-          <number-flow class="nf-number stat-value" id="stat-vagas-abertas" data-stat-number>—</number-flow>
+          <span class="nf-number stat-value" id="stat-vagas-abertas" data-stat-number>—</span>
           <span class="stat-label">Vagas Abertas</span>
         </div>
       </div>
-      <div class="stat-card accent-cyan draggable-card" draggable="true" data-widget-id="stat-total-candidatos-card">
+      <div class="stat-card accent-cyan draggable-card" draggable="true" id="stat-total-candidatos-card" data-widget-id="stat-total-candidatos-card">
         <div class="drag-handle" title="Arrastar e reordenar"><i class="bi bi-people-fill"></i></div>
         <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
         <div class="stat-body nf nf-stat" data-number-flow-stat>
-          <number-flow class="nf-number stat-value" id="stat-total-candidatos" data-stat-number>—</number-flow>
+          <span class="nf-number stat-value" id="stat-total-candidatos" data-stat-number>—</span>
           <span class="stat-label">Candidatos Recebidos</span>
         </div>
       </div>
-      <div class="stat-card accent-violet draggable-card" draggable="true" data-widget-id="stat-aprovados-card">
+      <div class="stat-card accent-violet draggable-card" draggable="true" id="stat-aprovados-card" data-widget-id="stat-aprovados-card">
         <div class="drag-handle" title="Arrastar e reordenar"><i class="bi bi-trophy-fill"></i></div>
         <div class="stat-icon"><i class="bi bi-trophy-fill"></i></div>
         <div class="stat-body nf nf-stat" data-number-flow-stat>
-          <number-flow class="nf-number stat-value" id="stat-aprovados" data-stat-number>—</number-flow>
+          <span class="nf-number stat-value" id="stat-aprovados" data-stat-number>—</span>
           <span class="stat-label">Aprovados</span>
         </div>
       </div>
+    </div>
+
+
+    <!-- EI2-EMPRESA-DASHBOARD-HIBRIDO -->
+    <div class="ep-insights-grid">
+
+        <article class="ep-insight-card">
+            <div class="ep-insight-header">
+                <div>
+                    <h3>Candidaturas por vaga</h3>
+                    <p>Acompanhe o interesse nas vagas publicadas.</p>
+                </div>
+                <i class="bi bi-bar-chart-line"></i>
+            </div>
+
+            <div id="ep-chart-vagas" aria-live="polite">
+                Carregando dados...
+            </div>
+        </article>
+
+        <article class="ep-insight-card">
+            <div class="ep-insight-header">
+                <div>
+                    <h3>A&ccedil;&otilde;es r&aacute;pidas</h3>
+                    <p>Gerencie seu recrutamento.</p>
+                </div>
+                <i class="bi bi-lightning-charge"></i>
+            </div>
+
+            <div class="ep-quick-actions">
+
+                <button type="button" id="ep-quick-publish">
+                    <i class="bi bi-plus-circle"></i>
+                    <div>
+                        <strong>Publicar nova vaga</strong>
+                        <small>Crie uma oportunidade</small>
+                    </div>
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+                <button type="button" id="ep-quick-candidates">
+                    <i class="bi bi-people"></i>
+                    <div>
+                        <strong>Ver candidatos</strong>
+                        <small>Consulte o ranking de IA</small>
+                    </div>
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+                <button type="button" id="ep-quick-jobs">
+                    <i class="bi bi-briefcase"></i>
+                    <div>
+                        <strong>Gerenciar vagas</strong>
+                        <small>Acompanhe suas publica&ccedil;&otilde;es</small>
+                    </div>
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+                <button type="button" id="ep-quick-chat">
+                    <i class="bi bi-chat-dots"></i>
+                    <div>
+                        <strong>Mensagens</strong>
+                        <small>Converse com candidatos</small>
+                    </div>
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+            </div>
+        </article>
+
     </div>
 
     <!-- Tabela de Vagas Abertas -->
@@ -350,40 +454,82 @@
   </section>
 
   <!-- ── Seção: Perfil da Empresa ────────────────────────────────────────── -->
-  <section class="dash-section" id="section-perfil">
-    <div class="perfil-layout">
-      <div class="glass-card perfil-card">
-        <div class="perfil-avatar-wrap">
-          <div class="perfil-avatar-lg" aria-hidden="true">
-            <i class="bi bi-building"></i>
-          </div>
-          <h2 class="perfil-nome" id="empresa-perfil-nome">Carregando...</h2>
-          <span class="perfil-nivel-tag" id="empresa-perfil-setor">Carregando...</span>
-        </div>
-        <div class="perfil-info-list" id="empresa-info-list">
-              <div class="perfil-info-list" id="empresa-info-list">
-                <div class="perfil-info-item">Carregando informações...</div>
-              </div>
-        </div>
+
+<section class="dash-section" id="section-perfil">
+
+  <div class="cep-heading">
+    <h1>Perfil da empresa</h1>
+    <p>Gerencie a identidade e as informa&ccedil;&otilde;es da sua organiza&ccedil;&atilde;o.</p>
+  </div>
+
+  <div class="cep-hero">
+    <div class="cep-banner"></div>
+
+    <div class="cep-identity">
+      <div class="cep-avatar">
+        <i class="bi bi-building" aria-hidden="true"></i>
       </div>
-      <div class="glass-card perfil-area-card">
-        <div class="card-header">
-          <h3><i class="bi bi-info-circle-fill"></i> Sobre a Empresa</h3>
-        </div>
-        <div class="card-body">
-          <p class="perfil-area" id="empresa-perfil-descricao">Carregando descrição...</p>
-          <p class="perfil-hint">As informações da sua organização são integradas às vagas recomendadas para gerar compatibilidade com os candidatos.</p>
-        </div>
+
+      <div class="cep-name">
+        <h2 id="empresa-perfil-nome">Carregando...</h2>
+        <span id="empresa-perfil-setor" class="cep-tag">
+          Carregando...
+        </span>
       </div>
-    </div>
-    <!-- MARCO_P2_TOGGLE_PERFIL_V1 -->
-    <div style="margin-top:18px">
-      <button type="button" id="btn-abrir-edicao-empresa" class="btn btn-primary"
-              aria-controls="painel-editar-perfil-empresa" aria-expanded="false">
-        <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar perfil
+
+      <button type="button"
+              id="btn-abrir-edicao-empresa"
+              class="btn btn-primary"
+              aria-controls="painel-editar-perfil-empresa"
+              aria-expanded="false">
+        <i class="bi bi-pencil-square"></i>
+        Editar perfil
       </button>
     </div>
-    <!-- MARCO_P2_PERFIL_EMPRESA_V1 -->
+  </div>
+
+  <div class="cep-grid">
+
+    <article class="cep-card">
+      <h3>
+        <i class="bi bi-info-circle"></i>
+        Sobre a empresa
+      </h3>
+
+      <div class="cep-content">
+        <p id="empresa-perfil-descricao">
+          Carregando descri&ccedil;&atilde;o...
+        </p>
+
+        <div class="cep-notice">
+          <i class="bi bi-lightbulb"></i>
+          <p>
+            As informa&ccedil;&otilde;es da sua organiza&ccedil;&atilde;o
+            ajudam a identificar candidatos compat&iacute;veis
+            com suas oportunidades.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <article class="cep-card">
+      <h3>
+        <i class="bi bi-building"></i>
+        Informa&ccedil;&otilde;es empresariais
+      </h3>
+
+      <div class="cep-content">
+        <div class="perfil-info-list" id="empresa-info-list">
+          <div class="perfil-info-item">
+            Carregando informa&ccedil;&otilde;es...
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <!-- MARCO_P2_PERFIL_EMPRESA_V1 -->
     <div id="painel-editar-perfil-empresa" class="glass-card dash-card" style="margin-top:18px;max-width:850px;display:none">
       <div class="card-header"><h3><i class="bi bi-pencil-square"></i> Editar dados da empresa</h3></div>
       <form class="card-body form-vaga" id="form-editar-perfil-empresa">
@@ -400,7 +546,73 @@
     </div>
   </section>
 
-  <section class="dash-section" id="section-configuracoes">
+
+<section class="dash-section" id="section-configuracoes">
+
+  <div class="es-heading">
+    <h1>Configura&ccedil;&otilde;es</h1>
+    <p>Personalize sua experi&ecirc;ncia no EasyIntern.</p>
+  </div>
+
+  <div class="es-layout">
+
+    <div class="es-menu" aria-label="Categorias de configuracao">
+
+      <button type="button" data-es-tab="aparencia">
+        <i class="bi bi-palette"></i>
+        <span class="es-option-text">
+          <strong>Apar&ecirc;ncia</strong>
+          <small>Tema claro ou escuro</small>
+        </span>
+        <i class="bi bi-chevron-right es-option-arrow"></i>
+      </button>
+
+      <button type="button" data-es-tab="dashboard">
+        <i class="bi bi-grid"></i>
+        <span class="es-option-text">
+          <strong>Dashboard</strong>
+          <small>Personaliza&ccedil;&atilde;o do painel empresarial</small>
+        </span>
+        <i class="bi bi-chevron-right es-option-arrow"></i>
+      </button>
+
+    </div>
+
+    <button type="button" class="es-back" hidden>
+      <i class="bi bi-arrow-left"></i>
+      Voltar para configura&ccedil;&otilde;es
+    </button>
+
+    <div class="es-content" hidden>
+
+      <div class="es-panel" data-es-panel="aparencia" hidden>
+        <h2>Apar&ecirc;ncia</h2>
+        <p>Escolha o tema de sua prefer&ecirc;ncia.</p>
+
+        <div class="es-theme-grid">
+          <button type="button" class="es-theme" data-es-theme="light">
+            <div class="es-preview es-preview-light">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="es-theme-label">
+              <i class="bi bi-sun"></i> Tema claro
+              <i class="bi bi-check-circle-fill es-selected"></i>
+            </span>
+          </button>
+
+          <button type="button" class="es-theme" data-es-theme="dark">
+            <div class="es-preview es-preview-dark">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="es-theme-label">
+              <i class="bi bi-moon-stars"></i> Tema escuro
+              <i class="bi bi-check-circle-fill es-selected"></i>
+            </span>
+          </button>
+        </div>
+
+        <div id="es-theme-original" hidden>
+
     <div class="glass-card dash-card settings-card">
       <div class="card-header">
         <h3><i class="bi bi-palette2"></i> Aparência</h3>
@@ -419,7 +631,15 @@
     </div>
 
     <!-- Área de Configurações: Editar Dashboards -->
-    <div class="glass-card dash-card edit-dashboards-card" id="card-editar-dashboards">
+
+        </div>
+      </div>
+
+      <div class="es-panel" data-es-panel="dashboard" hidden>
+        <h2>Dashboard</h2>
+        <p>Personalize a visualiza&ccedil;&atilde;o dos seus indicadores.</p>
+        <div class="es-divider"></div>
+<div class="glass-card dash-card edit-dashboards-card" id="card-editar-dashboards">
       <div class="card-header">
         <h3><i class="bi bi-sliders2"></i> Editar dashboards</h3>
         <span class="drag-instruction-badge"><i class="bi bi-arrows-move"></i> Arrastar e Soltar ativado no painel</span>
@@ -541,14 +761,41 @@
         </div>
       </div>
     </div>
-  </section>
+
+      </div>
+    </div>
+  </div>
+</section>
 
 
 <section class="dash-section" id="section-chat">
+  <div class="em-heading">
+    <h1>Mensagens</h1>
+    <p>Gerencie suas conversas com candidatos.</p>
+  </div>
+
+  <div class="ec-main-tabs">
+    <button type="button" class="active" aria-pressed="true">
+      <i class="bi bi-chat-dots"></i> Chat
+    </button>
+  </div>
+
+  <div class="em-tabs">
+    <button type="button" class="em-tab active" aria-pressed="true">
+      <i class="bi bi-people"></i> Candidatos
+    </button>
+  </div>
+
   <div class="ei-chat-layout">
     <aside class="ei-chat-sidebar">
       <h2>Conversas</h2>
       <button type="button" id="chat-atualizar">Atualizar conversas</button>
+      <div class="ec-search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" id="ec-search-conversations"
+               aria-label="Pesquisar conversas"
+               placeholder="Buscar conversas...">
+      </div>
       <div id="chat-conversas" aria-label="Conversas dispon?veis">
         Carregando conversas...
       </div>
@@ -598,6 +845,93 @@
   </div>
 </section>
 
+
+<section class="dash-section" id="section-processos">
+
+    <div class="er-hero">
+        <div>
+            <span class="er-eyebrow">GEST&Atilde;O DE RECRUTAMENTO</span>
+            <h2>Processos seletivos</h2>
+            <p>Acompanhe a evolu&ccedil;&atilde;o das candidaturas.</p>
+        </div>
+        <div class="er-hero-icon">
+            <i class="bi bi-diagram-3"></i>
+        </div>
+    </div>
+
+    <div class="ps-selector">
+        <label for="ps-vaga">Selecione uma vaga</label>
+        <div class="ps-selector-row">
+            <select id="ps-vaga" class="field-input field-select">
+                <option value="">Selecione uma vaga</option>
+            </select>
+
+            <button type="button" id="ps-atualizar">
+                <i class="bi bi-arrow-clockwise"></i> Atualizar
+            </button>
+        </div>
+    </div>
+
+    <div class="ps-stats">
+        <div class="ps-stat">
+            <i class="bi bi-clock"></i>
+            <div><strong id="ps-pendentes">&mdash;</strong><span>Pendentes</span></div>
+        </div>
+        <div class="ps-stat">
+            <i class="bi bi-search"></i>
+            <div><strong id="ps-analise">&mdash;</strong><span>Em an&aacute;lise</span></div>
+        </div>
+        <div class="ps-stat">
+            <i class="bi bi-calendar-event"></i>
+            <div><strong id="ps-entrevistas">&mdash;</strong><span>Entrevistas</span></div>
+        </div>
+        <div class="ps-stat">
+            <i class="bi bi-check-circle"></i>
+            <div><strong id="ps-finalizados">&mdash;</strong><span>Finalizados</span></div>
+        </div>
+    </div>
+
+    <div class="ps-results">
+        <div class="ps-results-header">
+            <h3>Candidaturas</h3>
+
+<p class="ps-drag-hint">
+    <i class="bi bi-arrows-move"></i>
+    Arraste os candidatos entre as colunas ou utilize o bot&atilde;o Gerenciar.
+</p>
+
+
+<p class="ps-drag-hint-mobile">
+    <i class="bi bi-info-circle"></i>
+    Utilize o bot&atilde;o Gerenciar para atualizar
+    a etapa de cada candidatura.
+</p>
+
+<div class="ps-filtros" id="ps-filtros">
+                <button type="button" class="active" data-ps-filter="todos">Todas</button>
+                <button type="button" data-ps-filter="pendente">Pendentes</button>
+                <button type="button" data-ps-filter="em_analise">Em an&aacute;lise</button>
+                <button type="button" data-ps-filter="entrevista">Entrevistas</button>
+                <button type="button" data-ps-filter="aprovado">Aprovadas</button>
+                <button type="button" data-ps-filter="reprovado">Reprovadas</button>
+            </div>
+        </div>
+
+        <div id="ps-lista" aria-live="polite">
+            <div class="ps-empty">
+                <i class="bi bi-diagram-3"></i>
+                <p>Selecione uma vaga para acompanhar suas candidaturas.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="er-disclaimer">
+        <i class="bi bi-info-circle"></i>
+        <span>As etapas representam a situa&ccedil;&atilde;o atual da candidatura, e n&atilde;o um hist&oacute;rico de eventos. Combine os detalhes de entrevistas pelo chat.</span>
+    </div>
+
+</section>
+
 </main>
 
 <!-- ── Modal: Candidato Detalhe ───────────────────────────────────────────── -->
@@ -637,7 +971,14 @@
 
 <!-- Maxwell Barvian's NumberFlow custom element -->
 <script type="module" src="https://esm.sh/number-flow"></script>
-<script src="/static/js/dashboard.js?v=15"></script>
+<script src="/static/js/dashboard.js?v=20261128-17"></script>
 <script defer src="/static/js/chat.js?v=4"></script>
+<script src="/static/js/easyintern2-empresa.js?v=9"></script>
+<script src="/static/js/easyintern2-vaga-wizard.js?v=2"></script>
+<script src="/static/js/easyintern2-ranking.js?v=2"></script>
+<script src="/static/js/easyintern2-processos.js?v=4"></script>
+<script src="/static/js/easyintern2-perfil-recrutador.js?v=1"></script>
+<script defer src="/static/js/easyintern2-mensagens.js?v=20261128-1"></script>
+<script defer src="/static/js/easyintern2-empresa-configuracoes.js?v=1"></script>
 </body>
 </html>

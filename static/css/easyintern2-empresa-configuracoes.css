@@ -1,0 +1,120 @@
+
+#section-configuracoes .carousel-suboptions,
+#section-configuracoes .carousel-chip {
+    background: var(--es-surface) !important;
+    border-color: var(--es-border) !important;
+    color: var(--es-text) !important;
+}
+
+#section-configuracoes .carousel-chip.active {
+    background: var(--es-selected) !important;
+    border-color: #7c3aed !important;
+    color: var(--es-accent) !important;
+}
+
+#section-configuracoes .carousel-suboptions-title,
+#section-configuracoes .mode-check,
+#section-configuracoes .edit-dash-mode-header i,
+#section-configuracoes .carousel-chip i {
+    color: var(--es-accent) !important;
+}
+
+#section-configuracoes .edit-dash-mode-header {
+    color: var(--es-text) !important;
+}
+
+#section-configuracoes .edit-dash-toggle-label {
+    color: var(--es-text) !important;
+}
+
+#section-configuracoes .edit-dash-toggle-item {
+    min-height: 44px;
+}
+
+#section-configuracoes .edit-dash-block {
+    padding: 16px;
+}
+
+#section-configuracoes .edit-dash-mode-selector {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 12px;
+}
+
+#section-configuracoes .edit-dash-mode-card {
+    cursor: pointer;
+}
+
+#section-configuracoes .badge-auto-stats {
+    color: var(--es-muted) !important;
+}
+
+#section-configuracoes .edit-dash-actions {
+    border-color: var(--es-border);
+}
+
+#section-configuracoes .edit-dash-switch input:focus-visible
++ .edit-dash-slider {
+    outline: 2px solid #7c3aed;
+    outline-offset: 3px;
+}
+
+@media(max-width:600px) {
+    #section-configuracoes .edit-dash-mode-selector {
+        grid-template-columns: minmax(0,1fr);
+    }
+
+    #section-configuracoes .edit-dash-block {
+        padding: 12px;
+        min-width: 0;
+    }
+
+    #section-configuracoes .carousel-model-chips {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    #section-configuracoes #btn-reset-dash-order {
+        width: 100%;
+        white-space: normal;
+    }
+}
+
+
+/* EI2-CAROUSEL-VISUAL-FIX */
+
+body[data-panel="empresa"] .carousel-dot.active {
+    background: #7c3aed !important;
+    box-shadow: 0 0 8px #7c3aed55 !important;
+}
+
+#section-configuracoes .mode-check::before {
+    content: "\f28a" !important;
+    font-family: "bootstrap-icons" !important;
+}
+
+#section-configuracoes .edit-dash-mode-card.active
+.mode-check::before {
+    content: "\f26a" !important;
+}
+
+#section-configuracoes .carousel-chip {
+    box-shadow: none !important;
+}
+
+#section-configuracoes .carousel-chip.active {
+    background: var(--es-selected) !important;
+    border-color: #7c3aed !important;
+    color: var(--es-accent) !important;
+    box-shadow: 0 2px 8px #7c3aed30 !important;
+}
+
+#section-configuracoes .carousel-chip:hover {
+    border-color: #7c3aed !important;
+    box-shadow: none !important;
+}
+
+#section-configuracoes .carousel-chip:focus-visible {
+    outline: 2px solid #7c3aed !important;
+    outline-offset: 2px;
+}

@@ -8,15 +8,112 @@
     const dialog = $('ep-dialog');
     const form = $('ep-form');
 
-    function chaveUsuario() {
+
+    // EI2-PORTFOLIO-API
+
+    const API = '/api/social/meus-projetos';
+
+    let projetos = [];
+    let editando = null;
+    let carregado = false;
+    let ocupado = false;
+
+    function obterToken() {
+        return localStorage.getItem('easyintern_token') ||
+               localStorage.getItem('ag_token');
+    }
+
+    async function requisicao(caminho = '', metodo = 'GET', dados) {
+        const token = obterToken();
+
+        if (!token) {
+            throw new Error('Sessao indisponivel. Entre novamente.');
+        }
+
+        const opcoes = {
+            method: metodo,
+            headers: {
+                'Authorization': 'Bearer ' + token,
+                'Content-Type': 'application/json'
+            }
+        };
+
+        if (dados !== undefined) {
+            opcoes.body = JSON.stringify(dados);
+        }
+
+        const resposta = await fetch(API + caminho, opcoes);
+
+        const resultado = await resposta.json().catch(() => ({}));
+
+        if (!resposta.ok) {
+            const detalhe = resultado.detail;
+
+            throw new Error(
+                typeof detalhe === 'string'
+                    ? detalhe
+                    : 'Nao foi possivel concluir a operacao.'
+            );
+        }
+
+        return resultado;
+    }
+
+    function definirOcupado(valor) {
+        ocupado = valor;
+
+        $('ep-add').disabled = valor || !carregado;
+        $('ep-first').disabled = valor || !carregado;
+
+        form.querySelectorAll('button[type="submit"]')
+            .forEach(b => b.disabled = valor || !carregado);
+
+        grid.querySelectorAll('button')
+            .forEach(b => b.disabled = valor);
+    }
+
+    async function carregarProjetos() {
+        definirOcupado(true);
+
         try {
-            const token =
-                localStorage.getItem('easyintern_token') ||
-                localStorage.getItem('ag_token');
+            const resultado = await requisicao();
 
-            if (!token) return null;
+            projetos = resultado.items || [];
+            carregado = true;
 
-            let payload = token.split('.')[1]
+            renderizar();
+            atualizarImportacao();
+
+        } catch (erro) {
+            carregado = false;
+            grid.replaceChildren();
+
+            $('ep-empty').hidden = true;
+
+            const mensagem = criar(
+                'p', '', erro.message
+            );
+
+            const tentar = criar(
+                'button', 'ep-secondary', 'Tentar novamente'
+            );
+
+            tentar.type = 'button';
+            tentar.onclick = carregarProjetos;
+
+            grid.append(mensagem, tentar);
+
+        } finally {
+            definirOcupado(false);
+        }
+    }
+
+
+    // EI2-IMPORTAR-PROJETOS
+
+    function chaveAntiga() {
+        try {
+            let payload = obterToken().split('.')[1]
                 .replace(/-/g, '+')
                 .replace(/_/g, '/');
 
@@ -27,43 +124,135 @@
             const dados = JSON.parse(atob(payload));
             const id = dados.id_usuario ?? dados.user_id ?? dados.sub;
 
-            return id == null
-                ? null
-                : 'ei2_portfolio_' + encodeURIComponent(String(id));
+            return id == null ? null :
+                'ei2_portfolio_' + encodeURIComponent(String(id));
+
         } catch {
             return null;
         }
     }
 
-    const chave = chaveUsuario();
+    function dadosAntigos() {
+        try {
+            const chave = chaveAntiga();
 
-    let projetos = [];
-    let editando = null;
+            if (!chave) return [];
 
-    try {
-        if (chave) {
             const dados = JSON.parse(
                 localStorage.getItem(chave) || '[]'
             );
 
-            if (Array.isArray(dados)) projetos = dados;
-        }
-    } catch {}
+            return Array.isArray(dados) ? dados : [];
 
-    function salvar(dados) {
-        if (!chave) {
-            alert('Nao foi possivel identificar sua conta.');
-            return false;
-        }
-
-        try {
-            localStorage.setItem(chave, JSON.stringify(dados));
-            projetos = dados;
-            return true;
         } catch {
-            alert('Nao foi possivel salvar o projeto.');
-            return false;
+            return [];
         }
+    }
+
+    function dadosProjeto(p) {
+        return {
+            titulo: String(p.titulo || '').trim(),
+            categoria: String(p.categoria || '').trim(),
+            descricao: String(p.descricao || '').trim(),
+            tecnologias: String(p.tecnologias || '').trim(),
+            url: String(p.url || '').trim()
+        };
+    }
+
+    function jaImportado(p) {
+        const dados = JSON.stringify(dadosProjeto(p));
+
+        return projetos.some(
+            atual => JSON.stringify(dadosProjeto(atual)) === dados
+        );
+    }
+
+    function atualizarImportacao() {
+        document.getElementById('ep-importar')?.remove();
+
+        const chave = chaveAntiga();
+
+        if (!chave || !carregado) return;
+
+        if (localStorage.getItem(chave + '_importado') === '1')
+            return;
+
+        const antigos = dadosAntigos();
+
+        if (!antigos.length) return;
+
+        const botao = criar(
+            'button',
+            'ep-secondary',
+            'Importar projetos antigos'
+        );
+
+        botao.id = 'ep-importar';
+        botao.type = 'button';
+        botao.style.margin = '8px';
+
+        $('ep-add').after(botao);
+
+        botao.onclick = async () => {
+            if (ocupado || !carregado) return;
+
+            if (!confirm(
+                'Importar seus projetos antigos? Eles poderao '
+                + 'ser vistos por outros candidatos se seu '
+                + 'perfil estiver publico.'
+            )) return;
+
+            definirOcupado(true);
+            botao.disabled = true;
+
+            let importados = 0;
+            let ignorados = 0;
+            let falhas = 0;
+
+            try {
+                const resultado = await requisicao();
+                projetos = resultado.items || [];
+
+                for (const antigo of antigos) {
+                    if (jaImportado(antigo)) {
+                        ignorados++;
+                        continue;
+                    }
+
+                    try {
+                        const salvo = await requisicao(
+                            '', 'POST', dadosProjeto(antigo)
+                        );
+
+                        projetos.unshift(salvo);
+                        importados++;
+
+                    } catch {
+                        falhas++;
+                    }
+                }
+
+                if (!falhas) {
+                    localStorage.setItem(
+                        chave + '_importado', '1'
+                    );
+                }
+
+                alert(
+                    'Importados: ' + importados +
+                    '\nJa existentes: ' + ignorados +
+                    '\nFalhas: ' + falhas
+                );
+
+            } catch (erro) {
+                alert(erro.message);
+
+            } finally {
+                definirOcupado(false);
+                renderizar();
+                atualizarImportacao();
+            }
+        };
     }
 
     function criar(tag, classe, texto) {
@@ -91,6 +280,7 @@
     }
 
     function abrir(projeto = null) {
+        if (ocupado || !carregado) return;
         editando = projeto ? projeto.id : null;
 
         form.reset();
@@ -176,11 +366,25 @@
             const excluir = criar('button', 'ep-secondary', 'Excluir');
             excluir.type = 'button';
 
-            excluir.onclick = () => {
+            excluir.onclick = async () => {
+                if (ocupado || !carregado) return;
+
                 if (!confirm('Excluir este projeto?')) return;
 
-                if (salvar(projetos.filter(x => x.id !== p.id))) {
+                definirOcupado(true);
+
+                try {
+                    await requisicao('/' + p.id, 'DELETE');
+
+                    projetos = projetos.filter(x => x.id !== p.id);
+
                     renderizar();
+
+                } catch (erro) {
+                    alert(erro.message);
+
+                } finally {
+                    definirOcupado(false);
                 }
             };
 
@@ -194,10 +398,14 @@
     $('ep-add').onclick = () => abrir();
     $('ep-first').onclick = () => abrir();
     $('ep-cancel').onclick = () => dialog.close();
-    $('ep-search').oninput = renderizar;
+    $('ep-search').oninput = () => {
+        if (carregado) renderizar();
+    };
 
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
         e.preventDefault();
+
+        if (ocupado || !carregado) return;
 
         const url = $('ep-url').value.trim();
 
@@ -207,7 +415,6 @@
         }
 
         const projeto = {
-            id: editando || crypto.randomUUID(),
             titulo: $('ep-title').value.trim(),
             categoria: $('ep-category').value,
             descricao: $('ep-description').value.trim(),
@@ -220,15 +427,32 @@
             return;
         }
 
-        const novos = editando
-            ? projetos.map(p => p.id === editando ? projeto : p)
-            : [projeto, ...projetos];
 
-        if (salvar(novos)) {
+        definirOcupado(true);
+
+        try {
+            const idAtual = editando;
+
+            const salvo = await requisicao(
+                idAtual ? '/' + idAtual : '',
+                idAtual ? 'PATCH' : 'POST',
+                projeto
+            );
+
+            projetos = idAtual
+                ? projetos.map(p => p.id === idAtual ? salvo : p)
+                : [salvo, ...projetos];
+
             dialog.close();
             renderizar();
+
+        } catch (erro) {
+            alert(erro.message);
+
+        } finally {
+            definirOcupado(false);
         }
     });
 
-    renderizar();
+    carregarProjetos();
 })();
