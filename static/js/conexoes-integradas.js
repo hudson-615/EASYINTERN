@@ -349,43 +349,175 @@ async function abrirPerfil(id) {
 
     const acoes = criar('div', 'ei2-profile-actions');
 
-    const seguir = criar('button', 'ei2-follow-btn', '\u002b Seguir');
-    const mensagem = criar(
-      'button', 'ei2-message-btn', '\u2709 Mensagem'
+
+    // EI2-CONEXOES-API
+
+    const seguir = criar(
+        'button', 'ei2-follow-btn', 'Carregando...'
     );
 
-    [seguir, mensagem].forEach(btn => {
-      btn.type = 'button';
-      btn.disabled = true;
-      btn.title = 'Funcionalidade em desenvolvimento';
-    });
+    const mensagem = criar(
+        'button', 'ei2-message-btn', '\u2709 Mensagem'
+    );
 
-    acoes.append(seguir, mensagem);
+    seguir.type = 'button';
+    seguir.disabled = true;
 
+    mensagem.type = 'button';
+    mensagem.disabled = true;
+    mensagem.title = 'Chat profissional em desenvolvimento';
 
-    // EI2-GABRIEL-SOCIAL-ACTIONS
+    const recusar = criar(
+        'button', 'ei2-message-btn', 'Recusar'
+    );
+
+    recusar.type = 'button';
+    recusar.hidden = true;
+
+    acoes.append(seguir, recusar, mensagem);
 
     const rede = criar('div', 'ei2-network-stats');
 
-    ['Seguidores', 'Seguindo'].forEach(rotulo => {
-        const item = criar('button', 'ei2-network-stat');
-        item.type = 'button';
-        item.disabled = true;
-        item.title = 'Disponivel apos integracao com o servidor';
-
-        item.append(
-            criar('strong', '', '\u2014'),
-            criar('span', '', rotulo)
-        );
-
-        rede.append(item);
-    });
-
     const avisoSocial = criar(
-        'p',
-        'ei2-social-status',
-        'Recursos de conexao em desenvolvimento.'
+        'p', 'ei2-social-status', ''
     );
+
+    let conexaoAtual = null;
+    let ocupado = false;
+
+    async function carregarConexao() {
+        seguir.disabled = true;
+        recusar.disabled = true;
+
+        try {
+            const resultado = await api(
+                '/api/social/conexoes'
+            );
+
+            if (consulta !== consultaPerfil) return;
+
+            conexaoAtual = (resultado.items || []).find(
+                c => Number(c.id_candidato) === Number(id)
+            ) || null;
+
+            atualizarConexao();
+
+        } catch (erro) {
+            seguir.textContent = 'Indisponivel';
+            avisoSocial.textContent = erro.message;
+        }
+    }
+
+    function atualizarConexao() {
+        seguir.disabled = ocupado;
+        recusar.disabled = ocupado;
+        recusar.hidden = true;
+
+        if (!conexaoAtual) {
+            seguir.textContent = '+ Conectar';
+            avisoSocial.textContent =
+                'Envie uma solicitacao de conexao.';
+            return;
+        }
+
+        if (conexaoAtual.status === 'aceita') {
+            seguir.textContent = 'Remover conexao';
+            avisoSocial.textContent =
+                'Voces estao conectados.';
+            return;
+        }
+
+        if (conexaoAtual.status === 'recusada') {
+            seguir.textContent = 'Remover solicitacao';
+            avisoSocial.textContent =
+                'Solicitacao recusada.';
+            return;
+        }
+
+        if (conexaoAtual.direcao === 'recebida') {
+            seguir.textContent = 'Aceitar conexao';
+            recusar.hidden = false;
+            avisoSocial.textContent =
+                'Este candidato enviou uma solicitacao.';
+        } else {
+            seguir.textContent = 'Cancelar solicitacao';
+            avisoSocial.textContent =
+                'Aguardando resposta do candidato.';
+        }
+    }
+
+    async function alterarConexao(method, status) {
+        if (ocupado) return;
+
+        ocupado = true;
+        seguir.disabled = true;
+        recusar.disabled = true;
+
+        try {
+            const base = '/api/social/conexoes';
+
+            const url = method === 'POST'
+                ? base
+                : base + '/' + conexaoAtual.id_conexao;
+
+            const options = {method};
+
+            if (method !== 'DELETE') {
+                options.headers = {
+                    'Content-Type': 'application/json'
+                };
+
+                options.body = JSON.stringify(
+                    method === 'POST'
+                        ? {id_candidato: Number(id)}
+                        : {status}
+                );
+            }
+
+            await api(url, options);
+
+            if (consulta !== consultaPerfil) return;
+
+            aviso('Conexao atualizada com sucesso.');
+
+        } catch (erro) {
+            aviso(erro.message);
+
+        } finally {
+            ocupado = false;
+
+            if (consulta === consultaPerfil) {
+                await carregarConexao();
+            }
+        }
+    }
+
+    seguir.onclick = () => {
+        if (!conexaoAtual) {
+            alterarConexao('POST');
+            return;
+        }
+
+        if (
+            conexaoAtual.status === 'pendente' &&
+            conexaoAtual.direcao === 'recebida'
+        ) {
+            alterarConexao('PATCH', 'aceita');
+            return;
+        }
+
+        if (confirm('Deseja remover esta conexao ou solicitacao?')) {
+            alterarConexao('DELETE');
+        }
+    };
+
+    recusar.onclick = () => {
+        if (confirm('Deseja recusar esta solicitacao?')) {
+            alterarConexao('PATCH', 'recusada');
+        }
+    };
+
+    carregarConexao();
 
     info.append(
         avatar, nome, curso, local, rede, acoes, avisoSocial
@@ -646,6 +778,178 @@ $("profileVisibility").onclick = alterarPrivacidade;
 
 carregarPrivacidade();
 pesquisar();
+
+// EI2-CENTRAL-CONEXOES
+
+function instalarCentralConexoes() {
+    const grid = $("peopleGrid");
+
+    if (!grid) return;
+
+    const central = criar("section", "person");
+    central.style.marginBottom = "20px";
+
+    const titulo = criar("h3", "", "Minha rede");
+
+    const atualizar = criar(
+        "button", "outline", "Atualizar solicitacoes"
+    );
+
+    atualizar.type = "button";
+
+    const lista = criar("div");
+
+    central.append(titulo, atualizar, lista);
+    grid.before(central);
+
+    async function carregar() {
+        atualizar.disabled = true;
+
+        try {
+            const dados = await api("/api/social/conexoes");
+            const items = dados.items || [];
+
+            const recebidas = items.filter(
+                c => c.status === "pendente" &&
+                     c.direcao === "recebida"
+            );
+
+            const enviadas = items.filter(
+                c => c.status === "pendente" &&
+                     c.direcao === "enviada"
+            );
+
+            const aceitas = items.filter(
+                c => c.status === "aceita"
+            );
+
+            const recusadas = items.filter(
+                c => c.status === "recusada"
+            );
+
+            lista.replaceChildren();
+
+            lista.append(criar(
+                "p", "meta",
+                `${aceitas.length} conexoes | ` +
+                `${recebidas.length} recebidas | ` +
+                `${enviadas.length} enviadas`
+            ));
+
+            function grupo(nome, registros) {
+                const bloco = criar("div");
+                bloco.style.marginTop = "16px";
+
+                bloco.append(criar("h3", "", nome));
+
+                if (!registros.length) {
+                    bloco.append(criar(
+                        "p", "meta", "Nenhum registro."
+                    ));
+                }
+
+                registros.forEach(c => {
+                    const item = criar("article", "person");
+                    item.style.marginTop = "8px";
+
+                    item.append(criar(
+                        "h3", "",
+                        c.nome_completo || "Perfil indisponivel"
+                    ));
+
+                    const acoes = criar("div", "actions");
+
+                    function botao(texto, metodo, status) {
+                        const b = criar(
+                            "button", "outline", texto
+                        );
+
+                        b.type = "button";
+
+                        b.onclick = async () => {
+                            if (metodo === "DELETE" &&
+                                !confirm("Confirma a remocao?"))
+                                return;
+
+                            acoes.querySelectorAll("button")
+                                .forEach(x => x.disabled = true);
+
+                            try {
+                                const op = {method: metodo};
+
+                                if (metodo === "PATCH") {
+                                    op.headers = {
+                                        "Content-Type":
+                                            "application/json"
+                                    };
+
+                                    op.body = JSON.stringify({
+                                        status
+                                    });
+                                }
+
+                                await api(
+                                    "/api/social/conexoes/" +
+                                    c.id_conexao,
+                                    op
+                                );
+
+                                aviso("Conexao atualizada.");
+
+                            } catch (erro) {
+                                aviso(erro.message);
+                            }
+
+                            await carregar();
+                        };
+
+                        acoes.append(b);
+                    }
+
+                    if (c.status === "pendente" &&
+                        c.direcao === "recebida") {
+                        botao("Aceitar", "PATCH", "aceita");
+                        botao("Recusar", "PATCH", "recusada");
+                    } else {
+                        botao(
+                            c.status === "pendente"
+                                ? "Cancelar solicitacao"
+                                : "Remover",
+                            "DELETE"
+                        );
+                    }
+
+                    item.append(acoes);
+                    bloco.append(item);
+                });
+
+                lista.append(bloco);
+            }
+
+            grupo("Solicitacoes recebidas", recebidas);
+            grupo("Solicitacoes enviadas", enviadas);
+            grupo("Minhas conexoes", aceitas);
+
+            if (recusadas.length) {
+                grupo("Solicitacoes recusadas", recusadas);
+            }
+
+        } catch (erro) {
+            lista.replaceChildren(
+                criar("p", "", erro.message)
+            );
+        } finally {
+            atualizar.disabled = false;
+        }
+    }
+
+    atualizar.onclick = carregar;
+    carregar();
+}
+
+instalarCentralConexoes();
+
+
 
 
 // EI2-PEOPLE-DYNAMIC-FILTERS
