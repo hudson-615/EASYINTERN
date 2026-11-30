@@ -94,8 +94,16 @@ app.include_router(chat_ws_router)
 app.include_router(social_router)
 app.include_router(projetos_router)
 
-@app.get("/")
-def inicio():
+@app.get("/", response_class=HTMLResponse)
+def inicio(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="landing.html"
+    )
+
+
+@app.get("/api/health")
+def verificar_backend():
     return {
         "mensagem": "EasyIntern - Backend funcionando!"
     }
