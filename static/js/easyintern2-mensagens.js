@@ -272,3 +272,362 @@
         enviar.click();
     });
 })();
+
+// EI2-CENTRAL-NOTIFICACOES
+(() => {
+    const $ = id => document.getElementById(id);
+
+    const aba = $('ec-tab-notifications');
+    const painel = $('ec-notifications');
+    const lista = $('ec-notif-list');
+    const lerTodas = $('ec-notif-read-all');
+    const feedback = $('ec-notif-feedback');
+    const mais = $('ec-notif-more');
+
+    if (!aba || !painel || !lista ||
+        !lerTodas || !feedback || !mais) return;
+
+    const contador = document.createElement('span');
+    contador.hidden = true;
+    contador.style.marginLeft = '8px';
+    contador.setAttribute('aria-live', 'polite');
+
+    aba.append(contador);
+
+    let pagina = 1;
+    let carregando = false;
+    let temProxima = false;
+
+    async function api(url, options = {}) {
+        const token =
+            localStorage.getItem('easyintern_token') ||
+            localStorage.getItem('ag_token');
+
+        if (!token) {
+            throw new Error('Sessao indisponivel.');
+        }
+
+        const resposta = await fetch(url, {
+            ...options,
+            cache: 'no-store',
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const dados = await resposta.json().catch(() => ({}));
+
+        if (!resposta.ok) {
+            throw new Error(
+                typeof dados.detail === 'string'
+                    ? dados.detail
+                    : 'Nao foi possivel carregar as notificacoes.'
+            );
+        }
+
+        return dados;
+    }
+
+    function mostrarContador(total) {
+        contador.textContent =
+            total > 99 ? '99+' : String(total);
+
+        contador.hidden = total === 0;
+        lerTodas.disabled = total === 0;
+    }
+
+    async function atualizarContador() {
+        try {
+            const dados = await api(
+                '/api/notificacoes/contador'
+            );
+
+            mostrarContador(dados.nao_lidas);
+
+        } catch {
+            contador.hidden = true;
+            lerTodas.disabled = true;
+        }
+    }
+
+    function criarNotificacao(item) {
+        const linha = document.createElement('div');
+        linha.className = 'es-row';
+
+        const detalhes = document.createElement('div');
+        const titulo = document.createElement('strong');
+        const texto = document.createElement('p');
+        const data = document.createElement('small');
+
+        const tipos = {
+            SOLICITACAO_CONEXAO: 'Nova solicitação',
+            CONEXAO_ACEITA: 'Conexão aceita',
+            NOVA_MENSAGEM: 'Nova mensagem'
+        };
+
+        titulo.textContent =
+            tipos[item.tipo_evento] || 'Notificação';
+
+        const mensagens = {
+            SOLICITACAO_CONEXAO: 'Voc\u00ea recebeu uma solicita\u00e7\u00e3o de conex\u00e3o.',
+            CONEXAO_ACEITA: 'Sua solicita\u00e7\u00e3o de conex\u00e3o foi aceita.',
+            NOVA_MENSAGEM: 'Voc\u00ea recebeu uma nova mensagem.'
+        };
+
+        texto.textContent =
+            mensagens[item.tipo_evento] || item.mensagem;
+
+        data.textContent = item.criado_em
+            ? new Date(item.criado_em).toLocaleString('pt-BR')
+            : '';
+
+        detalhes.append(titulo, texto, data);
+        linha.append(detalhes);
+
+        if (!item.lida) {
+            const botao = document.createElement('button');
+
+            botao.type = 'button';
+            botao.className = 'es-button';
+            botao.textContent = 'Marcar como lida';
+
+            botao.onclick = async () => {
+                botao.disabled = true;
+
+                try {
+                    await api(
+                        `/api/notificacoes/${item.id_notificacao}/leitura`,
+                        { method: 'PATCH' }
+                    );
+
+                    botao.remove();
+                    await atualizarContador();
+
+                } catch (erro) {
+                    feedback.textContent = erro.message;
+                    botao.disabled = false;
+                }
+            };
+
+            linha.append(botao);
+        }
+
+        return linha;
+    }
+
+    async function carregar(reiniciar = true) {
+        if (carregando) return;
+
+        carregando = true;
+        mais.disabled = true;
+
+        const destino = reiniciar ? 1 : pagina + 1;
+
+        try {
+            const dados = await api(
+                `/api/notificacoes?pagina=${destino}&limite=30`
+            );
+
+            if (reiniciar) lista.replaceChildren();
+
+            pagina = destino;
+            temProxima = dados.tem_proxima;
+
+            dados.items.forEach(item => {
+                lista.append(criarNotificacao(item));
+            });
+
+            feedback.textContent =
+                dados.total === 0
+                    ? 'Nenhuma notificação disponível.'
+                    : '';
+
+            mostrarContador(dados.nao_lidas);
+            mais.hidden = !temProxima;
+
+        } catch (erro) {
+            feedback.textContent = erro.message;
+
+        } finally {
+            carregando = false;
+            mais.disabled = false;
+        }
+    }
+
+    aba.addEventListener('click', () => carregar(true));
+
+    mais.addEventListener('click', () => {
+        if (temProxima) carregar(false);
+    });
+
+    lerTodas.addEventListener('click', async () => {
+        lerTodas.disabled = true;
+
+        try {
+            await api('/api/notificacoes/ler-todas', {
+                method: 'PATCH'
+            });
+
+            await carregar(true);
+
+        } catch (erro) {
+            feedback.textContent = erro.message;
+            await atualizarContador();
+        }
+    });
+
+    atualizarContador();
+
+    setInterval(() => {
+        if (!document.hidden) atualizarContador();
+    }, 10000);
+
+    window.addEventListener('focus', atualizarContador);
+})();
+
+// EI2-HEADER-NOTIFICATIONS-API
+(() => {
+    const botao = document.getElementById(
+        'ei2-notification-toggle'
+    );
+
+    const lista = document.getElementById(
+        'ei2-header-notification-list'
+    );
+
+    if (!botao || !lista) return;
+
+    const contador = document.createElement('span');
+    contador.hidden = true;
+    contador.style.fontSize = '11px';
+    contador.style.color = '#a855f7';
+    contador.style.fontWeight = 'bold';
+
+    botao.append(contador);
+
+    async function api(url, method = 'GET') {
+        const token =
+            localStorage.getItem('easyintern_token') ||
+            localStorage.getItem('ag_token');
+
+        if (!token) throw new Error('Sessao indisponivel.');
+
+        const resposta = await fetch(url, {
+            method,
+            cache: 'no-store',
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        if (!resposta.ok) {
+            throw new Error('Notificacoes indisponiveis.');
+        }
+
+        return resposta.json();
+    }
+
+    function mostrarContador(total) {
+        contador.hidden = total === 0;
+        contador.textContent =
+            total > 99 ? '99+' : String(total);
+    }
+
+    async function atualizarContador() {
+        try {
+            const dados = await api(
+                '/api/notificacoes/contador'
+            );
+
+            mostrarContador(dados.nao_lidas);
+
+        } catch {
+            contador.hidden = true;
+        }
+    }
+
+    async function carregar() {
+        try {
+            const dados = await api(
+                '/api/notificacoes?limite=5'
+            );
+
+            lista.replaceChildren();
+
+            mostrarContador(dados.nao_lidas);
+
+            if (!dados.items.length) {
+                lista.textContent =
+                    'Nenhuma notific\u00e7\u00e3o dispon\u00edvel.';
+                return;
+            }
+
+            const textos = {
+                SOLICITACAO_CONEXAO:
+                    'Voc\u00ea recebeu uma solicita\u00e7\u00e3o de conex\u00e3o.',
+                CONEXAO_ACEITA:
+                    'Sua solicita\u00e7\u00e3o de conex\u00e3o foi aceita.',
+                NOVA_MENSAGEM:
+                    'Voc\u00ea recebeu uma nova mensagem.'
+            };
+
+            dados.items.forEach(item => {
+                const linha = document.createElement('div');
+                linha.style.padding = '12px';
+                linha.style.borderBottom =
+                    '1px solid rgba(128,128,128,.2)';
+
+                const texto = document.createElement('p');
+
+                texto.textContent =
+                    textos[item.tipo_evento] || item.mensagem;
+
+                linha.append(texto);
+
+                if (!item.lida) {
+                    const ler = document.createElement('button');
+
+                    ler.type = 'button';
+                    ler.className = 'es-button';
+                    ler.textContent = 'Marcar como lida';
+
+                    ler.onclick = async () => {
+                        ler.disabled = true;
+
+                        try {
+                            await api(
+                                `/api/notificacoes/${item.id_notificacao}/leitura`,
+                                'PATCH'
+                            );
+
+                            await carregar();
+
+                        } catch {
+                            ler.disabled = false;
+                        }
+                    };
+
+                    linha.append(ler);
+                }
+
+                lista.append(linha);
+            });
+
+        } catch {
+            lista.textContent =
+                'N\u00e3o foi poss\u00edvel carregar as notifica\u00e7\u00f5es.';
+        }
+    }
+
+    botao.addEventListener('click', () => {
+        if (botao.getAttribute('aria-expanded') === 'true') {
+            carregar();
+        }
+    });
+
+    atualizarContador();
+
+    setInterval(() => {
+        if (!document.hidden) atualizarContador();
+    }, 10000);
+})();

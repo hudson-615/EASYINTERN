@@ -776,6 +776,11 @@ $("profileDialog").addEventListener("click", e => {
 
 $("profileVisibility").onclick = alterarPrivacidade;
 
+document.addEventListener(
+    'easyintern:privacidade-alterada',
+    carregarPrivacidade
+);
+
 carregarPrivacidade();
 pesquisar();
 
