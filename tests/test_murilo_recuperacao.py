@@ -70,3 +70,56 @@ def test_smtp_ausente_retorna_503(monkeypatch):
     with pytest.raises(HTTPException) as exc:
         mod.recuperar_senha(mod.PedidoRecuperacao(email='teste@example.com'))
     assert exc.value.status_code == 503
+
+
+def test_email_profissional_html():
+    config, porta, base = CONFIG
+    token = "x" * 43
+
+    with patch.object(mod.smtplib, "SMTP") as smtp:
+        mod._enviar_email(
+            "teste@example.com", token, config, porta, base
+        )
+
+        mensagem = (
+            smtp.return_value.__enter__.return_value
+            .send_message.call_args.args[0]
+        )
+
+    assert mensagem.is_multipart()
+    assert "Equipe EasyIntern" in str(mensagem["From"])
+
+    html = mensagem.get_body(
+        preferencelist=("html",)
+    ).get_content()
+
+    assert "Redefinir minha senha" in html
+    assert "Sua segurança é importante" in html
+    assert "20 minutos" in html
+    assert token in html
+    assert "{{LINK}}" not in html
+    assert "{{MINUTOS}}" not in html
+    assert "{{ANO}}" not in html
+
+
+def test_email_profissional_preserva_texto():
+    config, porta, base = CONFIG
+    token = "x" * 43
+
+    with patch.object(mod.smtplib, "SMTP") as smtp:
+        mod._enviar_email(
+            "teste@example.com", token, config, porta, base
+        )
+
+        mensagem = (
+            smtp.return_value.__enter__.return_value
+            .send_message.call_args.args[0]
+        )
+
+    texto = mensagem.get_body(
+        preferencelist=("plain",)
+    ).get_content()
+
+    assert token in texto
+    assert "20 minutos" in texto
+    assert "ignore este e-mail" in texto
