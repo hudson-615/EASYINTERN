@@ -205,3 +205,162 @@
 
     mostrarMenu();
 })();
+
+// EI2-NOTIFICACOES-PRIVACIDADE-API
+(() => {
+    const $ = id => document.getElementById(id);
+
+    const campos = {
+        solicitacoes_conexao: $('notif-solicitacoes'),
+        conexoes_aceitas: $('notif-aceites'),
+        mensagens: $('notif-mensagens')
+    };
+
+    const salvar = $('notif-salvar');
+    const publico = $('privacidade-publico');
+    const salvarPrivacidade = $('privacidade-salvar');
+
+    if (!salvar || !publico || !salvarPrivacidade ||
+        Object.values(campos).some(c => !c)) return;
+
+    async function api(url, options = {}) {
+        const token =
+            localStorage.getItem('easyintern_token') ||
+            localStorage.getItem('ag_token');
+
+        if (!token) {
+            throw new Error('Sessao indisponivel.');
+        }
+
+        const resposta = await fetch(url, {
+            ...options,
+            cache: 'no-store',
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const dados = await resposta.json().catch(() => ({}));
+
+        if (!resposta.ok) {
+            throw new Error(
+                typeof dados.detail === 'string'
+                    ? dados.detail
+                    : 'Nao foi possivel concluir a operacao.'
+            );
+        }
+
+        return dados;
+    }
+
+    function bloquearPreferencias(bloquear) {
+        Object.values(campos).forEach(
+            campo => campo.disabled = bloquear
+        );
+
+        salvar.disabled = bloquear;
+    }
+
+    async function carregarPreferencias() {
+        bloquearPreferencias(true);
+
+        try {
+            const dados = await api(
+                '/api/notificacoes/preferencias'
+            );
+
+            Object.entries(campos).forEach(([chave, campo]) => {
+                campo.checked = Boolean(dados[chave]);
+            });
+
+            $('notif-feedback').textContent = '';
+            bloquearPreferencias(false);
+
+        } catch (erro) {
+            $('notif-feedback').textContent = erro.message;
+        }
+    }
+
+    salvar.addEventListener('click', async () => {
+        const dados = Object.fromEntries(
+            Object.entries(campos).map(
+                ([chave, campo]) => [chave, campo.checked]
+            )
+        );
+
+        bloquearPreferencias(true);
+
+        try {
+            await api('/api/notificacoes/preferencias', {
+                method: 'PUT',
+                body: JSON.stringify(dados)
+            });
+
+            $('notif-feedback').textContent =
+                'Preferencias salvas com sucesso.';
+
+        } catch (erro) {
+            $('notif-feedback').textContent = erro.message;
+        } finally {
+            bloquearPreferencias(false);
+        }
+    });
+
+    async function carregarPrivacidade() {
+        publico.disabled = true;
+        salvarPrivacidade.disabled = true;
+
+        try {
+            const dados = await api(
+                '/api/social/meu-perfil/visibilidade'
+            );
+
+            publico.checked = dados.perfil_publico;
+
+            $('privacidade-feedback').textContent = '';
+
+            publico.disabled = false;
+            salvarPrivacidade.disabled = false;
+
+        } catch (erro) {
+            $('privacidade-feedback').textContent =
+                erro.message;
+        }
+    }
+
+    salvarPrivacidade.addEventListener('click', async () => {
+        publico.disabled = true;
+        salvarPrivacidade.disabled = true;
+
+        try {
+            await api('/api/social/meu-perfil/visibilidade', {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    perfil_publico: publico.checked
+                })
+            });
+
+            $('privacidade-feedback').textContent =
+                'Privacidade atualizada com sucesso.';
+
+            document.dispatchEvent(
+                new Event('easyintern:privacidade-alterada')
+            );
+
+        } catch (erro) {
+            $('privacidade-feedback').textContent =
+                erro.message;
+        } finally {
+            publico.disabled = false;
+            salvarPrivacidade.disabled = false;
+        }
+    });
+
+    document.querySelector('[data-es-tab="notificacoes"]')
+        ?.addEventListener('click', carregarPreferencias);
+
+    document.querySelector('[data-es-tab="privacidade"]')
+        ?.addEventListener('click', carregarPrivacidade);
+
+})();

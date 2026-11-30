@@ -1,7 +1,8 @@
+from social.notificacoes_service import registrar_notificacao
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from mysql.connector import Error
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictBool, ConfigDict
 
 from database.connection import conectar
 from usuarios.routes import obter_usuario_autenticado
@@ -10,7 +11,8 @@ router = APIRouter(prefix="/api/social", tags=["Conex?es"])
 
 
 class Privacidade(BaseModel):
-    perfil_publico: bool
+    model_config = ConfigDict(extra="forbid")
+    perfil_publico: StrictBool
 
 
 @router.get("/candidatos")
@@ -288,8 +290,27 @@ def enviar_conexao(
             if cursor.rowcount == 0:
                 raise HTTPException(404, "Perfil publico indisponivel.")
 
+            id_conexao = cursor.lastrowid
+
+            cursor.execute("""
+                SELECT id_usuario
+                FROM candidatos
+                WHERE id_candidato = %s
+            """, (destino,))
+
+            destinatario = cursor.fetchone()
+
+            if destinatario:
+                registrar_notificacao(
+                    cursor,
+                    destinatario["id_usuario"],
+                    "SOLICITACAO_CONEXAO",
+                    id_conexao,
+                    "Voce recebeu uma solicitacao de conexao."
+                )
+
             return {
-                "id_conexao": cursor.lastrowid,
+                "id_conexao": id_conexao,
                 "status": "pendente"
             }
 
@@ -331,8 +352,14 @@ def listar_conexoes(
                         THEN co.id_destinatario
                         ELSE co.id_solicitante
                     END
-                WHERE co.id_solicitante = %s
-                   OR co.id_destinatario = %s
+                JOIN usuarios u
+                    ON u.id_usuario = c.id_usuario
+                WHERE (
+                    co.id_solicitante = %s
+                    OR co.id_destinatario = %s
+                )
+                  AND u.ativo = 1
+                  AND u.deletado_em IS NULL
                 ORDER BY co.atualizado_em DESC
             """, (candidato, candidato, candidato, candidato))
 
@@ -358,10 +385,39 @@ def responder_conexao(
                 WHERE id_conexao = %s
                   AND id_destinatario = %s
                   AND status = 'pendente'
+                  AND EXISTS (
+                      SELECT 1
+                      FROM candidatos c
+                      JOIN usuarios u
+                          ON u.id_usuario = c.id_usuario
+                      WHERE c.id_candidato = conexoes.id_solicitante
+                        AND u.ativo = 1
+                        AND u.deletado_em IS NULL
+                  )
             """, (dados.status, id_conexao, candidato))
 
             if cursor.rowcount == 0:
                 raise HTTPException(404, "Solicitacao pendente indisponivel.")
+
+            if dados.status == "aceita":
+                cursor.execute("""
+                    SELECT c.id_usuario
+                    FROM conexoes co
+                    JOIN candidatos c
+                        ON c.id_candidato = co.id_solicitante
+                    WHERE co.id_conexao = %s
+                """, (id_conexao,))
+
+                solicitante = cursor.fetchone()
+
+                if solicitante:
+                    registrar_notificacao(
+                        cursor,
+                        solicitante["id_usuario"],
+                        "CONEXAO_ACEITA",
+                        id_conexao,
+                        "Sua solicitacao de conexao foi aceita."
+                    )
 
             return {
                 "id_conexao": id_conexao,

@@ -45,13 +45,22 @@ def banco():
 
 def test_enviar_conexao(cliente, banco):
     conexao, cursor = banco
+    cursor.fetchone.side_effect = [
+        {"id_candidato": 5},
+        {"id_usuario": 20}
+    ]
 
     r = cliente.post(BASE, json={"id_candidato": 8})
 
     assert r.status_code == 201
     assert r.json()["id_conexao"] == 12
     assert r.json()["status"] == "pendente"
-    assert cursor.execute.call_args.args[1] == (5, 8)
+    chamadas = cursor.execute.call_args_list
+    assert chamadas[1].args[1] == (5, 8)
+    assert chamadas[-1].args[1] == (
+        "SOLICITACAO_CONEXAO", 12,
+        "Voce recebeu uma solicitacao de conexao.", 20
+    )
     conexao.commit.assert_called_once()
 
 
@@ -121,6 +130,10 @@ def test_listar_sem_conexoes(cliente, banco):
 @pytest.mark.parametrize("status", ["aceita", "recusada"])
 def test_responder_conexao(cliente, banco, status):
     conexao, cursor = banco
+    cursor.fetchone.side_effect = [
+        {"id_candidato": 5},
+        {"id_usuario": 20}
+    ]
 
     r = cliente.patch(
         BASE + "/12",
@@ -129,7 +142,16 @@ def test_responder_conexao(cliente, banco, status):
 
     assert r.status_code == 200
     assert r.json()["status"] == status
-    assert cursor.execute.call_args.args[1] == (status, 12, 5)
+    chamadas = cursor.execute.call_args_list
+    assert chamadas[1].args[1] == (status, 12, 5)
+
+    if status == "aceita":
+        assert chamadas[-1].args[1] == (
+            "CONEXAO_ACEITA", 12,
+            "Sua solicitacao de conexao foi aceita.", 20
+        )
+    else:
+        assert len(chamadas) == 2
     conexao.commit.assert_called_once()
 
 

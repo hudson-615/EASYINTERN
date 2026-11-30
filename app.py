@@ -148,3 +148,8 @@ def pagina_landing(request: Request):
         request=request,
         name="landing.html"
     )
+
+
+# Notificacoes e preferencias
+from social.notificacoes_routes import router as notificacoes_router
+app.include_router(notificacoes_router)

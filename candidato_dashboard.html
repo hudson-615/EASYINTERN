@@ -286,10 +286,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     <h3>Notifica&ccedil;&otilde;es</h3>
 
-    <div class="ei2-notification-empty">
-      <i class="bi bi-bell"></i>
-      <strong>Central de notifica&ccedil;&otilde;es</strong>
-      <p>Funcionalidade em desenvolvimento.</p>
+    <div id="ei2-header-notification-list">
+      <p>Carregando notifica&ccedil;&otilde;es...</p>
     </div>
 
   </div>
@@ -1242,36 +1240,56 @@ document.addEventListener('DOMContentLoaded', () => {
         </article>
 
         <article class="es-panel" data-es-panel="notificacoes" hidden>
+    <h2>Notifica&ccedil;&otilde;es</h2>
+    <p>Gerencie os avisos recebidos pela plataforma.</p>
 
-            <h2>Notifica&ccedil;&otilde;es</h2>
-            <p>Gerencie os avisos recebidos pela plataforma.</p>
+    <div class="es-row">
+        <strong>Solicita&ccedil;&otilde;es de conex&atilde;o</strong>
+        <input type="checkbox" id="notif-solicitacoes" disabled
+               aria-label="Solicitacoes de conexao">
+    </div>
 
-            <div class="es-empty">
-                <i class="bi bi-bell"></i>
-                <h3>Prefer&ecirc;ncias de notifica&ccedil;&otilde;es</h3>
-                <p>Recurso em desenvolvimento.</p>
-            </div>
+    <div class="es-row">
+        <strong>Conex&otilde;es aceitas</strong>
+        <input type="checkbox" id="notif-aceites" disabled
+               aria-label="Conexoes aceitas">
+    </div>
 
-        </article>
+    <div class="es-row">
+        <strong>Notifica&ccedil;&otilde;es de mensagens</strong>
+        <input type="checkbox" id="notif-mensagens" disabled
+               aria-label="Notificacoes de mensagens">
+    </div>
+
+    <button type="button" class="es-button"
+            id="notif-salvar" disabled>
+        Salvar prefer&ecirc;ncias
+    </button>
+
+    <p id="notif-feedback" role="status"></p>
+</article>
 
         <article class="es-panel" data-es-panel="privacidade" hidden>
+    <h2>Privacidade</h2>
+    <p>Controle sua visibilidade na rede profissional.</p>
 
-            <h2>Privacidade</h2>
-            <p>Controle sua visibilidade na rede profissional.</p>
+    <div class="es-row">
+        <div>
+            <strong>Perfil p&uacute;blico</strong>
+            <p>Permita que outros candidatos encontrem seu perfil.</p>
+        </div>
 
-            <div class="es-row">
-                <div>
-                    <strong>Visibilidade do perfil</strong>
-                    <p>Escolha se outros estudantes podem encontrar seu perfil.</p>
-                </div>
+        <input type="checkbox" id="privacidade-publico"
+               aria-label="Perfil publico" disabled>
+    </div>
 
-                <button type="button" class="es-button"
-                        data-es-go="nav-pessoas">
-                    Gerenciar
-                </button>
-            </div>
+    <button type="button" class="es-button"
+            id="privacidade-salvar" disabled>
+        Salvar privacidade
+    </button>
 
-        </article>
+    <p id="privacidade-feedback" role="status"></p>
+</article>
 
         <article class="es-panel" data-es-panel="aparencia" hidden>
 
@@ -1627,11 +1645,22 @@ document.addEventListener('DOMContentLoaded', () => {
 </div>
 
 <div id="ec-notifications" hidden>
-    <div class="ec-empty">
-        <i class="bi bi-bell"></i>
-        <strong>Notifica&ccedil;&otilde;es</strong>
-        <p>Recurso em desenvolvimento.</p>
+    <div class="es-row">
+        <h2>Notifica&ccedil;&otilde;es</h2>
+
+        <button type="button" class="es-button"
+                id="ec-notif-read-all" disabled>
+            Marcar todas como lidas
+        </button>
     </div>
+
+    <p id="ec-notif-feedback" role="status"></p>
+    <div id="ec-notif-list"></div>
+
+    <button type="button" class="es-button"
+            id="ec-notif-more" hidden>
+        Carregar mais
+    </button>
 </div>
 
 <div class="em-tabs" role="group" aria-label="Tipos de conversa">
