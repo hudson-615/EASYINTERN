@@ -16,12 +16,43 @@
     aviso.textContent = texto;
     aviso.dataset.tipo = tipo;
   }
+
   function exibir(enviado) {
-    el('curriculo-situacao').textContent = enviado ? 'Currículo PDF cadastrado.' : 'Nenhum currículo enviado.';
+    el('curriculo-situacao').textContent = enviado
+      ? 'Curr\u00edculo cadastrado'
+      : 'Nenhum curr\u00edculo cadastrado';
+
+    el('curriculo-documento').hidden = !enviado;
     el('curriculo-visualizar').hidden = !enviado;
     el('curriculo-baixar').hidden = !enviado;
     el('curriculo-excluir').hidden = !enviado;
+
+    el('curriculo-upload-titulo').textContent = enviado
+      ? 'Substituir curr\u00edculo'
+      : 'Adicione seu curr\u00edculo';
+
+    atualizarArquivo();
   }
+
+  function atualizarArquivo() {
+    const arquivo = el('curriculo-arquivo').files[0];
+    el('curriculo-nome-arquivo').textContent = arquivo ? arquivo.name : '';
+    el('curriculo-enviar').hidden = !arquivo;
+  }
+
+  function confirmarExclusao() {
+    const modal = el('curriculo-confirmacao');
+
+    return new Promise(resolve => {
+      modal.returnValue = 'cancelar';
+      modal.addEventListener('close', () => {
+        resolve(modal.returnValue === 'excluir');
+      }, { once: true });
+
+      modal.showModal();
+    });
+  }
+
   function bloqueio(ativar) {
     ocupado = ativar;
     for (const id of ['curriculo-enviar', 'curriculo-visualizar', 'curriculo-baixar', 'curriculo-excluir']) {
@@ -71,7 +102,7 @@
   }
   async function enviar(event) {
     event.preventDefault();
-    if (ocupado) return;
+    if (ocupado || carregando) return;
     const input = el('curriculo-arquivo');
     const arquivo = input?.files?.[0];
     if (!arquivo) return mensagem('Selecione um PDF antes de enviar.', 'erro');
@@ -95,7 +126,7 @@
     }
   }
   async function obterArquivo(visualizar) {
-    if (ocupado) return;
+    if (ocupado || carregando) return;
     // Abrir janela no clique para evitar bloqueador de pop-ups após a requisição.
     const janela = visualizar ? window.open('about:blank', '_blank') : null;
     if (janela) {
@@ -132,7 +163,8 @@
     }
   }
   async function excluir() {
-    if (ocupado || !confirm('Excluir seu currículo? Esta ação não pode ser desfeita.')) return;
+    if (ocupado || carregando || !await confirmarExclusao()) return;
+    if (ocupado || carregando) return;
     bloqueio(true);
     mensagem('Excluindo currículo...');
     try {
@@ -149,6 +181,7 @@
   function iniciar() {
     if (!el('curriculo-form')) return;
     el('curriculo-form').addEventListener('submit', enviar);
+    el('curriculo-arquivo').addEventListener('change', atualizarArquivo);
     el('curriculo-visualizar').addEventListener('click', () => obterArquivo(true));
     el('curriculo-baixar').addEventListener('click', () => obterArquivo(false));
     el('curriculo-excluir').addEventListener('click', excluir);

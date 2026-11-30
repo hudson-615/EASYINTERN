@@ -757,3 +757,934 @@ button, input, select {
         #9276be
     );
 }
+/* EI2-MURILO-NETWORK-FINAL */
+
+.ei2-network-center {
+    padding: 24px;
+    margin: 24px 0;
+    border: 1px solid var(--border, #a78bfa40);
+    border-radius: 18px;
+    background: var(--surface, transparent);
+}
+
+.ei2-network-center > .ei2-network-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.ei2-network-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.ei2-network-list > .meta {
+    grid-column: 1 / -1;
+    padding: 14px 18px;
+    border: 1px solid #8b5cf633;
+    background: #8b5cf610;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ei2-network-group {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--border, #a78bfa40);
+    border-radius: 14px;
+    margin-top: 0 !important;
+}
+
+.ei2-network-group > h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.ei2-network-empty {
+    min-height: 90px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    font-size: 13px;
+    opacity: .7;
+}
+
+.ei2-network-person {
+    padding: 14px;
+    border: 1px solid #8b5cf633;
+    border-radius: 12px;
+    background: #8b5cf609;
+}
+
+.ei2-network-person h3 {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.ei2-network-person .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.ei2-profile-back {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px;
+    border: 1px solid #8b5cf655;
+    border-radius: 10px;
+    background: #8b5cf610;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#curriculo-card [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 900px) {
+    .ei2-network-list {
+        grid-template-columns: 1fr;
+    }
+
+    .ei2-network-center {
+        padding: 16px;
+    }
+}
+
+
+/* EI2-SOCIAL-2-PERFIS */
+
+.ei2-embedded #peopleGrid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+    border: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+.ei2-embedded #peopleGrid .ei2-social-person {
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative;
+    align-items: stretch;
+    gap: 12px;
+    min-width: 0;
+    padding: 0 20px 20px !important;
+    margin: 0 !important;
+    overflow: hidden;
+    background: var(--ei-card);
+    border: 1px solid var(--ei-border) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 14px #16102408;
+    transition: box-shadow .2s, border-color .2s;
+}
+
+.ei2-embedded #peopleGrid .ei2-social-person:hover {
+    border-color: #8b5cf680 !important;
+    box-shadow: 0 8px 24px #7134db14;
+}
+
+.ei2-social-cover {
+    height: 100px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    margin: 0 -20px;
+    background:
+        linear-gradient(125deg,
+          #ded0f7 0%,
+          #aa89e5 55%,
+          #7650bb 100%);
+}
+
+.ei2-social-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        145deg,
+        transparent 45%,
+        #ffffff25 45%,
+        #ffffff25 65%,
+        transparent 65%
+    );
+}
+
+.ei2-social-cover img {
+    position: absolute;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ei2-embedded .ei2-social-person .person-head {
+    display: flex !important;
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    margin: -52px 0 0 !important;
+    z-index: 2;
+}
+
+.ei2-embedded .ei2-social-person .avatar {
+    width: 82px !important;
+    height: 82px !important;
+    flex: 0 0 82px !important;
+    border: 4px solid var(--ei-card) !important;
+    border-radius: 50% !important;
+    font-size: 25px !important;
+    font-weight: 750;
+    background: linear-gradient(145deg,#7134db,#9b64e8);
+    color: white;
+    box-shadow: 0 3px 12px #00000015;
+}
+
+.ei2-embedded .ei2-social-person h3 {
+    font-size: 17px !important;
+    font-weight: 700;
+    margin: 0 0 6px !important;
+    overflow-wrap: anywhere;
+}
+
+.ei2-embedded .ei2-social-person .course {
+    font-size: 13px !important;
+    line-height: 1.5;
+    color: var(--ei-muted);
+}
+
+.ei2-embedded .ei2-social-person .about {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ei-muted);
+    text-align: center;
+    margin: 0 !important;
+}
+
+.ei2-embedded .ei2-social-person .tags {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 !important;
+}
+
+.ei2-embedded .ei2-social-person .tag {
+    padding: 5px 9px;
+    border: 1px solid #8b5cf630;
+    border-radius: 20px;
+    background: #8b5cf610;
+    color: var(--ei-highlight);
+    font-size: 11px;
+}
+
+.ei2-embedded .ei2-social-person .meta {
+    margin: 0 !important;
+    text-align: center;
+    color: var(--ei-muted);
+    font-size: 12px;
+}
+
+.ei2-embedded .ei2-social-person .actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px !important;
+    margin: auto 0 0 !important;
+    padding-top: 16px;
+    border-top: 1px solid var(--ei-border);
+}
+
+.ei2-connect-card {
+    grid-column: 1 / -1;
+    min-height: 39px;
+    padding: 10px;
+    border: 1px solid #7134db;
+    border-radius: 9px;
+    background: #7134db;
+    color: white;
+    font: inherit;
+    font-weight: 650;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.ei2-connect-card:hover {
+    background: #6026c4;
+}
+
+.ei2-connect-card:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.ei2-embedded .ei2-social-person .actions .outline {
+    min-width: 0;
+    min-height: 36px;
+    border: 1px solid var(--ei-border);
+    border-radius: 9px;
+    padding: 8px;
+    background: transparent;
+    color: var(--ei-highlight);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.ei2-embedded .ei2-social-person .actions .outline:hover {
+    background: #8b5cf610;
+    border-color: #8b5cf680;
+}
+
+.ei2-public-profile .ei2-profile-back {
+    margin-bottom: 16px;
+}
+
+@media (min-width: 1600px) {
+    .ei2-embedded #peopleGrid {
+        grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+    }
+}
+
+@media (max-width: 1100px) {
+    .ei2-embedded #peopleGrid {
+        grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    }
+}
+
+@media (max-width: 620px) {
+    .ei2-embedded #peopleGrid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* EI2-SOCIAL-NAVIGATION */
+
+.ei2-embedded .ei2-social-navigation {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px;
+    margin: 0 0 12px;
+    background: var(--ei-card);
+    border: 1px solid var(--ei-border);
+    border-radius: 14px;
+}
+
+.ei2-social-navigation button {
+    flex: 1;
+    min-height: 42px;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ei-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.ei2-social-navigation button:hover {
+    background: #8b5cf615;
+    color: var(--ei-highlight);
+}
+
+.ei2-social-navigation button.active {
+    background: #7134db;
+    color: white;
+}
+
+.ei2-embedded .discover [hidden] {
+    display: none !important;
+}
+
+.discover[data-social-mode="network"] #peopleGrid,
+.discover[data-social-mode="requests"] #peopleGrid,
+.discover[data-social-mode="network"] .section-heading,
+.discover[data-social-mode="requests"] .section-heading,
+.discover[data-social-mode="network"] .ei2-people-filters,
+.discover[data-social-mode="requests"] .ei2-people-filters,
+.discover[data-social-mode="network"] .empty,
+.discover[data-social-mode="requests"] .empty {
+    display: none !important;
+}
+
+.discover[data-social-mode="network"]
+.ei2-network-group:not(:nth-child(4)) {
+    display: none;
+}
+
+.discover[data-social-mode="requests"]
+.ei2-network-group:nth-child(4) {
+    display: none;
+}
+
+.ei2-embedded .ei2-network-center {
+    order: 3;
+    background: var(--ei-card);
+    margin: 12px 0 !important;
+}
+
+.discover[data-social-mode="network"] .ei2-network-list {
+    grid-template-columns: 1fr;
+}
+
+.discover[data-social-mode="requests"] .ei2-network-list {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+}
+
+.ei2-embedded .ei2-network-center > h3 {
+    margin: 0 0 12px;
+}
+
+@media(max-width:650px) {
+    .ei2-social-navigation button {
+        flex: 1 1 40%;
+        font-size: 12px;
+    }
+
+    .discover[data-social-mode="requests"] .ei2-network-list {
+        grid-template-columns: 1fr;
+    }
+}
+/* EI2-SOCIAL-NAVIGATION */
+
+.ei2-embedded .ei2-social-navigation {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px;
+    margin: 0 0 12px;
+    background: var(--ei-card);
+    border: 1px solid var(--ei-border);
+    border-radius: 14px;
+}
+
+.ei2-social-navigation button {
+    flex: 1;
+    min-height: 42px;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ei-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.ei2-social-navigation button:hover {
+    background: #8b5cf615;
+    color: var(--ei-highlight);
+}
+
+.ei2-social-navigation button.active {
+    background: #7134db;
+    color: white;
+}
+
+.ei2-embedded .discover [hidden] {
+    display: none !important;
+}
+
+.discover[data-social-mode="network"] #peopleGrid,
+.discover[data-social-mode="requests"] #peopleGrid,
+.discover[data-social-mode="network"] .section-heading,
+.discover[data-social-mode="requests"] .section-heading,
+.discover[data-social-mode="network"] .ei2-people-filters,
+.discover[data-social-mode="requests"] .ei2-people-filters,
+.discover[data-social-mode="network"] .empty,
+.discover[data-social-mode="requests"] .empty {
+    display: none !important;
+}
+
+.discover[data-social-mode="network"]
+.ei2-network-group:not(:nth-child(4)) {
+    display: none;
+}
+
+.discover[data-social-mode="requests"]
+.ei2-network-group:nth-child(4) {
+    display: none;
+}
+
+.ei2-embedded .ei2-network-center {
+    order: 3;
+    background: var(--ei-card);
+    margin: 12px 0 !important;
+}
+
+.discover[data-social-mode="network"] .ei2-network-list {
+    grid-template-columns: 1fr;
+}
+
+.discover[data-social-mode="requests"] .ei2-network-list {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+}
+
+.ei2-embedded .ei2-network-center > h3 {
+    margin: 0 0 12px;
+}
+
+@media(max-width:650px) {
+    .ei2-social-navigation button {
+        flex: 1 1 40%;
+        font-size: 12px;
+    }
+
+    .discover[data-social-mode="requests"] .ei2-network-list {
+        grid-template-columns: 1fr;
+    }
+}
+/* EI2-SOCIAL-MODALS */
+
+.ei2-social-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(420px, calc(100% - 32px));
+    box-sizing: border-box;
+    padding: 28px;
+    border: 1px solid var(--ei-border);
+    border-radius: 18px;
+    background: var(--ei-card);
+    color: var(--ei-text);
+    box-shadow: 0 24px 80px #00000040;
+}
+
+.ei2-social-dialog::backdrop {
+    background: #08061190;
+    backdrop-filter: blur(4px);
+}
+
+.ei2-social-dialog-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #ef444415;
+    color: #ef4444;
+    font-size: 25px;
+}
+
+.ei2-social-dialog h3 {
+    margin: 18px 0 10px;
+    font-size: 20px;
+}
+
+.ei2-social-dialog p {
+    color: var(--ei-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.ei2-social-dialog-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.ei2-social-dialog-actions button {
+    flex: 1;
+    min-height: 40px;
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ei2-social-danger {
+    background: #dc2626;
+    border: 1px solid #dc2626;
+    color: white;
+    padding: 10px;
+}
+
+.ei2-social-danger:hover {
+    background: #b91c1c;
+}
+/* EI2-SOCIAL-POLISH */
+
+.ei2-embedded .privacy-toolbar {
+    position: static !important;
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 14px !important;
+}
+
+.ei2-embedded .toolbar {
+    padding-right: 0 !important;
+    width: 100%;
+}
+
+.ei2-embedded .ei2-social-navigation {
+    margin-bottom: 6px;
+}
+
+.ei2-social-navigation button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.ei2-social-navigation button[data-mode="discover"]::before {
+    content: "\25CE";
+}
+
+.ei2-social-navigation button[data-mode="network"]::before {
+    content: "\2667";
+}
+
+.ei2-social-navigation button[data-mode="requests"]::before {
+    content: "\2709";
+}
+
+.ei2-social-navigation button[data-mode="saved"]::before {
+    content: "\2606";
+}
+
+.ei2-embedded #filterInstitution:disabled {
+    display: none !important;
+}
+
+.ei2-embedded .ei2-social-person .person-head > div:last-child {
+    min-height: 58px;
+    width: 100%;
+}
+
+.ei2-embedded .ei2-social-person .about {
+    min-height: 38px;
+}
+
+.ei2-embedded .ei2-social-person .tags {
+    min-height: 28px;
+}
+
+.ei2-embedded .ei2-social-person .meta:not(:empty)::before {
+    content: "\2316";
+    margin-right: 5px;
+    color: var(--ei-highlight);
+}
+
+.ei2-connect-card {
+    transition: background .2s, transform .2s;
+}
+
+.ei2-connect-card:active:not(:disabled) {
+    transform: scale(.98);
+}
+
+.ei2-social-person .actions button:focus-visible,
+.ei2-social-navigation button:focus-visible {
+    outline: 2px solid #8b5cf6;
+    outline-offset: 3px;
+}
+
+@media(max-width:620px) {
+    .ei2-embedded .privacy-toolbar {
+        justify-content: flex-start;
+    }
+}
+/* EI2-SOCIAL-STATE-FINAL */
+
+.ei2-social-count {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 20px;
+    background: #8b5cf620;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ei2-social-navigation button.active .ei2-social-count {
+    background: #ffffff30;
+    color: white;
+}
+
+.ei2-connect-card[data-estado="enviada"] {
+    background: #8b5cf615;
+    color: var(--ei-highlight);
+    border-color: #8b5cf660;
+}
+
+.ei2-connect-card[data-estado="aceita"] {
+    background: #16a34a15;
+    border-color: #16a34a55;
+    color: var(--ei-text);
+}
+
+.ei2-connect-card[data-estado="recusada"],
+.ei2-connect-card[data-estado="indisponivel"] {
+    background: transparent;
+    color: var(--ei-muted);
+    border-color: var(--ei-border);
+}
+
+.ei2-connect-card[data-estado="recebida"] {
+    background: #7134db;
+    color: white;
+}
+
+.ei2-embedded .ei2-people-filters select:disabled {
+    display: none !important;
+}
+
+.ei2-embedded #toast {
+    max-width: min(420px, calc(100vw - 32px));
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: var(--ei-card);
+    color: var(--ei-text);
+    border: 1px solid #8b5cf655;
+    box-shadow: 0 8px 30px #00000020;
+    font-size: 14px;
+    font-weight: 550;
+}
+
+.ei2-embedded #toast[data-tipo="sucesso"] {
+    border-left: 4px solid #16a34a;
+}
+
+.ei2-embedded #toast[data-tipo="erro"] {
+    border-left: 4px solid #dc2626;
+}
+
+.ei2-embedded #toast[data-tipo="info"] {
+    border-left: 4px solid #7134db;
+}
+/* EI2-NETWORK-DESIGN-FINAL */
+
+.ei2-network-center {
+    padding: 24px;
+    border-radius: 18px;
+}
+
+.ei2-network-list > .meta {
+    display: none;
+}
+
+.ei2-network-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--ei-border);
+}
+
+.ei2-network-group-header h3 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.ei2-network-empty-final {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 220px;
+    padding: 24px;
+    gap: 10px;
+}
+
+.ei2-network-symbol {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: #8b5cf618;
+    color: #8b5cf6;
+    font-size: 32px;
+    margin: 0 auto 12px;
+}
+
+.ei2-network-empty-final h4 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.ei2-network-empty-final p {
+    margin: 0;
+    color: var(--ei-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.ei2-network-empty-final button {
+    margin-top: 10px;
+}
+
+.ei2-network-contact {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.ei2-network-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(145deg,#7134db,#a47aef);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ei2-network-contact-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.ei2-network-contact-info h3 {
+    margin: 0 0 5px;
+}
+
+.ei2-network-contact-info p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ei-muted);
+}
+
+.ei2-network-person {
+    padding: 18px;
+    margin-top: 14px !important;
+}
+
+.discover[data-social-mode="network"]
+.ei2-network-group[data-grupo="aceitas"] {
+    display: block !important;
+}
+
+.discover[data-social-mode="network"]
+.ei2-network-group:not([data-grupo="aceitas"]) {
+    display: none !important;
+}
+
+.discover[data-social-mode="requests"]
+.ei2-network-group[data-grupo="aceitas"] {
+    display: none !important;
+}
+
+.discover[data-social-mode="requests"]
+.ei2-network-group:not([data-grupo="aceitas"]) {
+    display: block !important;
+}
+
+.ei2-embedded #searchPeople[hidden] {
+    display: none !important;
+}
+
+.ei2-social-person button[aria-pressed="true"] {
+    background: #8b5cf618;
+    border-color: #8b5cf660;
+}
+
+.ei2-embedded #emptyState:not([hidden]) {
+    padding: 44px 24px;
+    text-align: center;
+}
+
+.ei2-embedded #emptyState button {
+    margin-top: 16px;
+}
+
+@media(max-width:700px) {
+    .ei2-network-center {
+        padding: 16px;
+    }
+
+    .ei2-network-empty-final {
+        padding: 16px;
+        min-height: 180px;
+    }
+
+    .ei2-network-person .actions button {
+        flex: 1;
+    }
+}
+/* EI2-AUTHENTICATED-IMAGES */
+
+.ei2-social-auth-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 2;
+}
+
+.avatar .ei2-social-auth-image,
+.ei2-public-avatar .ei2-social-auth-image {
+    border-radius: 50%;
+}
+
+.ei2-profile-cover .ei2-social-auth-image {
+    border-radius: inherit;
+}
+/* EI2-NETWORK-CHAT-AND-PHOTO */
+
+.ei2-network-avatar {
+    position: relative;
+    overflow: hidden;
+}
+
+.ei2-network-avatar .ei2-social-auth-image {
+    border-radius: 50%;
+}
+
+.ei2-network-chat-btn {
+    min-height: 36px;
+    padding: 8px 16px;
+    background: #7134db;
+    color: #ffffff;
+    border: 1px solid #7134db;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.ei2-network-chat-btn:hover {
+    background: #5b21b6;
+}
+
+.ei2-network-chat-btn:focus-visible {
+    outline: 2px solid #a78bfa;
+    outline-offset: 3px;
+}
+
+
+/* EI2-NETWORK-SEARCH-FIX */
+
+.discover[data-social-mode="network"] :has(> #searchPeople),
+.discover[data-social-mode="requests"] :has(> #searchPeople) {
+    display: none !important;
+}

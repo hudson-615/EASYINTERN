@@ -273,177 +273,466 @@
     });
 })();
 
-// EI2-CENTRAL-NOTIFICACOES
+
+// EI2-NOTIFICATIONS-FINAL
+
 (() => {
     const $ = id => document.getElementById(id);
 
+    const sino = $('ei2-notification-toggle');
+    const painel = $('ei2-notification-panel');
+    const listaHeader = $('ei2-header-notification-list');
     const aba = $('ec-tab-notifications');
-    const painel = $('ec-notifications');
-    const lista = $('ec-notif-list');
+    const listaCentral = $('ec-notif-list');
     const lerTodas = $('ec-notif-read-all');
-    const feedback = $('ec-notif-feedback');
     const mais = $('ec-notif-more');
+    const feedback = $('ec-notif-feedback');
 
-    if (!aba || !painel || !lista ||
-        !lerTodas || !feedback || !mais) return;
-
-    const contador = document.createElement('span');
-    contador.hidden = true;
-    contador.style.marginLeft = '8px';
-    contador.setAttribute('aria-live', 'polite');
-
-    aba.append(contador);
+    if (!sino || !painel || !listaHeader || !aba ||
+        !listaCentral || !lerTodas || !mais || !feedback) return;
 
     let pagina = 1;
-    let carregando = false;
     let temProxima = false;
+    let atualizando = false;
+    let carregando = false;
 
-    async function api(url, options = {}) {
-        const token =
-            localStorage.getItem('easyintern_token') ||
-            localStorage.getItem('ag_token');
+    const token = () =>
+        localStorage.getItem('easyintern_token') ||
+        localStorage.getItem('ag_token');
 
-        if (!token) {
-            throw new Error('Sessao indisponivel.');
-        }
+    function criar(tag, classe, texto = '') {
+        const elemento = document.createElement(tag);
+        elemento.className = classe;
+        elemento.textContent = texto;
+        return elemento;
+    }
+
+    async function api(url, method = 'GET') {
+        const sessao = token();
+
+        if (!sessao) throw new Error('Sessão indisponível.');
 
         const resposta = await fetch(url, {
-            ...options,
+            method,
             cache: 'no-store',
             headers: {
-                Authorization: `Bearer ${token}`
+                Authorization: 'Bearer ' + sessao
             }
         });
 
         const dados = await resposta.json().catch(() => ({}));
 
+        if (sessao !== token()) {
+            throw new Error('Sessão alterada.');
+        }
+
         if (!resposta.ok) {
             throw new Error(
                 typeof dados.detail === 'string'
-                    ? dados.detail
-                    : 'Nao foi possivel carregar as notificacoes.'
+                ? dados.detail
+                : 'Notificações indisponíveis.'
             );
         }
 
         return dados;
     }
 
-    function mostrarContador(total) {
-        contador.textContent =
-            total > 99 ? '99+' : String(total);
+    const badgeSino = criar('span', 'ei2-notif-badge');
+    const badgeAba = criar('span', 'ei2-notif-tab-badge');
+    const badgeRede = criar('span', 'ei2-notif-tab-badge');
 
-        contador.hidden = total === 0;
-        lerTodas.disabled = total === 0;
+    badgeSino.hidden = true;
+    badgeAba.hidden = true;
+    badgeRede.hidden = true;
+
+    sino.append(badgeSino);
+    aba.append(badgeAba);
+    $('em-network')?.append(badgeRede);
+
+    function badge(elemento, total) {
+        total = Math.max(0, Number(total) || 0);
+
+        elemento.textContent = total > 99 ? '99+' : String(total);
+        elemento.hidden = total === 0;
+
+        elemento.setAttribute(
+            'aria-label',
+            `${total} não lidas`
+        );
     }
 
-    async function atualizarContador() {
+    const lerHeader = criar(
+        'button',
+        'ei2-notif-action',
+        'Marcar todas como lidas'
+    );
+
+    lerHeader.type = 'button';
+
+    const verTodas = criar(
+        'button',
+        'ei2-notif-all',
+        'Ver todas as notificações'
+    );
+
+    verTodas.type = 'button';
+
+    const statusHeader = criar('p', 'ei2-notif-status');
+
+
+    // EI2-NOTIFICATIONS-POLISH
+
+    const topo = criar('div', 'ei2-notif-heading');
+    const tituloPainel = painel.querySelector('h3');
+
+    if (tituloPainel) {
+        tituloPainel.before(topo);
+        topo.append(tituloPainel, lerHeader);
+    } else {
+        listaHeader.before(lerHeader);
+    }
+
+    listaHeader.after(statusHeader, verTodas);
+
+    function mostrarTotal(total) {
+        badge(badgeSino, total);
+        badge(badgeAba, total);
+        lerTodas.disabled = !Number(total);
+        lerHeader.disabled = !Number(total);
+    }
+
+    async function atualizarContadores() {
+        if (atualizando || document.hidden || !token()) return;
+
+        atualizando = true;
+
         try {
-            const dados = await api(
-                '/api/notificacoes/contador'
+            const resultados = await Promise.allSettled([
+                api('/api/notificacoes/contador'),
+                api('/api/social/chat/contador')
+            ]);
+
+            const geral = resultados[0];
+            const social = resultados[1];
+
+            if (geral.status === 'fulfilled') {
+                mostrarTotal(geral.value.nao_lidas);
+            }
+
+            if (social.status === 'fulfilled') {
+                const quantidade = social.value.nao_lidas;
+
+                badge(badgeRede, quantidade);
+
+                window.dispatchEvent(
+                    new CustomEvent('ei2-social-unread', {
+                        detail: quantidade
+                    })
+                );
+            }
+        } finally {
+            atualizando = false;
+        }
+    }
+
+    const tipos = {
+        NOVA_MENSAGEM_SOCIAL: {
+            titulo: 'Nova mensagem',
+            icone: 'bi-chat-dots',
+            texto: 'Uma conexão enviou uma mensagem.',
+            acao: 'Abrir conversa'
+        },
+        NOVA_MENSAGEM: {
+            titulo: 'Mensagem de recrutamento',
+            icone: 'bi-briefcase',
+            texto: 'Você recebeu uma nova mensagem.',
+            acao: 'Abrir conversa'
+        },
+        SOLICITACAO_CONEXAO: {
+            titulo: 'Nova solicitação',
+            icone: 'bi-person-plus',
+            texto: 'Você recebeu uma solicitação de conexão.',
+            acao: 'Ver solicitações'
+        },
+        CONEXAO_ACEITA: {
+            titulo: 'Conexão aceita',
+            icone: 'bi-person-check',
+            texto: 'Sua solicitação foi aceita.',
+            acao: 'Ver conexões'
+        }
+    };
+
+    function fecharSino() {
+        painel.hidden = true;
+        sino.setAttribute('aria-expanded', 'false');
+    }
+
+    function abrirCentral() {
+        $('nav-chat')?.click();
+        aba.click();
+        fecharSino();
+    }
+
+    async function abrirDestino(item) {
+        if (item.tipo_evento === 'NOVA_MENSAGEM_SOCIAL') {
+            if (!item.destino_chat || !item.destino_candidato) {
+                throw new Error('Conversa indisponível.');
+            }
+
+            const dados = await api('/api/social/chat/disponiveis');
+
+            const contato = dados.items.find(c =>
+                Number(c.id_candidato) ===
+                Number(item.destino_candidato)
             );
 
-            mostrarContador(dados.nao_lidas);
+            if (!contato) {
+                throw new Error('Conexão indisponível.');
+            }
 
-        } catch {
-            contador.hidden = true;
-            lerTodas.disabled = true;
+            $('nav-chat')?.click();
+
+            window.dispatchEvent(
+                new CustomEvent('ei2-social-chat', {
+                    detail: {
+                        id_chat: Number(item.destino_chat),
+                        id_candidato: Number(contato.id_candidato),
+                        participante_nome: contato.nome
+                    }
+                })
+            );
+
+        } else if (item.tipo_evento === 'NOVA_MENSAGEM') {
+            if (!item.destino_chat ||
+                !window.EasyInternChat?.abrirPorId) {
+                throw new Error('Conversa indisponível.');
+            }
+
+            await window.EasyInternChat.abrirPorId(
+                item.destino_chat
+            );
+
+        } else {
+            const menu = document.querySelector(
+                '[data-section="conexoes"]'
+            );
+
+            if (!menu) {
+                throw new Error('Abra a central de conexoes.');
+            }
+
+            menu.click();
+
+            const alvo =
+                item.tipo_evento === 'SOLICITACAO_CONEXAO'
+                    ? 'Solicita'
+                    : 'Conex';
+
+            let root = document;
+
+            const localizar = (elemento) => {
+                for (const filho of elemento.querySelectorAll('*')) {
+                    if (filho.shadowRoot) {
+                        const achou = localizar(filho.shadowRoot);
+                        if (achou) return achou;
+                    }
+                }
+
+                return [...elemento.querySelectorAll(
+                    'button[role="tab"], button.tab'
+                )].find(b => b.textContent.trim().startsWith(alvo));
+            };
+
+            const botao = localizar(root);
+
+            if (botao) botao.click();
         }
+
+        fecharSino();
+    }
+
+    async function marcarLida(item) {
+        if (Number(item.lida)) return;
+
+        await api(
+            `/api/notificacoes/${item.id_notificacao}/leitura`,
+            'PATCH'
+        );
+
+        item.lida = true;
+
+        await atualizarContadores();
     }
 
     function criarNotificacao(item) {
-        const linha = document.createElement('div');
-        linha.className = 'es-row';
-
-        const detalhes = document.createElement('div');
-        const titulo = document.createElement('strong');
-        const texto = document.createElement('p');
-        const data = document.createElement('small');
-
-        const tipos = {
-            SOLICITACAO_CONEXAO: 'Nova solicitação',
-            CONEXAO_ACEITA: 'Conexão aceita',
-            NOVA_MENSAGEM: 'Nova mensagem'
+        const tipo = tipos[item.tipo_evento] || {
+            titulo: 'Notificação',
+            icone: 'bi-bell',
+            texto: item.mensagem
         };
 
-        titulo.textContent =
-            tipos[item.tipo_evento] || 'Notificação';
+        const linha = criar('article', 'ei2-notif-item');
 
-        const mensagens = {
-            SOLICITACAO_CONEXAO: 'Voc\u00ea recebeu uma solicita\u00e7\u00e3o de conex\u00e3o.',
-            CONEXAO_ACEITA: 'Sua solicita\u00e7\u00e3o de conex\u00e3o foi aceita.',
-            NOVA_MENSAGEM: 'Voc\u00ea recebeu uma nova mensagem.'
-        };
+        linha.classList.toggle(
+            'nao-lida',
+            !Number(item.lida)
+        );
 
-        texto.textContent =
-            mensagens[item.tipo_evento] || item.mensagem;
+        const icone = criar(
+            'i',
+            'bi ' + tipo.icone + ' ei2-notif-icon'
+        );
 
-        data.textContent = item.criado_em
+        const detalhes = criar('div', 'ei2-notif-content');
+
+        const titulo = criar('strong', '', tipo.titulo);
+        const texto = criar('p', '', tipo.texto);
+
+        const data = criar(
+            'small', '',
+            item.criado_em
             ? new Date(item.criado_em).toLocaleString('pt-BR')
-            : '';
+            : ''
+        );
 
-        detalhes.append(titulo, texto, data);
-        linha.append(detalhes);
+        const acoes = criar('div', 'ei2-notif-actions');
 
-        if (!item.lida) {
-            const botao = document.createElement('button');
+        if (tipo.acao) {
+            const abrir = criar(
+                'button',
+                'ei2-notif-action',
+                tipo.acao
+            );
 
-            botao.type = 'button';
-            botao.className = 'es-button';
-            botao.textContent = 'Marcar como lida';
+            abrir.type = 'button';
 
-            botao.onclick = async () => {
-                botao.disabled = true;
+            abrir.onclick = async () => {
+                abrir.disabled = true;
 
                 try {
-                    await api(
-                        `/api/notificacoes/${item.id_notificacao}/leitura`,
-                        { method: 'PATCH' }
-                    );
+                    await abrirDestino(item);
+                    await marcarLida(item);
 
-                    botao.remove();
-                    await atualizarContador();
+                    linha.classList.remove('nao-lida');
+                    await atualizarContadores();
 
                 } catch (erro) {
                     feedback.textContent = erro.message;
-                    botao.disabled = false;
+                    statusHeader.textContent = erro.message;
+
+                } finally {
+                    abrir.disabled = false;
                 }
             };
 
-            linha.append(botao);
+            acoes.append(abrir);
         }
+
+        if (!Number(item.lida)) {
+            const ler = criar(
+                'button',
+                'ei2-notif-secondary',
+                'Marcar como lida'
+            );
+
+            ler.type = 'button';
+
+            ler.onclick = async () => {
+                ler.disabled = true;
+
+                try {
+                    await marcarLida(item);
+                    linha.classList.remove('nao-lida');
+                    ler.remove();
+
+                    if (!painel.hidden) await carregarHeader();
+
+                } catch (erro) {
+                    feedback.textContent = erro.message;
+                    statusHeader.textContent = erro.message;
+                    ler.disabled = false;
+                }
+            };
+
+            acoes.append(ler);
+        }
+
+        detalhes.append(titulo, texto, data, acoes);
+        linha.append(icone, detalhes);
 
         return linha;
     }
 
-    async function carregar(reiniciar = true) {
+    function renderizar(lista, items, limpar = true) {
+        if (limpar) lista.replaceChildren();
+
+        if (!items.length && limpar) {
+
+            const vazio = criar('div', 'ei2-notif-empty');
+            const icone = criar(
+                'i', 'bi bi-bell ei2-notif-empty-icon'
+            );
+
+            icone.setAttribute('aria-hidden', 'true');
+
+            vazio.append(
+                icone,
+                criar('strong', '', lista === listaCentral ? 'Nenhuma notifica\u00e7\u00e3o por enquanto' : 'Tudo em dia!'),
+                criar(
+                    'p', '',
+                    lista === listaCentral ? 'Quando houver novidades na sua rede profissional, elas aparecer\u00e3o aqui.' : 'Novas notifica\u00e7\u00f5es aparecer\u00e3o aqui.'
+                )
+            );
+
+            lista.append(vazio);
+
+            return;
+        }
+
+        items.forEach(item => {
+            lista.append(criarNotificacao(item));
+        });
+    }
+
+    async function carregarHeader() {
+        try {
+            const dados = await api('/api/notificacoes?limite=5');
+
+            mostrarTotal(dados.nao_lidas);
+            renderizar(listaHeader, dados.items || []);
+            statusHeader.textContent = '';
+
+        } catch (erro) {
+            statusHeader.textContent = erro.message;
+        }
+    }
+
+    async function carregarCentral(reiniciar = true) {
         if (carregando) return;
 
         carregando = true;
         mais.disabled = true;
 
-        const destino = reiniciar ? 1 : pagina + 1;
-
         try {
+            const destino = reiniciar ? 1 : pagina + 1;
+
             const dados = await api(
                 `/api/notificacoes?pagina=${destino}&limite=30`
             );
 
-            if (reiniciar) lista.replaceChildren();
-
             pagina = destino;
-            temProxima = dados.tem_proxima;
+            temProxima = Boolean(dados.tem_proxima);
 
-            dados.items.forEach(item => {
-                lista.append(criarNotificacao(item));
-            });
+            renderizar(
+                listaCentral,
+                dados.items || [],
+                reiniciar
+            );
 
-            feedback.textContent =
-                dados.total === 0
-                    ? 'Nenhuma notificação disponível.'
-                    : '';
+            mostrarTotal(dados.nao_lidas);
 
-            mostrarContador(dados.nao_lidas);
             mais.hidden = !temProxima;
+            feedback.textContent = '';
 
         } catch (erro) {
             feedback.textContent = erro.message;
@@ -454,180 +743,479 @@
         }
     }
 
-    aba.addEventListener('click', () => carregar(true));
-
-    mais.addEventListener('click', () => {
-        if (temProxima) carregar(false);
-    });
-
-    lerTodas.addEventListener('click', async () => {
+    async function marcarTodas() {
         lerTodas.disabled = true;
+        lerHeader.disabled = true;
 
         try {
-            await api('/api/notificacoes/ler-todas', {
-                method: 'PATCH'
-            });
+            await api('/api/notificacoes/ler-todas', 'PATCH');
 
-            await carregar(true);
+            await Promise.all([
+                carregarHeader(),
+                carregarCentral(true)
+            ]);
 
         } catch (erro) {
             feedback.textContent = erro.message;
-            await atualizarContador();
+            statusHeader.textContent = erro.message;
+
+        } finally {
+            await atualizarContadores();
+        }
+    }
+
+    sino.addEventListener('click', () => {
+        if (sino.getAttribute('aria-expanded') === 'true') {
+            carregarHeader();
         }
     });
 
-    atualizarContador();
+    aba.addEventListener('click', () => carregarCentral(true));
+
+    mais.addEventListener('click', () => {
+        if (temProxima) carregarCentral(false);
+    });
+
+    lerTodas.addEventListener('click', marcarTodas);
+    lerHeader.addEventListener('click', marcarTodas);
+    verTodas.addEventListener('click', abrirCentral);
+
+    window.addEventListener('focus', atualizarContadores);
+
+    window.addEventListener('ei2-message-read', () => {
+        atualizarContadores();
+
+        if (!painel.hidden) carregarHeader();
+    });
+
+    atualizarContadores();
+
+    setInterval(atualizarContadores, 5000);
 
     setInterval(() => {
-        if (!document.hidden) atualizarContador();
+        if (!document.hidden && !painel.hidden) carregarHeader();
     }, 10000);
-
-    window.addEventListener('focus', atualizarContador);
 })();
 
-// EI2-HEADER-NOTIFICATIONS-API
+
+// EI2-CHAT-SOCIAL-API
+
 (() => {
-    const botao = document.getElementById(
-        'ei2-notification-toggle'
-    );
+    const painel = document.getElementById('em-network-panel');
+    const secao = document.getElementById('section-chat');
+    const aba = document.getElementById('em-network');
 
-    const lista = document.getElementById(
-        'ei2-header-notification-list'
-    );
+    if (!painel || !secao || !aba) return;
 
-    if (!botao || !lista) return;
+    const lateral = painel.querySelector('.em-sidebar');
+    const principal = painel.querySelector('.em-conversation');
+    const busca = lateral.querySelector('input');
+    const lista = lateral.querySelector('.em-sidebar-empty');
+    const vazio = principal.querySelector('.em-empty');
+    const compositor = principal.querySelector('.em-composer');
+    const campo = compositor.querySelector('input');
+    const enviar = compositor.querySelector('button');
 
-    const contador = document.createElement('span');
-    contador.hidden = true;
-    contador.style.fontSize = '11px';
-    contador.style.color = '#a855f7';
-    contador.style.fontWeight = 'bold';
+    if (!busca || !lista || !vazio || !campo || !enviar)
+        return;
 
-    botao.append(contador);
+    const base = '/api/social/chat';
 
-    async function api(url, method = 'GET') {
+    let conversas = [];
+    let contatos = [];
+    let atual = null;
+    let ultimo = 0;
+    let carregando = false;
+    let enviando = false;
+    let geracao = 0;
+    let tentativa = null;
+
+    function criar(tag, classe, texto = '') {
+        const el = document.createElement(tag);
+        el.className = classe;
+        el.textContent = texto;
+        return el;
+    }
+
+    async function api(rota, op = {}) {
         const token =
             localStorage.getItem('easyintern_token') ||
             localStorage.getItem('ag_token');
 
-        if (!token) throw new Error('Sessao indisponivel.');
+        if (!token)
+            throw new Error('Faca login novamente.');
 
-        const resposta = await fetch(url, {
-            method,
+        const resposta = await fetch(base + rota, {
+            ...op,
             cache: 'no-store',
             headers: {
-                Authorization: `Bearer ${token}`
+                Authorization: 'Bearer ' + token,
+                'Content-Type': 'application/json',
+                ...(op.headers || {})
             }
         });
 
-        if (!resposta.ok) {
-            throw new Error('Notificacoes indisponiveis.');
-        }
+        const dados = await resposta.json().catch(() => ({}));
 
-        return resposta.json();
-    }
-
-    function mostrarContador(total) {
-        contador.hidden = total === 0;
-        contador.textContent =
-            total > 99 ? '99+' : String(total);
-    }
-
-    async function atualizarContador() {
-        try {
-            const dados = await api(
-                '/api/notificacoes/contador'
+        if (!resposta.ok)
+            throw new Error(
+                typeof dados.detail === 'string'
+                    ? dados.detail
+                    : 'Nao foi possivel acessar o chat.'
             );
 
-            mostrarContador(dados.nao_lidas);
-
-        } catch {
-            contador.hidden = true;
-        }
+        return dados;
     }
 
-    async function carregar() {
-        try {
-            const dados = await api(
-                '/api/notificacoes?limite=5'
+    const aviso = criar('p', 'sc-status');
+    const cabecalho = criar('h2', 'sc-header');
+    const mensagens = criar('div', 'sc-messages');
+    const anteriores = criar('button', 'sc-contact', 'Mensagens anteriores');
+
+    anteriores.type = 'button';
+    anteriores.hidden = true;
+    cabecalho.hidden = true;
+    mensagens.hidden = true;
+
+    vazio.after(cabecalho, aviso, anteriores, mensagens);
+
+    vazio.querySelector('small')?.remove();
+
+    lista.classList.remove('em-sidebar-empty');
+    lista.classList.add('sc-list');
+
+    busca.disabled = false;
+    campo.maxLength = 2000;
+
+    function ativo() {
+        return secao.classList.contains('active') &&
+               !painel.hidden &&
+               document.visibilityState === 'visible';
+    }
+
+    function bloquearCampo(bloquear) {
+        campo.disabled = bloquear;
+        enviar.disabled = bloquear;
+    }
+
+    function fecharConversa() {
+        geracao++;
+        atual = null;
+        ultimo = 0;
+        tentativa = null;
+        campo.value = '';
+        mensagens.replaceChildren();
+        mensagens.hidden = true;
+        anteriores.hidden = true;
+        cabecalho.hidden = true;
+        vazio.hidden = false;
+        bloquearCampo(true);
+    }
+
+    function desenharLista() {
+        lista.replaceChildren();
+
+        const termo = busca.value.toLowerCase().trim();
+
+        const registros = new Map();
+
+        contatos.forEach(c => {
+            registros.set(Number(c.id_candidato), {
+                ...c,
+                participante_nome: c.nome
+            });
+        });
+
+        conversas.forEach(c => {
+            registros.set(Number(c.id_candidato), c);
+        });
+
+        const filtrados = [...registros.values()].filter(c =>
+            String(c.participante_nome || '')
+                .toLowerCase().includes(termo)
+        );
+
+        if (!filtrados.length) {
+            lista.append(criar(
+                'p', 'sc-status',
+                'Nenhuma conexao disponivel.'
+            ));
+        }
+
+        filtrados.forEach(c => {
+            const botao = criar('button', 'sc-contact');
+            botao.type = 'button';
+
+            botao.append(
+                criar('strong', '', c.participante_nome),
+                criar('small', '',
+                    c.nao_lidas > 0
+                        ? `${c.nao_lidas} nao lidas`
+                        : c.ultima_mensagem || 'Iniciar conversa'
+                )
             );
 
-            lista.replaceChildren();
+            botao.setAttribute(
+                'aria-pressed',
+                String(Boolean(atual && atual.id_chat === c.id_chat))
+            );
 
-            mostrarContador(dados.nao_lidas);
-
-            if (!dados.items.length) {
-                lista.textContent =
-                    'Nenhuma notific\u00e7\u00e3o dispon\u00edvel.';
-                return;
-            }
-
-            const textos = {
-                SOLICITACAO_CONEXAO:
-                    'Voc\u00ea recebeu uma solicita\u00e7\u00e3o de conex\u00e3o.',
-                CONEXAO_ACEITA:
-                    'Sua solicita\u00e7\u00e3o de conex\u00e3o foi aceita.',
-                NOVA_MENSAGEM:
-                    'Voc\u00ea recebeu uma nova mensagem.'
+            botao.onclick = async () => {
+                try {
+                    await abrirContato(c);
+                } catch (erro) {
+                    aviso.textContent = erro.message;
+                }
             };
 
-            dados.items.forEach(item => {
-                const linha = document.createElement('div');
-                linha.style.padding = '12px';
-                linha.style.borderBottom =
-                    '1px solid rgba(128,128,128,.2)';
+            lista.append(botao);
+        });
+    }
 
-                const texto = document.createElement('p');
+    async function carregarLista() {
+        const [a, b] = await Promise.all([
+            api('/conversas?limite=100'),
+            api('/disponiveis')
+        ]);
 
-                texto.textContent =
-                    textos[item.tipo_evento] || item.mensagem;
+        conversas = a.items || [];
+        contatos = b.items || [];
 
-                linha.append(texto);
+        if (atual &&
+            !contatos.some(c =>
+                Number(c.id_candidato) === Number(atual.id_candidato)
+            )) {
+            fecharConversa();
+            aviso.textContent = 'Conexao indisponivel.';
+        }
 
-                if (!item.lida) {
-                    const ler = document.createElement('button');
+        desenharLista();
+    }
 
-                    ler.type = 'button';
-                    ler.className = 'es-button';
-                    ler.textContent = 'Marcar como lida';
+    async function abrirContato(c) {
+        const versao = ++geracao;
+        bloquearCampo(true);
+        aviso.textContent = '';
 
-                    ler.onclick = async () => {
-                        ler.disabled = true;
+        let id = c.id_chat;
 
-                        try {
-                            await api(
-                                `/api/notificacoes/${item.id_notificacao}/leitura`,
-                                'PATCH'
-                            );
-
-                            await carregar();
-
-                        } catch {
-                            ler.disabled = false;
-                        }
-                    };
-
-                    linha.append(ler);
-                }
-
-                lista.append(linha);
+        if (!id) {
+            const resposta = await api('/conversas', {
+                method: 'POST',
+                body: JSON.stringify({
+                    id_candidato: Number(c.id_candidato)
+                })
             });
 
-        } catch {
-            lista.textContent =
-                'N\u00e3o foi poss\u00edvel carregar as notifica\u00e7\u00f5es.';
+            id = resposta.id_chat;
+        }
+
+        if (versao !== geracao) return;
+
+        atual = {...c, id_chat: id};
+        ultimo = 0;
+        tentativa = null;
+        campo.value = '';
+
+        vazio.hidden = true;
+        cabecalho.hidden = false;
+        mensagens.hidden = false;
+        anteriores.hidden = true;
+        cabecalho.textContent = c.participante_nome || c.nome;
+
+        mensagens.replaceChildren();
+
+        try {
+            await carregarMensagens(true);
+        } catch (erro) {
+            if (versao === geracao) fecharConversa();
+            throw erro;
+        }
+
+        if (versao === geracao) {
+            bloquearCampo(false);
+            desenharLista();
         }
     }
 
-    botao.addEventListener('click', () => {
-        if (botao.getAttribute('aria-expanded') === 'true') {
-            carregar();
+    function balao(m) {
+        const item = criar(
+            'article',
+            'sc-message' + (m.minha ? ' minha' : '')
+        );
+
+        item.dataset.id = String(m.id_mensagem);
+
+        item.append(
+            criar('div', '', m.conteudo),
+            criar('small', '',
+                String(m.enviada_em || '').replace('T', ' ')
+            )
+        );
+
+        return item;
+    }
+
+    async function carregarMensagens(inicial = false) {
+        if (!atual) return;
+
+        const id = atual.id_chat;
+        const versao = geracao;
+        const rota = `/conversas/${id}/mensagens`;
+
+        const dados = await api(
+            rota + (inicial ? '' : `?depois_de=${ultimo}`)
+        );
+
+        if (versao !== geracao || atual?.id_chat !== id)
+            return;
+
+        if (inicial) {
+            mensagens.replaceChildren();
+            anteriores.hidden = !dados.tem_mais;
+        }
+
+        let novas = 0;
+
+        (dados.items || []).forEach(m => {
+            if (Number(m.id_mensagem) <= ultimo) return;
+
+            mensagens.append(balao(m));
+            ultimo = Number(m.id_mensagem);
+            novas++;
+        });
+
+        if (inicial || novas)
+            mensagens.scrollTop = mensagens.scrollHeight;
+
+        if (ultimo && ativo()) {
+            await api(
+                `/conversas/${id}/leitura?ate_id=${ultimo}`,
+                {method: 'PATCH'}
+            );
+            window.dispatchEvent(new Event('ei2-message-read'));
+
+        }
+    }
+
+    anteriores.onclick = async () => {
+        if (!atual || !mensagens.firstElementChild) return;
+
+        const id = atual.id_chat;
+        const versao = geracao;
+        const primeiro = mensagens.firstElementChild.dataset.id;
+
+        anteriores.disabled = true;
+
+        try {
+            const dados = await api(
+                `/conversas/${id}/mensagens?antes_de=${primeiro}`
+            );
+
+            if (versao !== geracao) return;
+
+            const altura = mensagens.scrollHeight;
+
+            mensagens.prepend(
+                ...(dados.items || []).map(balao)
+            );
+
+            mensagens.scrollTop +=
+                mensagens.scrollHeight - altura;
+
+            anteriores.hidden = !dados.tem_mais;
+        } catch (erro) {
+            aviso.textContent = erro.message;
+        } finally {
+            anteriores.disabled = false;
+        }
+    };
+
+    async function enviarMensagem() {
+        if (!atual || enviando || !campo.value.trim()) return;
+
+        const id = atual.id_chat;
+        const versao = geracao;
+        const texto = campo.value.trim();
+
+        if (!tentativa ||
+            tentativa.id !== id ||
+            tentativa.conteudo !== texto) {
+            tentativa = {
+                id,
+                conteudo: texto,
+                uuid_cliente: crypto.randomUUID()
+            };
+        }
+
+        enviando = true;
+        bloquearCampo(true);
+
+        try {
+            await api(`/conversas/${id}/mensagens`, {
+                method: 'POST',
+                body: JSON.stringify({
+                    conteudo: tentativa.conteudo,
+                    uuid_cliente: tentativa.uuid_cliente
+                })
+            });
+
+            if (versao !== geracao) return;
+
+            tentativa = null;
+            campo.value = '';
+            aviso.textContent = '';
+
+            await carregarMensagens();
+            await carregarLista();
+
+        } catch (erro) {
+            aviso.textContent = erro.message;
+        } finally {
+            enviando = false;
+            if (atual) bloquearCampo(false);
+        }
+    }
+
+    async function atualizar() {
+        if (!ativo() || carregando || enviando) return;
+
+        carregando = true;
+
+        try {
+            await carregarLista();
+            if (atual) await carregarMensagens();
+            aviso.textContent = '';
+        } catch (erro) {
+            aviso.textContent = erro.message;
+        } finally {
+            carregando = false;
+        }
+    }
+
+    busca.addEventListener('input', desenharLista);
+    enviar.addEventListener('click', enviarMensagem);
+
+    campo.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            enviarMensagem();
         }
     });
 
-    atualizarContador();
+    aba.addEventListener('click', atualizar);
 
-    setInterval(() => {
-        if (!document.hidden) atualizarContador();
-    }, 10000);
+    window.addEventListener('ei2-social-chat', async e => {
+        document.getElementById('ec-tab-chat')?.click();
+        aba.click();
+
+        try {
+            await abrirContato(e.detail);
+            await carregarLista();
+        } catch (erro) {
+            aviso.textContent = erro.message;
+        }
+    });
+
+    setInterval(atualizar, 4000);
 })();
