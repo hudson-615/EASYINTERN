@@ -11,8 +11,10 @@ services:
       DB_PORT: 3306
       OLLAMA_HOST: http://ollama:11434
       CURRICULOS_DIR: /app/uploads_privados/curriculos
+      PERFIL_IMAGENS_DIR: /app/uploads_privados/imagens_perfil
     volumes:
       - curriculos:/app/uploads_privados/curriculos
+      - imagens_perfil:/app/uploads_privados/imagens_perfil
     depends_on:
       mysql:
         condition: service_healthy
@@ -46,3 +48,4 @@ volumes:
   mysql_data:
   ollama_data:
   curriculos:
+  imagens_perfil:

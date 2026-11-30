@@ -201,7 +201,48 @@ FILTRO_NOTIFICACOES = """
                 WHERE id_usuario = n.id_usuario
             ), 1) = 1
         )
-      )
+
+        OR (
+            n.tipo_evento = 'NOVA_MENSAGEM_SOCIAL'
+            AND EXISTS (
+                SELECT 1
+                FROM mensagens_candidatos m
+                JOIN chat_candidatos ch
+                    ON ch.id_chat = m.id_chat
+                JOIN conexoes co
+                    ON co.id_conexao = ch.id_conexao
+                JOIN candidatos cs
+                    ON cs.id_candidato = co.id_solicitante
+                JOIN candidatos cd
+                    ON cd.id_candidato = co.id_destinatario
+                JOIN usuarios us
+                    ON us.id_usuario = cs.id_usuario
+                JOIN usuarios ud
+                    ON ud.id_usuario = cd.id_usuario
+                WHERE m.id_mensagem = n.referencia_id
+                  AND co.status = 'aceita'
+                  AND us.ativo = 1
+                  AND ud.ativo = 1
+                  AND us.deletado_em IS NULL
+                  AND ud.deletado_em IS NULL
+                  AND (
+                    (
+                        cs.id_usuario = n.id_usuario
+                        AND m.id_remetente = cd.id_candidato
+                    )
+                    OR (
+                        cd.id_usuario = n.id_usuario
+                        AND m.id_remetente = cs.id_candidato
+                    )
+                  )
+            )
+            AND COALESCE((
+                SELECT mensagens
+                FROM preferencias_notificacoes
+                WHERE id_usuario = n.id_usuario
+            ), 1) = 1
+        )
+)
 """
 
 
@@ -266,6 +307,33 @@ def listar_notificacoes(
                 n.id_notificacao,
                 n.tipo_evento,
                 n.referencia_id,
+
+                CASE
+                    WHEN n.tipo_evento = 'NOVA_MENSAGEM_SOCIAL'
+                    THEN (
+                        SELECT ms.id_chat
+                        FROM mensagens_candidatos ms
+                        WHERE ms.id_mensagem = n.referencia_id
+                    )
+                    WHEN n.tipo_evento = 'NOVA_MENSAGEM'
+                    THEN (
+                        SELECT mt.id_chat
+                        FROM mensagens mt
+                        WHERE mt.id_mensagem = n.referencia_id
+                    )
+                    ELSE NULL
+                END AS destino_chat,
+
+                CASE
+                    WHEN n.tipo_evento = 'NOVA_MENSAGEM_SOCIAL'
+                    THEN (
+                        SELECT ms.id_remetente
+                        FROM mensagens_candidatos ms
+                        WHERE ms.id_mensagem = n.referencia_id
+                    )
+                    ELSE NULL
+                END AS destino_candidato,
+
                 n.mensagem,
                 n.lida,
                 n.criado_em

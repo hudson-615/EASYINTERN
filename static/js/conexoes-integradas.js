@@ -22,7 +22,84 @@ const ambiente = integrado
 let pessoas = [];
 let aba = "discover";
 let buscaAtual = 0;
+
 const salvos = new Set();
+
+// EI2-PERFIS-SALVOS-PERSISTENTES
+
+let perfisSalvos = [];
+let salvosCarregados = false;
+let versaoConsultaSalvos = 0;
+let alterandoSalvos = false;
+
+async function carregarPerfisSalvos() {
+    const versao = ++versaoConsultaSalvos;
+
+    try {
+        const dados = await api("/api/social/perfis-salvos");
+
+        if (versao !== versaoConsultaSalvos) return;
+
+        perfisSalvos = dados.items || [];
+        salvos.clear();
+
+        perfisSalvos.forEach(p =>
+            salvos.add(Number(p.id_candidato))
+        );
+
+        salvosCarregados = true;
+        filtrar();
+
+    } catch (erro) {
+        if (versao !== versaoConsultaSalvos) return;
+
+        salvosCarregados = false;
+        perfisSalvos = [];
+        salvos.clear();
+
+        aviso(erro.message, "erro");
+        filtrar();
+    }
+}
+
+async function alternarPerfilSalvo(id) {
+    if (alterandoSalvos) return;
+
+    alterandoSalvos = true;
+    id = Number(id);
+
+    try {
+        if (!salvosCarregados)
+            await carregarPerfisSalvos();
+
+        if (!salvosCarregados) return;
+
+        const remover = salvos.has(id);
+
+        await api("/api/social/perfis-salvos/" + id, {
+            method: remover ? "DELETE" : "PUT"
+        });
+
+        await carregarPerfisSalvos();
+
+        if (salvosCarregados) {
+            aviso(
+                remover
+                    ? "Perfil removido dos favoritos."
+                    : "Perfil salvo com sucesso.",
+                remover ? "info" : "sucesso"
+            );
+        }
+
+    } catch (erro) {
+        aviso(erro.message, "erro");
+
+    } finally {
+        alterandoSalvos = false;
+        filtrar();
+    }
+}
+
 
 const token = () =>
   localStorage.getItem("easyintern_token") ||
@@ -57,9 +134,11 @@ async function api(url, options = {}) {
   return dados;
 }
 
-function aviso(mensagem) {
+function aviso(mensagem, tipo = "info") {
   const elemento = $("toast");
   elemento.textContent = mensagem;
+  elemento.dataset.tipo = tipo;
+  elemento.setAttribute("role", tipo === "erro" ? "alert" : "status");
   elemento.classList.add("visible");
   clearTimeout(aviso.timer);
   aviso.timer = setTimeout(
@@ -75,6 +154,92 @@ function criar(tag, classe = "", texto = "") {
   return elemento;
 }
 
+
+// EI2-SOCIAL-CONFIRMATION
+
+function confirmarSocial(titulo, descricao, acao) {
+    return new Promise(resolve => {
+        const modal = criar("dialog", "ei2-social-dialog");
+        const icone = criar("div", "ei2-social-dialog-icon", "\u26a0");
+        const cancelar = criar("button", "outline", "Voltar");
+        const confirmar = criar("button", "ei2-social-danger", acao);
+
+        cancelar.type = "button";
+        confirmar.type = "button";
+
+        const acoes = criar("div", "ei2-social-dialog-actions");
+        acoes.append(cancelar, confirmar);
+
+        modal.append(
+            icone,
+            criar("h3", "", titulo),
+            criar("p", "", descricao),
+            acoes
+        );
+
+        cancelar.onclick = () => modal.close("cancelar");
+        confirmar.onclick = () => modal.close("confirmar");
+
+        modal.addEventListener("close", () => {
+            const aceito = modal.returnValue === "confirmar";
+            modal.remove();
+            resolve(aceito);
+        }, {once: true});
+
+        (integrado ? ambiente : document.body).append(modal);
+        modal.showModal();
+        cancelar.focus();
+    });
+}
+
+
+// EI2-AUTHENTICATED-IMAGES
+
+async function carregarImagemSocial(elemento, id, tipo) {
+    try {
+        const jwt = token();
+
+        if (!jwt) return;
+
+        const resposta = await fetch(
+            `/api/social/candidatos/${Number(id)}/imagens/${tipo}`,
+            {
+                cache: "no-store",
+                headers: {
+                    Authorization: `Bearer ${jwt}`
+                }
+            }
+        );
+
+        if (!resposta.ok || jwt !== token()) return;
+
+        const blob = await resposta.blob();
+
+        if (jwt !== token()) return;
+
+        const imagem = document.createElement("img");
+        const url = URL.createObjectURL(blob);
+
+        imagem.className = "ei2-social-auth-image";
+        imagem.alt = "";
+
+        imagem.onload = () => {
+            URL.revokeObjectURL(url);
+        };
+
+        imagem.onerror = () => {
+            URL.revokeObjectURL(url);
+            imagem.remove();
+        };
+
+        imagem.src = url;
+        elemento.append(imagem);
+
+    } catch {
+        // Preserva o avatar ou a capa padrao.
+    }
+}
+
 function habilidades(p) {
   return (p.habilidades || "")
     .split(",")
@@ -82,13 +247,176 @@ function habilidades(p) {
     .filter(Boolean);
 }
 
+
+// EI2-SOCIAL-STATE-FINAL
+
+let conexoesCache = null;
+const conexoesOcupadas = new Set();
+
+function atualizarContadoresSocial() {
+    const items = conexoesCache || [];
+
+    const contadores = {
+        network: items.filter(c => c.status === "aceita").length,
+        requests: items.filter(c =>
+            c.status === "pendente" && c.direcao === "recebida"
+        ).length,
+        saved: salvos.size
+    };
+
+    root.querySelectorAll(".ei2-social-navigation button")
+        .forEach(botao => {
+            const modo = botao.dataset.mode;
+
+            let contador = botao.querySelector(".ei2-social-count");
+
+            if (!(modo in contadores)) return;
+
+            if (!contador) {
+                contador = criar("span", "ei2-social-count");
+                botao.append(contador);
+            }
+
+            contador.textContent =
+                conexoesCache === null && modo !== "saved"
+                    ? "\u2014"
+                    : String(contadores[modo]);
+        });
+}
+
+function atualizarBotoesSocial() {
+    root.querySelectorAll(".ei2-connect-card").forEach(botao => {
+        const id = Number(botao.dataset.candidato);
+
+        const conexao = (conexoesCache || []).find(
+            c => Number(c.id_candidato) === id
+        );
+
+        let estado = "disponivel";
+        let texto = "\u002b Conectar";
+
+        if (conexoesCache === null) {
+            estado = "indisponivel";
+            texto = "Consultar conex\u00e3o";
+        } else if (conexao?.status === "aceita") {
+            estado = "aceita";
+            texto = "\u2713 Conectado";
+        } else if (conexao?.status === "pendente") {
+            if (conexao.direcao === "recebida") {
+                estado = "recebida";
+                texto = "Aceitar solicita\u00e7\u00e3o";
+            } else {
+                estado = "enviada";
+                texto = "Solicita\u00e7\u00e3o enviada";
+            }
+        } else if (conexao?.status === "recusada") {
+            estado = "recusada";
+            texto = "Solicita\u00e7\u00e3o recusada";
+        }
+
+        botao.dataset.estado = estado;
+        botao.disabled = conexoesOcupadas.has(id);
+        botao.textContent = botao.disabled
+            ? "Processando..."
+            : texto;
+    });
+
+    atualizarContadoresSocial();
+}
+
+async function acaoCartaoSocial(id) {
+    id = Number(id);
+
+    if (conexoesOcupadas.has(id)) return;
+
+    conexoesOcupadas.add(id);
+    atualizarBotoesSocial();
+
+    try {
+        const resultado = await api("/api/social/conexoes");
+
+        const existente = (resultado.items || []).find(
+            c => Number(c.id_candidato) === id
+        );
+
+        const base = "/api/social/conexoes";
+
+        if (!existente) {
+            await api(base, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({id_candidato: id})
+            });
+
+            aviso(
+                "Solicita\u00e7\u00e3o enviada com sucesso.",
+                "sucesso"
+            );
+
+        } else if (
+            existente.status === "pendente" &&
+            existente.direcao === "recebida"
+        ) {
+            await api(base + "/" + existente.id_conexao, {
+                method: "PATCH",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({status: "aceita"})
+            });
+
+            aviso("Conex\u00e3o aceita!", "sucesso");
+
+        } else if (
+            existente.status === "pendente" &&
+            existente.direcao === "enviada"
+        ) {
+            const confirmar = await confirmarSocial(
+                "Cancelar solicita\u00e7\u00e3o?",
+                "Voc\u00ea poder\u00e1 enviar outra solicita\u00e7\u00e3o posteriormente.",
+                "Cancelar solicita\u00e7\u00e3o"
+            );
+
+            if (!confirmar) return;
+
+            await api(base + "/" + existente.id_conexao, {
+                method: "DELETE"
+            });
+
+            aviso("Solicita\u00e7\u00e3o cancelada.", "info");
+
+        } else {
+            await abrirPerfil(id);
+        }
+
+    } catch (erro) {
+        aviso(erro.message, "erro");
+
+    } finally {
+        conexoesOcupadas.delete(id);
+        root.dispatchEvent(new Event("ei2:rede-atualizada"));
+        atualizarBotoesSocial();
+    }
+}
+
 function filtrar() {
   const area = $("areaFilter").value;
 
-  const lista = pessoas.filter(p => {
+
+const origemPessoas = aba === "saved" ? perfisSalvos : pessoas;
+
+const lista = origemPessoas.filter(p => {
+    if (aba === "saved") {
+        const busca = $("searchPeople").value.trim().toLowerCase();
+
+        const texto = [
+            p.nome, p.formacao, p.habilidades, p.cidade, p.uf
+        ].filter(Boolean).join(" ").toLowerCase();
+
+        if (busca && !texto.includes(busca)) return false;
+    }
+
     if (!atendeFiltrosPessoas(p)) return false;
 
-    if (aba === "saved" && !salvos.has(p.id_candidato))
+    if (aba === "saved" && !salvos.has(Number(p.id_candidato)))
       return false;
 
     if (!area) return true;
@@ -113,7 +441,18 @@ function filtrar() {
   grid.replaceChildren();
 
   lista.forEach(p => {
-    const card = criar("article", "person");
+
+    const card = criar("article", "person ei2-social-person");
+
+    const capa = criar("div", "ei2-social-cover");
+
+
+    if (p.tem_foto_capa) {
+        carregarImagemSocial(capa, p.id_candidato, "capa");
+    }
+
+    card.append(capa);
+
     const cabecalho = criar("div", "person-head");
 
     const avatar = criar(
@@ -128,29 +467,10 @@ function filtrar() {
     );
 
     avatar.style.setProperty("--avatar", "#7134db");
-    // EI2-STUDENT-PHOTO
-    const foto = p.url_foto || p.foto_perfil || '';
 
-    if (foto) {
-      try {
-        const url = new URL(foto, location.origin);
-
-        if (['http:', 'https:'].includes(url.protocol)) {
-          const imagem = document.createElement('img');
-
-          imagem.src = url.href;
-          imagem.alt = '';
-          imagem.loading = 'lazy';
-
-          imagem.addEventListener('error', () => {
-            imagem.remove();
-          });
-
-          avatar.append(imagem);
-        }
-      } catch {}
+    if (p.tem_foto_perfil) {
+        carregarImagemSocial(avatar, p.id_candidato, "perfil");
     }
-
 
     const dados = criar("div");
     dados.append(
@@ -161,7 +481,7 @@ function filtrar() {
     cabecalho.append(avatar, dados);
 
     const tags = criar("div", "tags");
-    habilidades(p).forEach(h =>
+    habilidades(p).slice(0, 3).forEach(h =>
       tags.append(criar("span", "tag", h))
     );
 
@@ -169,27 +489,38 @@ function filtrar() {
 
     const acoes = criar("div", "actions");
 
-    const ver = criar("button", "primary", "Ver perfil");
+    const ver = criar("button", "outline", "Ver perfil");
     ver.type = "button";
     ver.onclick = () => abrirPerfil(p.id_candidato);
 
     const salvar = criar(
       "button",
       "outline",
-      salvos.has(p.id_candidato) ? "★ Salvo" : "☆ Salvar"
+      salvos.has(Number(p.id_candidato)) ? "★ Salvo" : "☆ Salvar"
     );
 
     salvar.type = "button";
-    salvar.onclick = () => {
-      if (salvos.has(p.id_candidato))
-        salvos.delete(p.id_candidato);
-      else
-        salvos.add(p.id_candidato);
 
-      filtrar();
-    };
+    salvar.disabled = alterandoSalvos || !salvosCarregados;
 
-    acoes.append(ver, salvar);
+    salvar.setAttribute(
+        "aria-pressed",
+        String(salvos.has(Number(p.id_candidato)))
+    );
+
+    salvar.onclick = () => alternarPerfilSalvo(p.id_candidato);
+
+
+
+
+    const conectar = criar("button", "ei2-connect-card", "Consultar conex\u00e3o");
+
+    conectar.type = "button";
+    conectar.dataset.candidato = String(p.id_candidato);
+    conectar.onclick = () => acaoCartaoSocial(p.id_candidato);
+
+    acoes.append(conectar, ver, salvar);
+
 
     card.append(
       cabecalho,
@@ -204,7 +535,45 @@ function filtrar() {
 
   $("resultCount").textContent = `${lista.length} perfis`;
   $("savedCount").textContent = salvos.size;
+
   $("emptyState").hidden = lista.length > 0;
+
+  // EI2-NETWORK-DESIGN-FINAL
+
+  const vazioSocial = $("emptyState");
+
+  if (!lista.length && aba === "saved") {
+      vazioSocial.replaceChildren(
+          criar("div", "ei2-network-symbol", "\u2606"),
+          criar("h3", "", !salvosCarregados
+              ? "Favoritos indispon\u00edveis"
+              : salvos.size
+                  ? "Nenhum favorito corresponde aos filtros"
+                  : "Nenhum perfil salvo ainda"),
+          criar("p", "", !salvosCarregados
+              ? "N\u00e3o foi poss\u00edvel confirmar seus favoritos."
+              : "Salve perfis interessantes para consultar posteriormente.")
+      );
+
+      const explorar = criar("button", "primary", "Descobrir pessoas");
+
+      explorar.type = "button";
+
+      explorar.onclick = () =>
+          root.querySelector(
+              '.ei2-social-navigation [data-mode="discover"]'
+          )?.click();
+
+      vazioSocial.append(explorar);
+
+  } else if (!lista.length) {
+      vazioSocial.replaceChildren(
+          criar("h3", "", "Nenhum perfil encontrado"),
+          criar("p", "", "Tente remover um filtro ou pesquisar outro termo.")
+      );
+  }
+
+  atualizarBotoesSocial();
 }
 
 async function pesquisar() {
@@ -229,7 +598,7 @@ async function pesquisar() {
     if (numero !== buscaAtual) return;
     pessoas = [];
     filtrar();
-    aviso(erro.message);
+    aviso(erro.message, "erro");
   }
 }
 
@@ -289,25 +658,9 @@ async function abrirPerfil(id) {
 
     const capa = criar('div', 'ei2-profile-cover');
 
-    // EI2-CUSTOM-PROFILE-COVER
-    const fotoCapa = p.url_capa || p.foto_capa || '';
 
-    if (fotoCapa) {
-        try {
-            const url = new URL(fotoCapa, location.origin);
-
-            if (['http:', 'https:'].includes(url.protocol)) {
-                const imagem = document.createElement('img');
-
-                imagem.className = 'ei2-cover-image';
-                imagem.alt = '';
-                imagem.src = url.href;
-
-                imagem.onerror = () => imagem.remove();
-
-                capa.append(imagem);
-            }
-        } catch {}
+    if (p.tem_foto_capa) {
+        carregarImagemSocial(capa, id, "capa");
     }
 
     const info = criar('div', 'ei2-profile-info');
@@ -320,20 +673,9 @@ async function abrirPerfil(id) {
       'div', 'ei2-public-avatar', iniciais
     );
 
-    const foto = p.url_foto || p.foto_perfil;
 
-    if (foto) {
-      try {
-        const url = new URL(foto, location.origin);
-
-        if (['http:', 'https:'].includes(url.protocol)) {
-          const img = document.createElement('img');
-          img.src = url.href;
-          img.alt = '';
-          img.onerror = () => img.remove();
-          avatar.append(img);
-        }
-      } catch {}
+    if (p.tem_foto_perfil) {
+        carregarImagemSocial(avatar, id, "perfil");
     }
 
     const nome = criar('h1', '', p.nome);
@@ -403,12 +745,19 @@ async function abrirPerfil(id) {
             atualizarConexao();
 
         } catch (erro) {
-            seguir.textContent = 'Indisponivel';
+            seguir.textContent = 'Indisponível';
             avisoSocial.textContent = erro.message;
         }
     }
 
     function atualizarConexao() {
+        mensagem.disabled = ocupado ||
+            conexaoAtual?.status !== 'aceita';
+
+        mensagem.title = mensagem.disabled
+            ? 'Aceite a conexao para conversar'
+            : 'Iniciar conversa';
+
         seguir.disabled = ocupado;
         recusar.disabled = ocupado;
         recusar.hidden = true;
@@ -416,21 +765,21 @@ async function abrirPerfil(id) {
         if (!conexaoAtual) {
             seguir.textContent = '+ Conectar';
             avisoSocial.textContent =
-                'Envie uma solicitacao de conexao.';
+                'Envie uma solicitação de conexão.';
             return;
         }
 
         if (conexaoAtual.status === 'aceita') {
-            seguir.textContent = 'Remover conexao';
+            seguir.textContent = 'Remover conexão';
             avisoSocial.textContent =
-                'Voces estao conectados.';
+                'Vocês estão conectados.';
             return;
         }
 
         if (conexaoAtual.status === 'recusada') {
             seguir.textContent = 'Remover solicitacao';
             avisoSocial.textContent =
-                'Solicitacao recusada.';
+                'Solicitação recusada.';
             return;
         }
 
@@ -438,9 +787,9 @@ async function abrirPerfil(id) {
             seguir.textContent = 'Aceitar conexao';
             recusar.hidden = false;
             avisoSocial.textContent =
-                'Este candidato enviou uma solicitacao.';
+                'Este candidato enviou uma solicitação.';
         } else {
-            seguir.textContent = 'Cancelar solicitacao';
+            seguir.textContent = 'Cancelar solicitação';
             avisoSocial.textContent =
                 'Aguardando resposta do candidato.';
         }
@@ -475,13 +824,14 @@ async function abrirPerfil(id) {
             }
 
             await api(url, options);
+            root.dispatchEvent(new Event("ei2:rede-atualizada"));
 
             if (consulta !== consultaPerfil) return;
 
-            aviso('Conexao atualizada com sucesso.');
+            aviso('Conexão atualizada com sucesso.');
 
         } catch (erro) {
-            aviso(erro.message);
+            aviso(erro.message, "erro");
 
         } finally {
             ocupado = false;
@@ -492,7 +842,7 @@ async function abrirPerfil(id) {
         }
     }
 
-    seguir.onclick = () => {
+    seguir.onclick = async () => {
         if (!conexaoAtual) {
             alterarConexao('POST');
             return;
@@ -506,15 +856,52 @@ async function abrirPerfil(id) {
             return;
         }
 
-        if (confirm('Deseja remover esta conexao ou solicitacao?')) {
+        if (await confirmarSocial(
+        conexaoAtual.status === "pendente"
+            ? "Cancelar solicita\u00e7\u00e3o?"
+            : "Remover conex\u00e3o?",
+        "Voc\u00ea poder\u00e1 enviar uma nova solicita\u00e7\u00e3o posteriormente.",
+        "Confirmar"
+    )) {
             alterarConexao('DELETE');
         }
     };
 
-    recusar.onclick = () => {
-        if (confirm('Deseja recusar esta solicitacao?')) {
+    recusar.onclick = async () => {
+        if (await confirmarSocial(
+        "Recusar solicita\u00e7\u00e3o?",
+        "Esta solicita\u00e7\u00e3o ser\u00e1 recusada.",
+        "Recusar"
+    )) {
             alterarConexao('PATCH', 'recusada');
         }
+    };
+
+
+    // EI2-OPEN-SOCIAL-CHAT
+
+    mensagem.onclick = () => {
+        if (conexaoAtual?.status !== 'aceita' || ocupado) return;
+
+        const menu = document.querySelector(
+            '[data-section="chat"]'
+        );
+
+        if (!menu) {
+            aviso('Abra a aba Mensagens no painel.');
+            return;
+        }
+
+        menu.click();
+
+        window.dispatchEvent(
+            new CustomEvent('ei2-social-chat', {
+                detail: {
+                    id_candidato: Number(id),
+                    participante_nome: p.nome
+                }
+            })
+        );
     };
 
     carregarConexao();
@@ -685,7 +1072,7 @@ async function abrirPerfil(id) {
     voltarParaTopo();
 
   } catch (erro) {
-    if (consulta === consultaPerfil) aviso(erro.message);
+    if (consulta === consultaPerfil) aviso(erro.message, "erro");
   }
 }
 
@@ -704,7 +1091,7 @@ async function carregarPrivacidade() {
   } catch (erro) {
     botao.textContent = "Privacidade indisponível";
     botao.disabled = true;
-    aviso(erro.message);
+    aviso(erro.message, "erro");
   }
 }
 
@@ -731,7 +1118,7 @@ async function alterarPrivacidade() {
 
     aviso("Privacidade atualizada com sucesso.");
   } catch (erro) {
-    aviso(erro.message);
+    aviso(erro.message, "erro");
   } finally {
     botao.disabled = false;
   }
@@ -791,18 +1178,18 @@ function instalarCentralConexoes() {
 
     if (!grid) return;
 
-    const central = criar("section", "person");
+    const central = criar("section", "ei2-network-center");
     central.style.marginBottom = "20px";
 
-    const titulo = criar("h3", "", "Minha rede");
+    const titulo = criar("h3", "ei2-network-title", "Minha rede");
 
     const atualizar = criar(
-        "button", "outline", "Atualizar solicitacoes"
+        "button", "outline", "Atualizar solicitações"
     );
 
     atualizar.type = "button";
 
-    const lista = criar("div");
+    const lista = criar("div", "ei2-network-list");
 
     central.append(titulo, atualizar, lista);
     grid.before(central);
@@ -813,6 +1200,8 @@ function instalarCentralConexoes() {
         try {
             const dados = await api("/api/social/conexoes");
             const items = dados.items || [];
+            conexoesCache = items;
+            atualizarBotoesSocial();
 
             const recebidas = items.filter(
                 c => c.status === "pendente" &&
@@ -836,31 +1225,129 @@ function instalarCentralConexoes() {
 
             lista.append(criar(
                 "p", "meta",
-                `${aceitas.length} conexoes | ` +
+                `${aceitas.length} conexões | ` +
                 `${recebidas.length} recebidas | ` +
                 `${enviadas.length} enviadas`
             ));
 
-            function grupo(nome, registros) {
-                const bloco = criar("div");
+            function grupo(nome, registros, tipo) {
+                const bloco = criar("div", "ei2-network-group");
+                bloco.dataset.grupo = tipo;
                 bloco.style.marginTop = "16px";
 
-                bloco.append(criar("h3", "", nome));
+
+                const cabecalho = criar("div", "ei2-network-group-header");
+
+                cabecalho.append(
+                    criar("h3", "", nome),
+                    criar("span", "ei2-social-count", String(registros.length))
+                );
+
+                bloco.append(cabecalho);
+
+
 
                 if (!registros.length) {
-                    bloco.append(criar(
-                        "p", "meta", "Nenhum registro."
-                    ));
+                    const vazio = criar("div", "ei2-network-empty-final");
+
+                    const textos = {
+                        recebidas: [
+                            "Nenhuma solicita\u00e7\u00e3o recebida",
+                            "Novos convites aparecer\u00e3o aqui."
+                        ],
+                        enviadas: [
+                            "Nenhuma solicita\u00e7\u00e3o enviada",
+                            "Explore pessoas e amplie sua rede."
+                        ],
+                        aceitas: [
+                            "Sua rede come\u00e7a aqui",
+                            "Conecte-se com estudantes e profissionais."
+                        ]
+                    };
+
+                    const simbolos = {
+                        recebidas: "\u2709",
+                        enviadas: "\u2197",
+                        aceitas: "\u2667"
+                    };
+
+                    const texto = textos[tipo] || [
+                        "Nenhum registro",
+                        "Nenhuma atividade nesta categoria."
+                    ];
+
+                    vazio.append(
+                        criar("div", "ei2-network-symbol", simbolos[tipo] || "\u2606"),
+                        criar("h4", "", texto[0]),
+                        criar("p", "", texto[1])
+                    );
+
+                    if (tipo === "aceitas" || tipo === "enviadas") {
+                        const explorar = criar("button", "primary", "Explorar pessoas");
+
+                        explorar.type = "button";
+
+                        explorar.onclick = () =>
+                            root.querySelector(
+                                '.ei2-social-navigation [data-mode="discover"]'
+                            )?.click();
+
+                        vazio.append(explorar);
+                    }
+
+                    bloco.append(vazio);
                 }
 
                 registros.forEach(c => {
-                    const item = criar("article", "person");
+                    const item = criar("article", "ei2-network-person");
                     item.style.marginTop = "8px";
 
-                    item.append(criar(
-                        "h3", "",
-                        c.nome_completo || "Perfil indisponivel"
-                    ));
+
+                    const nomePessoa = c.nome_completo || "Perfil indispon\u00edvel";
+
+                    const iniciais = c.nome_completo
+                        ? c.nome_completo.trim().split(/\s+/)
+                            .slice(0, 2)
+                            .map(x => x[0])
+                            .join("")
+                            .toUpperCase()
+                        : "?";
+
+                    const cabecalhoPessoa = criar("div", "ei2-network-contact");
+
+                    const avatar = criar(
+                        "div", "ei2-network-avatar", iniciais
+                    );
+
+                    const dados = criar("div", "ei2-network-contact-info");
+
+                    const estado = tipo === "aceitas"
+                        ? "Conectado"
+                        : tipo === "recebidas"
+                            ? "Aguardando sua resposta"
+                            : tipo === "recusadas"
+                                ? "Solicita\u00e7\u00e3o recusada"
+                                : "Aguardando resposta";
+
+                    dados.append(
+                        criar("h3", "", nomePessoa),
+                        criar("p", "", estado)
+                    );
+
+
+                    // EI2-NETWORK-PROFILE-PHOTO
+
+                    if (c.tem_foto_perfil) {
+                        carregarImagemSocial(
+                            avatar,
+                            c.id_candidato,
+                            "perfil"
+                        );
+                    }
+
+                    cabecalhoPessoa.append(avatar, dados);
+
+                    item.append(cabecalhoPessoa);
 
                     const acoes = criar("div", "actions");
 
@@ -873,7 +1360,11 @@ function instalarCentralConexoes() {
 
                         b.onclick = async () => {
                             if (metodo === "DELETE" &&
-                                !confirm("Confirma a remocao?"))
+                                !await confirmarSocial(
+            "Remover da sua rede?",
+            "Deseja continuar com esta a\u00e7\u00e3o?",
+            "Confirmar"
+        ))
                                 return;
 
                             acoes.querySelectorAll("button")
@@ -899,10 +1390,10 @@ function instalarCentralConexoes() {
                                     op
                                 );
 
-                                aviso("Conexao atualizada.");
+                                aviso("Conexão atualizada.");
 
                             } catch (erro) {
-                                aviso(erro.message);
+                                aviso(erro.message, "erro");
                             }
 
                             await carregar();
@@ -918,25 +1409,75 @@ function instalarCentralConexoes() {
                     } else {
                         botao(
                             c.status === "pendente"
-                                ? "Cancelar solicitacao"
+                                ? "Cancelar solicitação"
                                 : "Remover",
                             "DELETE"
                         );
                     }
 
+
+                    if (c.nome_completo) {
+                        const perfil = criar("button", "outline", "Ver perfil");
+
+                        perfil.type = "button";
+
+                        perfil.onclick = () =>
+                            abrirPerfil(c.id_candidato);
+
+                        acoes.prepend(perfil);
+                    }
+
+
+                    // EI2-NETWORK-DIRECT-CHAT
+
+                    if (c.status === "aceita") {
+                        const mensagemDireta = criar(
+                            "button", "ei2-network-chat-btn", "Mensagem"
+                        );
+
+                        mensagemDireta.type = "button";
+
+                        mensagemDireta.onclick = () => {
+                            const menu = document.querySelector(
+                                '[data-section="chat"]'
+                            );
+
+                            if (!menu) {
+                                aviso("Abra a aba Mensagens no painel.");
+                                return;
+                            }
+
+                            menu.click();
+
+                            window.dispatchEvent(
+                                new CustomEvent("ei2-social-chat", {
+                                    detail: {
+                                        id_candidato: Number(c.id_candidato),
+                                        participante_nome:
+                                            c.nome_completo || "Contato"
+                                    }
+                                })
+                            );
+                        };
+
+                        acoes.prepend(mensagemDireta);
+                    }
+
                     item.append(acoes);
+
+
                     bloco.append(item);
                 });
 
                 lista.append(bloco);
             }
 
-            grupo("Solicitacoes recebidas", recebidas);
-            grupo("Solicitacoes enviadas", enviadas);
-            grupo("Minhas conexoes", aceitas);
+            grupo("Solicitações recebidas", recebidas, "recebidas");
+            grupo("Solicitações enviadas", enviadas, "enviadas");
+            grupo("Minhas conexões", aceitas, "aceitas");
 
             if (recusadas.length) {
-                grupo("Solicitacoes recusadas", recusadas);
+                grupo("Solicitações recusadas", recusadas, "recusadas");
             }
 
         } catch (erro) {
@@ -949,10 +1490,80 @@ function instalarCentralConexoes() {
     }
 
     atualizar.onclick = carregar;
+    root.addEventListener("ei2:rede-atualizada", carregar);
     carregar();
 }
 
+
 instalarCentralConexoes();
+
+// EI2-SOCIAL-NAVIGATION
+
+function instalarNavegacaoSocial() {
+    const discover = root.querySelector(".discover");
+    const central = root.querySelector(".ei2-network-center");
+    const tabs = root.querySelector(".tabs");
+
+    if (!discover || !central || !tabs) return;
+
+    const navegacao = criar("nav", "ei2-social-navigation");
+    const secoes = [
+        ["discover", "Descobrir"],
+        ["network", "Conex\u00f5es"],
+        ["requests", "Solicita\u00e7\u00f5es"],
+        ["saved", "Perfis salvos"]
+    ];
+
+    const botoes = [];
+
+    function selecionar(modo) {
+        botoes.forEach(botao => {
+            const ativo = botao.dataset.mode === modo;
+            botao.classList.toggle("active", ativo);
+            botao.setAttribute("aria-pressed", String(ativo));
+        });
+
+        discover.dataset.socialMode = modo;
+
+        const explorar = modo === "discover" || modo === "saved";
+
+
+        central.hidden = explorar;
+
+        central.querySelector(".ei2-network-title").textContent =
+            modo === "network"
+                ? "Minhas conex\u00f5es"
+                : "Solicita\u00e7\u00f5es de conex\u00e3o";
+
+        $("searchPeople").hidden = !explorar;
+
+        root.dispatchEvent(new Event("ei2:rede-atualizada"));
+
+        if (explorar) {
+            aba = modo;
+            filtrar();
+            if (modo === "saved") carregarPerfisSalvos();
+        }
+    }
+
+    secoes.forEach(([modo, nome]) => {
+        const botao = criar("button", "", nome);
+        botao.type = "button";
+        botao.dataset.mode = modo;
+        botao.onclick = () => selecionar(modo);
+        botoes.push(botao);
+        navegacao.append(botao);
+    });
+
+    discover.prepend(navegacao);
+    tabs.hidden = true;
+
+    selecionar("discover");
+}
+
+instalarNavegacaoSocial();
+carregarPerfisSalvos();
+
 
 
 

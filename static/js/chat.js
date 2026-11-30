@@ -485,7 +485,25 @@
     }
 
 
+
+    // EI2-UNIFIED-CHAT-COUNTER
+
+    let totalEmpresarial = 0;
+    let totalSocial = 0;
+
+    window.addEventListener("ei2-social-unread", evento => {
+        totalSocial = Math.max(0, Number(evento.detail) || 0);
+        desenharBadge();
+    });
+
     function atualizarBadge(quantidade) {
+        totalEmpresarial = Math.max(0, Number(quantidade) || 0);
+        desenharBadge();
+    }
+
+    function desenharBadge() {
+        const quantidade = totalEmpresarial + totalSocial;
+
         const badge = el("badge-chat");
         const menu = el("btn-menu-toggle");
 
@@ -567,6 +585,8 @@
         if (atual === sessaoAtual) return;
 
         sessaoAtual = atual;
+        totalSocial = 0;
+        totalEmpresarial = 0;
         geracaoSessao++;
         versao++;
 
@@ -650,7 +670,44 @@
         };
     }
 
+
     window.EasyInternChat = {
+        async abrirPorId(idChat) {
+            const id = Number(idChat);
+
+            if (!Number.isSafeInteger(id) || id <= 0) {
+                throw new Error("Conversa invalida.");
+            }
+
+            el("nav-chat").click();
+
+            document.getElementById("ec-tab-chat")?.click();
+            document.getElementById("em-recruiters")?.click();
+
+            let paginaAtual = 1;
+
+            while (true) {
+                const dados = await api(
+                    `/conversas?pagina=${paginaAtual}&limite=100`
+                );
+
+                const item = dados.items.find(
+                    c => Number(c.id_chat) === id
+                );
+
+                if (item) {
+                    await abrirConversa(item);
+                    return;
+                }
+
+                if (!dados.tem_proxima || !dados.items.length) {
+                    throw new Error("Conversa indisponivel.");
+                }
+
+                paginaAtual++;
+            }
+        },
+
         async iniciar(idCandidatura) {
             try {
                 const dados = await api("/conversas", "POST", {
