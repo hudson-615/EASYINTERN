@@ -1,4 +1,5 @@
 from social.routes import router as social_router
+from social.chat_routes import router as chat_social_router
 from social.projetos_routes import router as projetos_router
 from pathlib import Path
 
@@ -92,6 +93,7 @@ app.include_router(chat_router)
 app.include_router(chat_ws_router)
 
 app.include_router(social_router)
+app.include_router(chat_social_router)
 app.include_router(projetos_router)
 
 @app.get("/")

@@ -409,6 +409,13 @@ async function abrirPerfil(id) {
     }
 
     function atualizarConexao() {
+        mensagem.disabled = ocupado ||
+            conexaoAtual?.status !== 'aceita';
+
+        mensagem.title = mensagem.disabled
+            ? 'Aceite a conexao para conversar'
+            : 'Iniciar conversa';
+
         seguir.disabled = ocupado;
         recusar.disabled = ocupado;
         recusar.hidden = true;
@@ -515,6 +522,33 @@ async function abrirPerfil(id) {
         if (confirm('Deseja recusar esta solicitacao?')) {
             alterarConexao('PATCH', 'recusada');
         }
+    };
+
+
+    // EI2-OPEN-SOCIAL-CHAT
+
+    mensagem.onclick = () => {
+        if (conexaoAtual?.status !== 'aceita') return;
+
+        const menu = document.querySelector(
+            '[data-section="chat"]'
+        );
+
+        if (!menu) {
+            aviso('Abra a aba Mensagens no painel.');
+            return;
+        }
+
+        menu.click();
+
+        window.dispatchEvent(
+            new CustomEvent('ei2-social-chat', {
+                detail: {
+                    id_candidato: Number(id),
+                    participante_nome: p.nome
+                }
+            })
+        );
     };
 
     carregarConexao();
