@@ -37,6 +37,8 @@ def buscar_candidatos(
                 c.nome_completo AS nome,
                 c.nivel_carreira,
                 c.biografia,
+                (c.foto_perfil IS NOT NULL) AS tem_foto_perfil,
+                (c.foto_capa IS NOT NULL) AS tem_foto_capa,
                 c.cidade,
                 c.uf,
                 (SELECT GROUP_CONCAT(DISTINCT f.nome_curso SEPARATOR ', ')
@@ -173,6 +175,8 @@ def consultar_perfil_publico(
                 c.nome_completo AS nome,
                 c.nivel_carreira,
                 c.biografia,
+                (c.foto_perfil IS NOT NULL) AS tem_foto_perfil,
+                (c.foto_capa IS NOT NULL) AS tem_foto_capa,
                 c.cidade,
                 c.uf,
                 (SELECT GROUP_CONCAT(DISTINCT f.nome_curso SEPARATOR ', ')
@@ -341,6 +345,10 @@ def listar_conexoes(
                         THEN c.nome_completo
                         ELSE NULL
                     END AS nome_completo,
+                    CASE WHEN c.perfil_publico = 1
+                        THEN (c.foto_perfil IS NOT NULL)
+                        ELSE 0
+                    END AS tem_foto_perfil,
                     CASE WHEN co.id_solicitante = %s
                         THEN 'enviada'
                         ELSE 'recebida'
@@ -452,4 +460,113 @@ def remover_conexao(
             return {"mensagem": "Conexao removida com sucesso."}
 
     except Error:
+        raise HTTPException(503, "Banco temporariamente indisponivel.")
+
+
+
+# EI2-MURILO-PERFIS-SALVOS
+
+@router.get("/perfis-salvos")
+def listar_perfis_salvos(
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    try:
+        with banco_conexoes() as cursor:
+            origem = candidato_conexao(cursor, token)
+
+            cursor.execute("""
+                SELECT
+                    c.id_candidato,
+                    c.nome_completo AS nome,
+                    c.nivel_carreira,
+                    c.biografia,
+                (c.foto_perfil IS NOT NULL) AS tem_foto_perfil,
+                (c.foto_capa IS NOT NULL) AS tem_foto_capa,
+                    c.cidade,
+                    c.uf,
+                    (SELECT GROUP_CONCAT(DISTINCT f.nome_curso SEPARATOR ', ')
+                     FROM candidato_formacao cf
+                     JOIN catalogo_formacoes f
+                         ON f.id_formacao = cf.id_formacao
+                     WHERE cf.id_candidato = c.id_candidato) AS formacao,
+                    (SELECT GROUP_CONCAT(DISTINCT t.nome SEPARATOR ', ')
+                     FROM candidato_tags ct
+                     JOIN tags_conhecimento t
+                         ON t.id_tag = ct.id_tag
+                     WHERE ct.id_candidato = c.id_candidato) AS habilidades
+                FROM candidato_perfis_salvos s
+                JOIN candidatos c
+                    ON c.id_candidato = s.id_perfil_salvo
+                JOIN usuarios u
+                    ON u.id_usuario = c.id_usuario
+                WHERE s.id_candidato = %s
+                  AND c.perfil_publico = 1
+                  AND u.ativo = 1
+                  AND u.deletado_em IS NULL
+                ORDER BY s.criado_em DESC
+            """, (origem,))
+
+            return {"items": cursor.fetchall()}
+
+    except (Error, RuntimeError):
+        raise HTTPException(503, "Banco temporariamente indisponivel.")
+
+
+@router.put("/perfis-salvos/{id_candidato}")
+def salvar_perfil(
+    id_candidato: int,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    try:
+        with banco_conexoes() as cursor:
+            origem = candidato_conexao(cursor, token)
+
+            if origem == id_candidato:
+                raise HTTPException(400, "Nao e possivel salvar o proprio perfil.")
+
+            cursor.execute("""
+                SELECT c.id_candidato
+                FROM candidatos c
+                JOIN usuarios u ON u.id_usuario = c.id_usuario
+                WHERE c.id_candidato = %s
+                  AND c.perfil_publico = 1
+                  AND u.ativo = 1
+                  AND u.deletado_em IS NULL
+            """, (id_candidato,))
+
+            if not cursor.fetchone():
+                raise HTTPException(404, "Perfil indisponivel.")
+
+            cursor.execute("""
+                INSERT INTO candidato_perfis_salvos
+                    (id_candidato, id_perfil_salvo)
+                VALUES (%s, %s)
+                ON DUPLICATE KEY UPDATE
+                    id_perfil_salvo = candidato_perfis_salvos.id_perfil_salvo
+            """, (origem, id_candidato))
+
+            return {"salvo": True}
+
+    except (Error, RuntimeError):
+        raise HTTPException(503, "Banco temporariamente indisponivel.")
+
+
+@router.delete("/perfis-salvos/{id_candidato}")
+def remover_perfil_salvo(
+    id_candidato: int,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    try:
+        with banco_conexoes() as cursor:
+            origem = candidato_conexao(cursor, token)
+
+            cursor.execute("""
+                DELETE FROM candidato_perfis_salvos
+                WHERE id_candidato = %s
+                  AND id_perfil_salvo = %s
+            """, (origem, id_candidato))
+
+            return {"salvo": False}
+
+    except (Error, RuntimeError):
         raise HTTPException(503, "Banco temporariamente indisponivel.")

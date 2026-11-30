@@ -104,7 +104,7 @@
 <link rel="stylesheet" href="/static/css/easyintern2-candidate-review.css?v=1">
   <link rel="icon" type="image/svg+xml" href="/static/img/easyintern-logo.svg?v=2">
 <link rel="stylesheet" href="/static/css/easyintern2-portfolio.css?v=2">
-<link rel="stylesheet" href="/static/css/easyintern2-mensagens.css?v=20261127-52">
+<link rel="stylesheet" href="/static/css/easyintern2-mensagens.css?v=20261130-redesign03">
 <link rel="stylesheet" href="/static/css/easyintern2-gabriel-theme.css?v=20261127-20">
 <link rel="stylesheet" href="/static/css/easyintern2-dashboard-final.css?v=3">
 
@@ -988,24 +988,92 @@ document.addEventListener('DOMContentLoaded', () => {
             </p>
           </div>
         </div>
-      <div class="glass-card" id="curriculo-card" style="margin-top:24px;padding:24px">
-        <div class="card-header"><h3><i class="bi bi-file-earmark-pdf"></i> Meu Currículo</h3></div>
-        <div class="card-body">
-          <p id="curriculo-situacao" aria-live="polite">Consultando currículo...</p>
-          <form id="curriculo-form" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end">
-            <label for="curriculo-arquivo" style="flex:1 1 230px">Arquivo PDF (máximo 5 MB)
-              <input id="curriculo-arquivo" type="file" accept=".pdf,application/pdf" required style="display:block;width:100%;margin-top:8px">
-            </label>
-            <button id="curriculo-enviar" type="submit" class="btn btn-primary">Enviar PDF</button>
-          </form>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
-            <button id="curriculo-visualizar" type="button" class="btn btn-ghost" hidden>Visualizar PDF</button>
-            <button id="curriculo-baixar" type="button" class="btn btn-ghost" hidden>Baixar PDF</button>
-            <button id="curriculo-excluir" type="button" class="btn btn-ghost" hidden>Excluir currículo</button>
-          </div>
-          <p id="curriculo-mensagem" role="status" aria-live="polite" style="margin-top:12px"></p>
-        </div>
+
+<div class="glass-card ei2-cv-card" id="curriculo-card">
+  <div class="ei2-cv-header">
+    <i class="bi bi-file-earmark-pdf"></i>
+    <h3>Meu Curr&iacute;culo</h3>
+  </div>
+
+  <div class="ei2-cv-body">
+    <p id="curriculo-situacao" aria-live="polite">
+      Consultando curr&iacute;culo...
+    </p>
+
+    <div id="curriculo-documento" class="ei2-cv-document" hidden>
+      <i class="bi bi-file-earmark-pdf"></i>
+      <div>
+        <strong>Curr&iacute;culo profissional</strong>
+        <small>Documento PDF</small>
       </div>
+      <i class="bi bi-check-circle-fill ei2-cv-check"></i>
+    </div>
+
+    <div class="ei2-cv-actions">
+      <button id="curriculo-visualizar" type="button" class="btn btn-ghost" hidden>
+        <i class="bi bi-eye"></i> Visualizar
+      </button>
+      <button id="curriculo-baixar" type="button" class="btn btn-ghost" hidden>
+        <i class="bi bi-download"></i> Baixar
+      </button>
+    </div>
+
+    <form id="curriculo-form" class="ei2-cv-upload">
+      <i class="bi bi-cloud-arrow-up ei2-cv-upload-icon"></i>
+      <strong id="curriculo-upload-titulo">Adicione seu curr&iacute;culo</strong>
+      <small>Formato PDF &middot; At&eacute; 5 MB</small>
+
+      <label for="curriculo-arquivo" class="ei2-cv-picker">
+        <i class="bi bi-folder2-open"></i> Selecionar PDF
+      </label>
+
+      <input id="curriculo-arquivo" type="file"
+             accept=".pdf,application/pdf"
+             class="ei2-cv-input" required>
+
+      <span id="curriculo-nome-arquivo"></span>
+
+      <button id="curriculo-enviar" type="submit"
+              class="btn btn-primary" hidden>
+        <i class="bi bi-upload"></i> Enviar PDF
+      </button>
+    </form>
+
+    <button id="curriculo-excluir" type="button"
+            class="ei2-cv-delete" hidden>
+      <i class="bi bi-trash3"></i> Excluir curr&iacute;culo
+    </button>
+
+    <p id="curriculo-mensagem" role="status" aria-live="polite"></p>
+
+    <small class="ei2-cv-security">
+      <i class="bi bi-shield-check"></i>
+      Documento armazenado com seguran&ccedil;a.
+    </small>
+  </div>
+
+  <dialog id="curriculo-confirmacao" class="ei2-cv-dialog">
+    <form method="dialog">
+      <div class="ei2-cv-danger-icon">
+        <i class="bi bi-trash3"></i>
+      </div>
+
+      <h3>Excluir curr&iacute;culo?</h3>
+      <p>Esta a&ccedil;&atilde;o n&atilde;o pode ser desfeita.
+         Voc&ecirc; poder&aacute; enviar outro documento posteriormente.</p>
+
+      <div class="ei2-cv-dialog-actions">
+        <button class="btn btn-ghost" value="cancelar" autofocus>
+          Cancelar
+        </button>
+        <button class="ei2-cv-confirm-delete" value="excluir">
+          Excluir curr&iacute;culo
+        </button>
+      </div>
+    </form>
+  </dialog>
+</div>
+
 </div>
 </div>
 
@@ -1866,7 +1934,7 @@ document.addEventListener('DOMContentLoaded', () => {
   <script src="/static/js/dashboard.js?v=20261127-31"></script>
   <script src="/static/js/perfil-formacoes-habilidades.js?v=1"></script>
   <script defer src="/static/js/curriculo-perfil.js?v=1"></script>
-<script defer src="/static/js/chat.js?v=4"></script>
+<script defer src="/static/js/chat.js?v=20261130-notificacoes-final01"></script>
 
 
 
@@ -1917,9 +1985,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
-<script defer src="/static/js/conexoes-integradas.js?v=20261129-01"></script>
+<script defer src="/static/js/conexoes-integradas.js?v=20261130-notificacoes-final01"></script>
 <script defer src="/static/js/easyintern2-portfolio.js?v=20261128-12"></script>
-<script defer src="/static/js/easyintern2-mensagens.js?v=20261128-1"></script>
+<script defer src="/static/js/easyintern2-mensagens.js?v=20261130-redesign03"></script>
 
 <!-- EI2-FINAL-METRICS-SYNC -->
 <script>
@@ -1980,5 +2048,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script defer src="/static/js/easyintern2-configuracoes.js?v=2"></script>
 <script src="/static/js/easyintern2-alertas.js?v=1"></script>
+<script src="/static/js/perfil-imagens.js" defer></script>
 </body>
 </html>

@@ -2430,3 +2430,468 @@ body[data-theme="dark"] #section-perfil #curriculo-excluir {
     min-height: 44px;
   }
 }
+/* EI2-MURILO-CURRICULO-FINAL */
+
+#curriculo-card {
+    margin-top: 24px;
+    padding: 0;
+    overflow: hidden;
+}
+
+#curriculo-card [hidden] {
+    display: none !important;
+}
+
+.ei2-cv-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+    border-bottom: 1px solid #8b5cf633;
+}
+
+.ei2-cv-header > i {
+    color: #8b5cf6;
+    font-size: 20px;
+}
+
+.ei2-cv-header h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.ei2-cv-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+}
+
+#curriculo-situacao {
+    font-size: 13px;
+    font-weight: 600;
+    opacity: .8;
+    margin: 0;
+}
+
+.ei2-cv-document {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: #8b5cf610;
+    border: 1px solid #8b5cf633;
+    border-radius: 12px;
+}
+
+.ei2-cv-document > i:first-child {
+    font-size: 30px;
+    color: #8b5cf6;
+}
+
+.ei2-cv-document div {
+    flex: 1;
+}
+
+.ei2-cv-document small {
+    display: block;
+    margin-top: 5px;
+    opacity: .7;
+}
+
+.ei2-cv-check {
+    color: #22c55e;
+}
+
+.ei2-cv-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 16px;
+    border: 1px dashed #8b5cf680;
+    border-radius: 14px;
+    background: #8b5cf609;
+    text-align: center;
+}
+
+.ei2-cv-upload-icon {
+    font-size: 32px;
+    color: #8b5cf6;
+}
+
+.ei2-cv-upload small {
+    opacity: .75;
+}
+
+.ei2-cv-picker {
+    padding: 10px 18px;
+    background: #7134db;
+    color: white;
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ei2-cv-picker:hover {
+    background: #6027c5;
+}
+
+.ei2-cv-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.ei2-cv-upload:focus-within {
+    outline: 2px solid #8b5cf6;
+    outline-offset: 3px;
+}
+
+#curriculo-nome-arquivo {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+
+#curriculo-nome-arquivo:empty,
+#curriculo-mensagem:empty,
+.ei2-cv-actions:not(:has(button:not([hidden]))) {
+    display: none;
+}
+
+#curriculo-enviar {
+    width: 100%;
+}
+
+.ei2-cv-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.ei2-cv-actions > button {
+    flex: 1;
+}
+
+.ei2-cv-delete {
+    border: 1px solid #ef444455;
+    border-radius: 9px;
+    color: #ef4444;
+    background: #ef44440b;
+    padding: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ei2-cv-delete:hover {
+    background: #ef444420;
+}
+
+.ei2-cv-security {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    font-size: 11px;
+    opacity: .75;
+}
+
+#curriculo-mensagem {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    background: #8b5cf612;
+    margin: 0;
+}
+
+#curriculo-mensagem[data-tipo="sucesso"] {
+    background: #22c55e15;
+    border: 1px solid #22c55e40;
+}
+
+#curriculo-mensagem[data-tipo="erro"] {
+    background: #ef444415;
+    border: 1px solid #ef444440;
+}
+
+.ei2-cv-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(420px, calc(100% - 32px));
+    max-height: 90vh;
+    padding: 28px;
+    border: 1px solid #8b5cf640;
+    border-radius: 18px;
+    background: #ffffff;
+    color: #1f2937;
+    box-shadow: 0 24px 80px #00000040;
+}
+
+html[data-theme="dark"] .ei2-cv-dialog {
+    background: #181522;
+    color: #f4f0ff;
+}
+
+.ei2-cv-dialog::backdrop {
+    background: #08061190;
+    backdrop-filter: blur(4px);
+}
+
+.ei2-cv-dialog h3 {
+    margin: 14px 0;
+}
+
+.ei2-cv-dialog p {
+    font-size: 14px;
+    line-height: 1.6;
+    opacity: .8;
+}
+
+.ei2-cv-danger-icon {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    color: #ef4444;
+    background: #ef444415;
+    font-size: 24px;
+}
+
+.ei2-cv-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.ei2-cv-dialog-actions button {
+    flex: 1;
+}
+
+.ei2-cv-confirm-delete {
+    background: #dc2626;
+    border: 0;
+    color: white;
+    padding: 12px;
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+}
+/* EI2-MURILO-PROFILE-IMAGES */
+
+#section-perfil .perfil-avatar-lg,
+#section-perfil .ei2-profile-cover {
+    position: relative;
+}
+
+#section-perfil .perfil-avatar-lg {
+    overflow: visible;
+}
+
+.ei2-custom-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    z-index: 2;
+}
+
+.ei2-image-edit-button {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid #8b5cf640;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #7134db;
+    box-shadow: 0 3px 12px #00000020;
+    cursor: pointer;
+    z-index: 5;
+    font-size: 16px;
+}
+
+.perfil-avatar-lg .ei2-image-edit-button {
+    right: -3px;
+    bottom: -3px;
+}
+
+.ei2-image-edit-button:hover {
+    background: #eee5fc;
+}
+
+.ei2-image-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    box-sizing: border-box;
+    width: min(460px, calc(100% - 32px));
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 26px;
+    background: var(--ei-card, #ffffff);
+    color: var(--ei-text, #201831);
+    border: 1px solid #8b5cf640;
+    border-radius: 18px;
+    box-shadow: 0 24px 80px #00000040;
+}
+
+html[data-theme="dark"] .ei2-image-dialog {
+    background: #181522;
+    color: #f4f0ff;
+}
+
+.ei2-image-dialog::backdrop {
+    background: #08061190;
+    backdrop-filter: blur(4px);
+}
+
+.ei2-image-dialog h3 {
+    font-size: 21px;
+    margin: 0 0 12px;
+}
+
+.ei2-image-dialog p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 10px 0;
+}
+
+.ei2-image-dialog small {
+    display: block;
+    text-align: center;
+    opacity: .75;
+    margin: 12px 0;
+}
+
+.ei2-image-picker {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 24px;
+    margin-top: 18px;
+    border: 1px dashed #8b5cf680;
+    border-radius: 12px;
+    background: #8b5cf610;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.ei2-image-picker:hover {
+    background: #8b5cf620;
+}
+
+#ei2-image-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.ei2-image-dialog:focus-within .ei2-image-picker {
+    border-color: #7134db;
+}
+
+#ei2-image-preview {
+    display: block;
+    margin: 20px auto;
+    object-fit: cover;
+}
+
+#ei2-image-preview[data-tipo="perfil"] {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+}
+
+#ei2-image-preview[data-tipo="capa"] {
+    width: 100%;
+    aspect-ratio: 8 / 3;
+    border-radius: 12px;
+}
+
+.ei2-image-dialog [hidden] {
+    display: none !important;
+}
+
+.ei2-image-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.ei2-image-actions button {
+    flex: 1;
+    min-height: 42px;
+    border: 1px solid #8b5cf655;
+    border-radius: 9px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+#ei2-image-close,
+#ei2-image-cancel-remove {
+    background: transparent;
+    color: inherit;
+}
+
+#ei2-image-remove {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-top: 14px;
+    color: #ef4444;
+    border: 1px solid #ef444440;
+    border-radius: 9px;
+    background: #ef444408;
+    cursor: pointer;
+}
+
+#ei2-image-confirm-delete {
+    background: #dc2626;
+    color: white;
+    border-color: #dc2626;
+}
+
+#ei2-image-status[data-tipo="sucesso"] {
+    color: #16a34a;
+}
+
+#ei2-image-status[data-tipo="erro"] {
+    color: #ef4444;
+}
+
+.ei2-image-dialog button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+/* EI2-SYNC-AVATARS */
+
+.ei2-sidebar-avatar,
+#user-avatar {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.ei2-sidebar-avatar .ei2-custom-image,
+#user-avatar .ei2-custom-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+}
