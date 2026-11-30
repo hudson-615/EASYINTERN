@@ -13,6 +13,7 @@
 
   <link rel="stylesheet" href="/static/css/easyintern.css" />
   <link rel="stylesheet" href="/static/css/dashboard.css?v=13" />
+  <link rel="stylesheet" href="/static/css/dashboard-easyintern2.css?v=7" />
 
   <style>
     /* Formulário editável do candidato */
@@ -96,54 +97,136 @@
   </style>
 
 <link rel="stylesheet" href="/static/css/chat.css?v=2">
+
+  <link rel="stylesheet" href="/static/css/easyintern2-tokens.css?v=20261127-20" />
+  <link rel="stylesheet" href="/static/css/easyintern2-shell.css?v=1" />
+
+<link rel="stylesheet" href="/static/css/easyintern2-candidate-review.css?v=1">
+  <link rel="icon" type="image/svg+xml" href="/static/img/easyintern-logo.svg?v=2">
+<link rel="stylesheet" href="/static/css/easyintern2-portfolio.css?v=2">
+<link rel="stylesheet" href="/static/css/easyintern2-mensagens.css?v=20261127-52">
+<link rel="stylesheet" href="/static/css/easyintern2-gabriel-theme.css?v=20261127-20">
+<link rel="stylesheet" href="/static/css/easyintern2-dashboard-final.css?v=3">
+
+<link rel="stylesheet" href="/static/css/easyintern2-configuracoes.css?v=2">
+<link rel="stylesheet" href="/static/css/easyintern2-alertas.css?v=1">
+<link rel="stylesheet" href="/static/css/easyintern2-candidatura.css?v=2">
 </head>
 
 <body class="dash-body" data-panel="candidato">
 
   <!-- Sidebar Zero-G -->
   <aside class="dash-sidebar" id="dash-sidebar">
-    <div class="sidebar-brand">
-      <i class="bi bi-rocket-takeoff-fill brand-icon-sm"></i>
-      <span class="brand-name">EasyIntern</span>
-    </div>
 
-    <nav class="sidebar-nav" aria-label="Menu principal">
-      <a href="#" class="nav-item active" data-section="overview" id="nav-overview">
-        <i class="bi bi-grid-1x2-fill"></i>
-        <span>Visão Geral</span>
-      </a>
-
-      <a href="#" class="nav-item" data-section="candidaturas" id="nav-candidaturas">
-        <i class="bi bi-send-fill"></i>
-        <span>Minhas Candidaturas</span>
-        <span class="nav-badge" id="badge-candidaturas">0</span>
-      </a>
-
-      <a href="#" class="nav-item" data-section="recomendadas" id="nav-recomendadas">
-        <i class="bi bi-stars"></i>
-        <span>Vagas Recomendadas</span>
-        <span class="nav-badge ai">IA</span>
-      </a>
+<div class="sidebar-brand">
+  <img class="ei2-sidebar-logo"
+       src="/static/img/easyintern-logo.svg"
+       alt="">
+  <span class="brand-name">EasyIntern <small>2.0</small></span>
+</div>
 
 
-      <a href="#" class="nav-item" data-section="chat" id="nav-chat">
-        <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>
-        <span>Mensagens</span>
-        <span class="nav-badge" id="badge-chat" hidden>0</span>
-      </a>
 
-    <a href="#" class="nav-item" data-section="perfil" id="nav-perfil">
-        <i class="bi bi-person-circle"></i>
-        <span>Meu Perfil</span>
-      </a>
+<nav class="sidebar-nav" aria-label="Menu principal">
 
-      <a href="#" class="nav-item" data-section="configuracoes" id="nav-configuracoes">
-        <i class="bi bi-sliders"></i>
-        <span>Configurações</span>
-      </a>
-    </nav>
+  <a href="#" class="nav-item active"
+     data-section="overview" id="nav-overview">
+    <i class="bi bi-house-door"></i>
+    <span>In&iacute;cio</span>
+  </a>
+
+  <a href="#" class="nav-item" data-section="pessoas" id="nav-pessoas">
+    <i class="bi bi-people"></i>
+    <span>Pessoas</span>
+  </a>
+
+  <a href="#" class="nav-item"
+     data-section="recomendadas" id="nav-recomendadas">
+    <i class="bi bi-briefcase"></i>
+    <span>Vagas</span>
+    <span class="nav-badge ai">IA</span>
+  </a>
+
+
+<a href="#" class="nav-item"
+   data-section="projetos" id="nav-projetos">
+    <i class="bi bi-code-slash"></i>
+    <span>Projetos</span>
+</a>
+
+
+  <a href="#" class="nav-item"
+     data-section="candidaturas" id="nav-candidaturas">
+    <i class="bi bi-clipboard-check"></i>
+    <span>Candidaturas</span>
+    <span class="nav-badge" id="badge-candidaturas">0</span>
+  </a>
+
+  <a href="#" class="nav-item"
+     data-section="chat" id="nav-chat">
+    <i class="bi bi-chat-dots"></i>
+    <span>Mensagens</span>
+    <span class="nav-badge" id="badge-chat" hidden>0</span>
+  </a>
+
+  <a href="#" class="nav-item"
+     data-section="perfil" id="nav-perfil">
+    <i class="bi bi-person"></i>
+    <span>Perfil</span>
+  </a>
+
+  <a href="#" class="nav-item"
+     data-section="configuracoes" id="nav-configuracoes">
+    <i class="bi bi-gear"></i>
+    <span>Configura&ccedil;&otilde;es</span>
+  </a>
+
+</nav>
+
 
     <div class="sidebar-footer">
+<!-- EI2-SIDEBAR-USER -->
+<a href="#" data-section="perfil" class="ei2-sidebar-user">
+
+  <div class="ei2-sidebar-avatar">
+    <i class="bi bi-person-fill"></i>
+  </div>
+
+  <div class="ei2-sidebar-user-info">
+    <strong id="ei2-sidebar-name">Estudante</strong>
+    <span>Minha conta</span>
+  </div>
+
+</a>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const origem = document.getElementById('dash-greeting');
+  const destino = document.getElementById('ei2-sidebar-name');
+
+  if (!origem || !destino) return;
+
+  function atualizar() {
+    const texto = origem.textContent.trim();
+
+    if (texto.startsWith('Carregando')) return;
+
+    destino.textContent = texto
+      .replace(/^Ol.{1,2},\s*/, '')
+      .replace(/\s*\u{1F44B}.*$/u, '')
+      .trim();
+  }
+
+  new MutationObserver(atualizar).observe(origem, {
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+
+  atualizar();
+});
+</script>
+
       <button class="btn-logout" id="btn-logout" title="Sair da conta">
         <i class="bi bi-box-arrow-left"></i>
         <span>Sair</span>
@@ -172,11 +255,95 @@
       </button>
 
       <div class="dash-header-info">
-        <h2 class="dash-page-title" id="page-title">Visão Geral</h2>
+        <h2 class="dash-page-title" id="page-title">In&iacute;cio</h2>
         <span class="dash-greeting" id="dash-greeting">Carregando...</span>
       </div>
 
-      <div class="dash-header-actions">
+      <!-- EI2-FINAL-HEADER-SEARCH -->
+<form id="ei2-home-search" class="ei2-home-search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input type="search" id="ei2-home-query"
+           maxlength="120"
+           placeholder="Buscar vagas..."
+           aria-label="Buscar vagas ou habilidades">
+    <button type="submit">Buscar</button>
+</form>
+<div class="dash-header-actions">
+<!-- EI2-HEADER-NOTIFICATIONS -->
+<div class="ei2-notifications">
+
+  <button type="button"
+          id="ei2-notification-toggle"
+          class="ei2-header-icon"
+          aria-label="Notifica&ccedil;&otilde;es"
+          aria-expanded="false"
+          aria-controls="ei2-notification-panel">
+    <i class="bi bi-bell"></i>
+  </button>
+
+  <div class="ei2-notification-panel"
+       id="ei2-notification-panel" hidden>
+
+    <h3>Notifica&ccedil;&otilde;es</h3>
+
+    <div id="ei2-header-notification-list">
+      <p>Carregando notifica&ccedil;&otilde;es...</p>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+(() => {
+  const botao = document.getElementById(
+    'ei2-notification-toggle'
+  );
+
+  const painel = document.getElementById(
+    'ei2-notification-panel'
+  );
+
+  function fechar() {
+    painel.hidden = true;
+    botao.setAttribute('aria-expanded', 'false');
+  }
+
+  botao.addEventListener('click', () => {
+    painel.hidden = !painel.hidden;
+    botao.setAttribute(
+      'aria-expanded', String(!painel.hidden)
+    );
+  });
+
+  document.addEventListener('click', evento => {
+    if (!evento.target.closest('.ei2-notifications')) {
+      fechar();
+    }
+  });
+
+  document.addEventListener('keydown', evento => {
+    if (evento.key === 'Escape') fechar();
+  });
+})();
+</script>
+
+<!-- EI2-HEADER-THEME -->
+<button type="button"
+        id="header-theme-toggle"
+        class="ei2-header-theme"
+        aria-label="Alternar tema"
+        aria-pressed="false"
+        title="Alternar tema claro e escuro">
+
+  <i class="bi bi-sun theme-icon--sun"
+     aria-hidden="true" hidden></i>
+
+  <i class="bi bi-moon-stars theme-icon--moon"
+     aria-hidden="true"></i>
+
+</button>
+
         <span class="header-badge-nivel" id="header-nivel">Estagiário</span>
 
         <button
@@ -194,6 +361,122 @@
 
     <!-- Seção: Visão Geral -->
     <section class="dash-section active" id="section-overview">
+
+
+
+<!-- EI2-HYBRID-OVERVIEW -->
+
+<div class="ei2-home-heading">
+    <div>
+        <h1 id="ei2-home-greeting">Ol&aacute;, estudante!</h1>
+        <p>Aqui est&aacute; um resumo da sua jornada.</p>
+    </div>
+    <time id="ei2-home-date"></time>
+</div>
+
+
+
+<div class="ei2-final-metrics">
+
+    <a href="#" data-section="perfil" class="ei2-final-metric">
+        <strong id="ei2-final-profile-value">&mdash;</strong>
+        <span>Perfil completo</span>
+        <div class="ei2-final-progress">
+            <div id="ei2-final-progress-fill"></div>
+        </div>
+    </a>
+
+    <a href="#" data-section="candidaturas"
+       class="ei2-final-metric">
+        <strong id="ei2-final-applications">&mdash;</strong>
+        <span>Candidaturas</span>
+    </a>
+
+    <a href="#" data-section="candidaturas"
+       class="ei2-final-metric">
+        <strong id="ei2-final-interviews">&mdash;</strong>
+        <span>Entrevistas</span>
+    </a>
+
+</div>
+
+<script>
+(() => {
+  const origem = document.getElementById('dash-greeting');
+  const destino = document.getElementById('ei2-home-greeting');
+
+  function atualizarSaudacao() {
+    const texto = origem.textContent.trim();
+    if (texto && !texto.startsWith('Carregando')) {
+      destino.textContent = texto;
+    }
+  }
+
+  new MutationObserver(atualizarSaudacao).observe(origem, {
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+
+  atualizarSaudacao();
+
+  document.getElementById('ei2-home-search')
+    .addEventListener('submit', event => {
+      event.preventDefault();
+
+      const busca = document.getElementById('rec-busca');
+      busca.value = document.getElementById('ei2-home-query').value;
+      document.getElementById('nav-recomendadas').click();
+      document.getElementById('rec-busca-form').requestSubmit();
+    });
+})();
+</script>
+
+
+<!-- EI2-HOME-PRIORITIES -->
+
+<div class="ei2-home-priorities" id="ei2-home-priorities">
+
+  <div id="ei2-home-jobs"></div>
+
+  <article class="ei2-home-profile">
+
+    <h3>Seu perfil</h3>
+
+    <div class="ei2-profile-progress"
+         id="ei2-home-profile-progress">
+      <i class="bi bi-person"></i>
+    </div>
+
+    <strong id="ei2-home-profile-status">Complete seu perfil</strong>
+
+    <p>Mantenha seus dados profissionais atualizados.</p>
+
+    <a href="#" data-section="perfil">
+      Meu perfil
+      <i class="bi bi-arrow-right"></i>
+    </a>
+
+  </article>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const vagas = document.getElementById('card-top-vagas');
+  const destino = document.getElementById('ei2-home-jobs');
+
+  if (vagas && destino) {
+    destino.appendChild(vagas);
+    vagas.removeAttribute('draggable');
+    vagas.classList.remove('draggable-card');
+    vagas.querySelector('.drag-handle')?.remove();
+  }
+});
+</script>
+<h2 class="ei2-performance-title">Seu desempenho</h2>
+
+
 
       <!-- Estatísticas -->
       <div class="stats-grid" id="stats-grid">
@@ -302,7 +585,7 @@
 
         <div class="glass-card dash-card draggable-card" id="card-top-vagas" draggable="true" data-widget-id="card-top-vagas">
           <div class="card-header">
-            <h3><i class="bi bi-stars"></i> Top Recomendações</h3>
+            <h3><i class="bi bi-stars"></i> Vagas recomendadas</h3>
             <a href="#" class="card-link" data-section="recomendadas">Ver todas</a>
             <span class="drag-handle" title="Clique e arraste para reposicionar">
               <i class="bi bi-grip-vertical"></i>
@@ -335,7 +618,206 @@
     </section>
 
     <!-- Seção: Minhas Candidaturas -->
-    <section class="dash-section" id="section-candidaturas">
+
+<!-- EI2-PEOPLE-SECTION -->
+<section class="dash-section" id="section-pessoas">
+
+  <div class="ei2-people-heading">
+    <h1>Explorar pessoas</h1>
+    <p>Encontre estudantes e amplie sua rede profissional.</p>
+  </div>
+
+
+<div id="ei2-social-host"></div>
+
+<template id="ei2-social-template">
+  <link rel="stylesheet" href="/static/css/conexoes.css">
+  <link rel="stylesheet" href="/static/css/easyintern2-conexoes.css?v=11">
+  <link rel="stylesheet" href="/static/css/easyintern2-social-integrado.css?v=20261127-20">
+
+  <div class="ei2-embedded">
+    <div class="main">
+      <button id="themeToggle" type="button" hidden></button>
+<div class="privacy-toolbar">
+      <button id="profileVisibility"
+              class="secondary"
+              type="button">
+        Meu perfil: verificando...
+      </button>
+    </div>
+    <section class="discover" aria-labelledby="peopleTitle">
+        <div class="section-heading"><div><h2 id="peopleTitle">Conheça a comunidade</h2><p>Busque por nome, curso, instituição ou habilidade.</p></div><span class="counter" id="resultCount" aria-live="polite"></span></div>
+        <div class="toolbar"><label class="search-wrap" for="searchPeople"><span aria-hidden="true">⌕</span><input id="searchPeople" type="search" placeholder="Buscar por nome, curso ou habilidade..." autocomplete="off" /></label><label class="select-wrap">&Aacute;rea <select id="areaFilter"><option value="">Todas as áreas</option><option value="desenvolvimento">Desenvolvimento</option><option value="design">Design</option><option value="dados">Dados</option></select></label></div>
+
+<!-- EI2-PEOPLE-FILTERS -->
+<div class="ei2-people-filters">
+
+  <strong>Filtros:</strong>
+
+  <select id="filterCourse" aria-label="Filtrar por curso">
+    <option value="">Curso</option>
+  </select>
+
+  <select id="filterSkill" aria-label="Filtrar por habilidade">
+    <option value="">Habilidades</option>
+  </select>
+
+  <select aria-label="Instituicao" disabled
+          title="Funcionalidade em desenvolvimento">
+    <option>Institui&ccedil;&atilde;o</option>
+  </select>
+
+  <select id="filterLocation" aria-label="Filtrar por local">
+    <option value="">Localiza&ccedil;&atilde;o</option>
+  </select>
+
+  <button type="button" id="clearPeopleFilters">
+    Limpar filtros
+  </button>
+
+</div>
+<div class="tabs" role="tablist" aria-label="Visualização das conexões"><button type="button" class="tab active" role="tab" aria-selected="true" data-tab="discover">Descobrir</button><button type="button" class="tab" role="tab" aria-selected="false" data-tab="saved">Perfis salvos <span id="savedCount">0</span></button></div>
+        <div id="peopleGrid" class="people-grid" aria-live="polite"></div>
+        <div id="emptyState" class="empty" hidden><span aria-hidden="true">⌕</span><h3>Nenhum perfil encontrado</h3><p>Tente remover um filtro ou pesquisar outro termo.</p></div>
+      </section>
+    <dialog id="profileDialog" class="profile-dialog" aria-labelledby="dialogName"><div class="dialog-inner"><button class="close-dialog" id="closeDialog" aria-label="Fechar perfil">✕</button><div id="dialogContent"></div></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+
+    </div>
+  </div>
+</template>
+
+
+</section>
+
+
+
+<!-- EI2-PORTFOLIO -->
+<section class="dash-section" id="section-projetos">
+    <div class="ei2-portfolio">
+
+        <header class="ep-heading">
+            <div>
+                <span class="ep-eyebrow">SUA IDENTIDADE PROFISSIONAL</span>
+                <h1>Meu portfólio</h1>
+                <p>Transforme seu conhecimento em oportunidades.</p>
+            </div>
+
+            <button class="ep-primary" id="ep-add" type="button">
+                + Novo projeto
+            </button>
+        </header>
+
+        <div class="ep-summary">
+            <div>
+                <span>Projetos cadastrados</span>
+                <strong id="ep-count">0</strong>
+            </div>
+            <div>
+                <span>Tecnologias utilizadas</span>
+                <strong id="ep-tech-count">0</strong>
+            </div>
+            <div>
+                <span>Projetos com link</span>
+                <strong id="ep-link-count">0</strong>
+            </div>
+        </div>
+
+        <div class="ep-list-heading">
+            <h2>Meus projetos</h2>
+            <input id="ep-search" type="search"
+                   placeholder="Buscar projetos..."
+                   aria-label="Buscar projetos">
+        </div>
+
+        <div id="ep-grid" class="ep-grid"></div>
+
+        <div id="ep-empty" class="ep-empty">
+            <span class="ep-empty-icon">
+                <i class="bi bi-code-slash"></i>
+            </span>
+            <h2>Seu primeiro projeto começa aqui</h2>
+            <p>Adicione projetos acadêmicos, pessoais ou profissionais.</p>
+            <button class="ep-primary" id="ep-first" type="button">
+                Adicionar projeto
+            </button>
+        </div>
+
+        <dialog id="ep-dialog" class="ep-dialog">
+            <form id="ep-form">
+
+                <h2 id="ep-dialog-title">Novo projeto</h2>
+
+                <label for="ep-title">Nome do projeto</label>
+                <input id="ep-title" required maxlength="100">
+
+                <label for="ep-category">Categoria</label>
+                <select id="ep-category">
+                    <option>Acadêmico</option>
+                    <option>Pessoal</option>
+                    <option>Profissional</option>
+                    <option>Voluntário</option>
+                </select>
+
+                <label for="ep-description">Descrição</label>
+                <textarea id="ep-description"
+                          required maxlength="600" rows="4"></textarea>
+
+                <label for="ep-technologies">Tecnologias</label>
+                <input id="ep-technologies"
+                       maxlength="200"
+                       placeholder="Python, MySQL, FastAPI">
+
+                <label for="ep-url">Link do projeto</label>
+                <input id="ep-url" type="url"
+                       maxlength="500"
+                       placeholder="https://github.com/...">
+
+                <div class="ep-form-actions">
+                    <button type="button" class="ep-secondary"
+                            id="ep-cancel">Cancelar</button>
+                    <button type="submit" class="ep-primary">
+                        Salvar projeto
+                    </button>
+                </div>
+
+            </form>
+        </dialog>
+
+        <p class="ep-storage-note">
+            Versão local do portfólio. Os projetos ainda não
+            são publicados para outros estudantes.
+        </p>
+
+    </div>
+</section>
+
+<section class="dash-section" id="section-candidaturas">
+
+      <!-- EI2-CANDIDATURAS-HERO -->
+      <div class="ei2-cand-hero">
+        <div>
+          <span class="ei2-cand-eyebrow">
+            SUA JORNADA PROFISSIONAL
+          </span>
+          <h1>Minhas candidaturas</h1>
+          <p>Acompanhe seus processos seletivos e mantenha contato com as empresas.</p>
+          <a href="#" data-section="recomendadas" class="ei2-cand-explore">
+            <i class="bi bi-search"></i>
+            Explorar novas vagas
+          </a>
+        </div>
+        <div class="ei2-cand-art" aria-hidden="true">
+          <i class="bi bi-clipboard-check"></i>
+        </div>
+      </div>
+
+      <div class="ei2-cand-heading">
+        <h2>Processos seletivos</h2>
+        <p>Consulte suas candidaturas por situa&ccedil;&atilde;o.</p>
+      </div>
+
       <div class="section-toolbar">
         <div class="section-filters">
           <button class="filter-btn active" data-filter="todos">Todas</button>
@@ -368,6 +850,24 @@
 
     <!-- Seção: Vagas Recomendadas -->
     <section class="dash-section" id="section-recomendadas">
+
+      <!-- EI2-VAGAS-HERO -->
+      <div class="ei2-jobs-hero">
+        <div>
+          <span class="ei2-jobs-eyebrow">
+            OPORTUNIDADES PROFISSIONAIS
+          </span>
+          <h1>Encontre sua pr&oacute;xima oportunidade</h1>
+          <p>
+            Explore vagas de acordo com suas habilidades,
+            interesses e objetivos profissionais.
+          </p>
+        </div>
+        <div class="ei2-jobs-art" aria-hidden="true">
+          <i class="bi bi-briefcase"></i>
+        </div>
+      </div>
+
       <div class="section-toolbar">
         <div class="section-filters">
           <button class="filter-btn active" data-rec-filter="todos">Todos</button>
@@ -432,8 +932,18 @@
     <!-- Seção: Perfil -->
     <section class="dash-section" id="section-perfil">
 
-      <div class="perfil-layout">
+
+
+<!-- EI2-PROFILE-GRID -->
+
+      <div class="perfil-layout ei2-profile-grid">
         <div class="glass-card perfil-card">
+          <!-- EI2-PERFIL-CAPA -->
+          <div class="ei2-profile-cover">
+            <span>EasyIntern</span>
+            <i class="bi bi-mortarboard" aria-hidden="true"></i>
+          </div>
+
           <div class="perfil-avatar-wrap">
             <div class="perfil-avatar-lg" aria-hidden="true">
               <i class="bi bi-person-fill"></i>
@@ -449,9 +959,24 @@
           </div>
 
           <div class="perfil-links" id="perfil-links"></div>
+
+          <div class="ei2-profile-quick-edit">
+            <button type="button"
+                    class="btn btn-primary"
+                    id="ei2-profile-edit-shortcut">
+              <i class="bi bi-pencil-square"></i>
+              Editar perfil
+            </button>
+          </div>
+<div class="ei2-profile-about">
+            <h3>Sobre mim</h3>
+            <p id="ei2-profile-bio">Carregando biografia...</p>
+          </div>
+
         </div>
 
-        <div class="glass-card perfil-area-card">
+        <div class="ei2-profile-side">
+<div class="glass-card perfil-area-card">
           <div class="card-header">
             <h3><i class="bi bi-cpu"></i> Área de Interesse</h3>
           </div>
@@ -463,10 +988,29 @@
             </p>
           </div>
         </div>
+      <div class="glass-card" id="curriculo-card" style="margin-top:24px;padding:24px">
+        <div class="card-header"><h3><i class="bi bi-file-earmark-pdf"></i> Meu Currículo</h3></div>
+        <div class="card-body">
+          <p id="curriculo-situacao" aria-live="polite">Consultando currículo...</p>
+          <form id="curriculo-form" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end">
+            <label for="curriculo-arquivo" style="flex:1 1 230px">Arquivo PDF (máximo 5 MB)
+              <input id="curriculo-arquivo" type="file" accept=".pdf,application/pdf" required style="display:block;width:100%;margin-top:8px">
+            </label>
+            <button id="curriculo-enviar" type="submit" class="btn btn-primary">Enviar PDF</button>
+          </form>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+            <button id="curriculo-visualizar" type="button" class="btn btn-ghost" hidden>Visualizar PDF</button>
+            <button id="curriculo-baixar" type="button" class="btn btn-ghost" hidden>Baixar PDF</button>
+            <button id="curriculo-excluir" type="button" class="btn btn-ghost" hidden>Excluir currículo</button>
+          </div>
+          <p id="curriculo-mensagem" role="status" aria-live="polite" style="margin-top:12px"></p>
+        </div>
       </div>
+</div>
+</div>
 
       <!-- Edição do perfil do candidato -->
-      <div class="glass-card" style="margin-top: 24px; padding: 24px;">
+      <div class="glass-card ei2-profile-edit" style="margin-top: 24px; padding: 24px;">
         <div class="card-header">
           <h3>
             <i class="bi bi-person-gear"></i>
@@ -618,28 +1162,225 @@
       </div>
       <!-- EI-M04-M06-FIM -->
       <!-- EASYINTERN-M08-UI -->
-      <div class="glass-card" id="curriculo-card" style="margin-top:24px;padding:24px">
-        <div class="card-header"><h3><i class="bi bi-file-earmark-pdf"></i> Meu Currículo</h3></div>
-        <div class="card-body">
-          <p id="curriculo-situacao" aria-live="polite">Consultando currículo...</p>
-          <form id="curriculo-form" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end">
-            <label for="curriculo-arquivo" style="flex:1 1 230px">Arquivo PDF (máximo 5 MB)
-              <input id="curriculo-arquivo" type="file" accept=".pdf,application/pdf" required style="display:block;width:100%;margin-top:8px">
-            </label>
-            <button id="curriculo-enviar" type="submit" class="btn btn-primary">Enviar PDF</button>
-          </form>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
-            <button id="curriculo-visualizar" type="button" class="btn btn-ghost" hidden>Visualizar PDF</button>
-            <button id="curriculo-baixar" type="button" class="btn btn-ghost" hidden>Baixar PDF</button>
-            <button id="curriculo-excluir" type="button" class="btn btn-ghost" hidden>Excluir currículo</button>
-          </div>
-          <p id="curriculo-mensagem" role="status" aria-live="polite" style="margin-top:12px"></p>
-        </div>
-      </div>
-    </section>
+      </section>
 
     <!-- Seção: Configurações -->
     <section class="dash-section" id="section-configuracoes">
+
+<!-- EI2-SETTINGS-FINAL -->
+
+<div class="es-heading">
+    <h1>Configura&ccedil;&otilde;es</h1>
+    <p>Ajuste sua conta, privacidade e prefer&ecirc;ncias.</p>
+</div>
+
+<div class="es-layout">
+
+    <nav class="es-menu" aria-label="Categorias">
+
+        <button type="button" data-es-tab="conta" class="active">
+            <i class="bi bi-person"></i>
+            Conta
+        </button>
+
+        <button type="button" data-es-tab="notificacoes">
+            <i class="bi bi-bell"></i>
+            Notifica&ccedil;&otilde;es
+        </button>
+
+        <button type="button" data-es-tab="privacidade">
+            <i class="bi bi-shield-check"></i>
+            Privacidade
+        </button>
+
+        <button type="button" data-es-tab="aparencia">
+            <i class="bi bi-palette"></i>
+            Apar&ecirc;ncia
+        </button>
+
+        <button type="button" data-es-tab="preferencias">
+            <i class="bi bi-briefcase"></i>
+            Prefer&ecirc;ncias de vagas
+        </button>
+
+        <button type="button" data-es-tab="dashboard">
+            <i class="bi bi-grid"></i>
+            Dashboard
+        </button>
+
+    </nav>
+
+    <div class="es-content">
+
+        <article class="es-panel" data-es-panel="conta">
+
+            <h2>Conta</h2>
+            <p>Gerencie suas informa&ccedil;&otilde;es pessoais.</p>
+
+            <div class="es-row">
+                <div>
+                    <strong>Dados pessoais</strong>
+                    <p>Nome, contato e informa&ccedil;&otilde;es profissionais.</p>
+                </div>
+
+                <button type="button" class="es-button"
+                        data-es-go="nav-perfil">
+                    Editar perfil
+                </button>
+            </div>
+
+            <div class="es-row">
+                <div>
+                    <strong>Seguran&ccedil;a da conta</strong>
+                    <p>Altera&ccedil;&atilde;o de senha pelas configura&ccedil;&otilde;es ainda indispon&iacute;vel.</p>
+                </div>
+                <i class="bi bi-lock"></i>
+            </div>
+
+        </article>
+
+        <article class="es-panel" data-es-panel="notificacoes" hidden>
+    <h2>Notifica&ccedil;&otilde;es</h2>
+    <p>Gerencie os avisos recebidos pela plataforma.</p>
+
+    <div class="es-row">
+        <strong>Solicita&ccedil;&otilde;es de conex&atilde;o</strong>
+        <input type="checkbox" id="notif-solicitacoes" disabled
+               aria-label="Solicitacoes de conexao">
+    </div>
+
+    <div class="es-row">
+        <strong>Conex&otilde;es aceitas</strong>
+        <input type="checkbox" id="notif-aceites" disabled
+               aria-label="Conexoes aceitas">
+    </div>
+
+    <div class="es-row">
+        <strong>Notifica&ccedil;&otilde;es de mensagens</strong>
+        <input type="checkbox" id="notif-mensagens" disabled
+               aria-label="Notificacoes de mensagens">
+    </div>
+
+    <button type="button" class="es-button"
+            id="notif-salvar" disabled>
+        Salvar prefer&ecirc;ncias
+    </button>
+
+    <p id="notif-feedback" role="status"></p>
+</article>
+
+        <article class="es-panel" data-es-panel="privacidade" hidden>
+    <h2>Privacidade</h2>
+    <p>Controle sua visibilidade na rede profissional.</p>
+
+    <div class="es-row">
+        <div>
+            <strong>Perfil p&uacute;blico</strong>
+            <p>Permita que outros candidatos encontrem seu perfil.</p>
+        </div>
+
+        <input type="checkbox" id="privacidade-publico"
+               aria-label="Perfil publico" disabled>
+    </div>
+
+    <button type="button" class="es-button"
+            id="privacidade-salvar" disabled>
+        Salvar privacidade
+    </button>
+
+    <p id="privacidade-feedback" role="status"></p>
+</article>
+
+        <article class="es-panel" data-es-panel="aparencia" hidden>
+
+            <h2>Apar&ecirc;ncia</h2>
+            <p>Personalize sua experi&ecirc;ncia no EasyIntern.</p>
+
+            <div class="es-divider"></div>
+
+            <h3>Tema da plataforma</h3>
+            <p>Escolha a apar&ecirc;ncia que prefere utilizar.</p>
+
+            <div class="es-theme-grid">
+
+                <button type="button" class="es-theme"
+                        data-es-theme="light">
+
+                    <div class="es-preview es-preview-light">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="es-theme-label">
+                        <i class="bi bi-sun"></i>
+                        Tema claro
+                        <i class="bi bi-check-circle-fill es-selected"></i>
+                    </div>
+
+                </button>
+
+                <button type="button" class="es-theme"
+                        data-es-theme="dark">
+
+                    <div class="es-preview es-preview-dark">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="es-theme-label">
+                        <i class="bi bi-moon-stars"></i>
+                        Tema escuro
+                        <i class="bi bi-check-circle-fill es-selected"></i>
+                    </div>
+
+                </button>
+
+            </div>
+
+            <div id="es-theme-original" hidden></div>
+
+        </article>
+
+        <article class="es-panel" data-es-panel="preferencias" hidden>
+
+            <h2>Prefer&ecirc;ncias de vagas</h2>
+            <p>Gerencie as informa&ccedil;&otilde;es utilizadas nas recomenda&ccedil;&otilde;es.</p>
+
+            <div class="es-row">
+                <div>
+                    <strong>&Aacute;rea de interesse e habilidades</strong>
+                    <p>Atualize suas informa&ccedil;&otilde;es profissionais.</p>
+                </div>
+
+                <button type="button" class="es-button"
+                        data-es-go="nav-perfil">
+                    Meu perfil
+                </button>
+            </div>
+
+        </article>
+
+        <article class="es-panel" data-es-panel="dashboard" hidden>
+
+            <h2>Dashboard</h2>
+            <p>Prefer&ecirc;ncias de visualiza&ccedil;&atilde;o do painel.</p>
+
+            <div class="es-notice">
+                Alguns controles pertencem ao modelo anterior
+                do dashboard e podem n&atilde;o afetar a nova
+                tela inicial.
+            </div>
+
+            <div id="es-dashboard-original"></div>
+
+        </article>
+
+    </div>
+
+</div>
+
 
       <div class="glass-card dash-card settings-card">
         <div class="card-header">
@@ -767,7 +1508,7 @@
                 <label class="edit-dash-toggle-item">
                   <span class="edit-dash-toggle-label">
                     <i class="bi bi-stars" style="color: #20b479;"></i>
-                    Top Recomendações
+                    Vagas recomendadas
                   </span>
                   <span class="edit-dash-switch">
                     <input type="checkbox" id="toggle-card-top-vagas" checked data-target-widget="card-top-vagas">
@@ -879,11 +1620,143 @@
     </section>
 
 <section class="dash-section" id="section-chat">
-  <div class="ei-chat-layout">
+
+<!-- EI2-SOCIAL-MESSAGES -->
+
+<div class="em-heading">
+    <h1>Mensagens</h1>
+    <p>Gerencie suas conversas e conex&otilde;es profissionais.</p>
+</div>
+
+
+<!-- EI2-CHAT-OFFICIAL -->
+<div class="ec-main-tabs">
+    <button type="button" class="active"
+            id="ec-tab-chat" aria-pressed="true">
+        <i class="bi bi-chat-dots"></i>
+        Chat
+    </button>
+
+    <button type="button"
+            id="ec-tab-notifications" aria-pressed="false">
+        <i class="bi bi-bell"></i>
+        Notifica&ccedil;&otilde;es
+    </button>
+</div>
+
+<div id="ec-notifications" hidden>
+    <div class="es-row">
+        <h2>Notifica&ccedil;&otilde;es</h2>
+
+        <button type="button" class="es-button"
+                id="ec-notif-read-all" disabled>
+            Marcar todas como lidas
+        </button>
+    </div>
+
+    <p id="ec-notif-feedback" role="status"></p>
+    <div id="ec-notif-list"></div>
+
+    <button type="button" class="es-button"
+            id="ec-notif-more" hidden>
+        Carregar mais
+    </button>
+</div>
+
+<div class="em-tabs" role="group" aria-label="Tipos de conversa">
+
+    <button type="button" id="em-recruiters"
+            class="em-tab active" aria-pressed="true">
+        <i class="bi bi-briefcase"></i>
+        Recrutadores
+    </button>
+
+    <button type="button" id="em-network"
+            class="em-tab" aria-pressed="false">
+        <i class="bi bi-people"></i>
+        Rede profissional
+    </button>
+
+</div>
+
+<div id="em-network-panel" class="em-network-panel" hidden>
+
+    <aside class="em-sidebar">
+
+        <h2>Conversas</h2>
+
+        <input type="search"
+               placeholder="Buscar conversas..."
+               aria-label="Buscar conversas"
+               disabled>
+
+        <div class="em-sidebar-empty">
+            <i class="bi bi-chat-left-text"></i>
+            <p>Mensagens entre estudantes em desenvolvimento.</p>
+        </div>
+
+    </aside>
+
+    <div class="em-conversation">
+
+        <div class="em-empty">
+
+            <div class="em-empty-icon">
+                <i class="bi bi-chat-dots"></i>
+            </div>
+
+            <h2>Sua rede, novas oportunidades</h2>
+
+            <p>
+                Conhe&ccedil;a estudantes da sua &aacute;rea,
+                compartilhe experi&ecirc;ncias e encontre
+                parceiros para seus projetos.
+            </p>
+
+            <a href="#" class="em-primary"
+               data-section="pessoas">
+                Explorar pessoas
+            </a>
+
+            <small>
+                O envio de mensagens sociais ainda
+                n&atilde;o est&aacute; dispon&iacute;vel.
+            </small>
+
+        </div>
+
+        <div class="em-composer">
+
+            <input type="text"
+                   placeholder="Escreva uma mensagem..."
+                   aria-label="Mensagem"
+                   disabled>
+
+            <button type="button" disabled
+                    aria-label="Enviar mensagem">
+                <i class="bi bi-send"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="ei-chat-layout" id="em-recruiter-panel">
     <aside class="ei-chat-sidebar">
       <h2>Conversas</h2>
       <button type="button" id="chat-atualizar">Atualizar conversas</button>
-      <div id="chat-conversas" aria-label="Conversas dispon?veis">
+
+<div class="ec-search">
+    <i class="bi bi-search"></i>
+    <input type="search"
+           id="ec-search-conversations"
+           placeholder="Buscar conversas..."
+           aria-label="Buscar conversas">
+</div>
+
+<div id="chat-conversas" aria-label="Conversas dispon?veis">
         Carregando conversas...
       </div>
       <button type="button" id="chat-mais-conversas" hidden>
@@ -934,36 +1807,53 @@
 
 </main>
 
+
   <!-- Modal: Candidatura -->
   <div class="modal-overlay" id="modal-candidatura" hidden>
-    <div class="modal-box glass-card" role="dialog" aria-modal="true" aria-labelledby="modal-cand-title">
+    <div class="modal-box glass-card" role="dialog"
+         aria-modal="true" aria-labelledby="modal-cand-title">
+
       <div class="modal-header">
-        <h3 id="modal-cand-title">
+        <div class="mc-icon">
           <i class="bi bi-send"></i>
-          Candidatar-se
-        </h3>
-        <button class="modal-close" id="modal-cand-close" aria-label="Fechar">
+        </div>
+        <button class="modal-close" id="modal-cand-close"
+                aria-label="Fechar">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
 
       <div class="modal-body">
-        <div class="modal-vaga-info" id="modal-vaga-info"></div>
+        <h3 id="modal-cand-title">Confirmar candidatura</h3>
+
+        <p class="mc-description">
+          Voc&ecirc; est&aacute; prestes a se candidatar a esta oportunidade.
+        </p>
+
+        <div class="mc-vaga">
+          <div class="mc-vaga-icon">
+            <i class="bi bi-briefcase"></i>
+          </div>
+          <div class="modal-vaga-info" id="modal-vaga-info"></div>
+        </div>
+
+        <div class="mc-aviso">
+          <i class="bi bi-info-circle"></i>
+          <p id="aviso-compartilhamento-curriculo">
+            Ao confirmar, a empresa respons&aacute;vel pela vaga
+            poder&aacute; consultar seu curr&iacute;culo atual,
+            caso esteja cadastrado em seu perfil.
+          </p>
+        </div>
       </div>
 
       <div class="modal-footer">
-        <p id="aviso-compartilhamento-curriculo"
-           style="font-size:.8rem;color:var(--text-muted);margin:8px 0">
-          Ao confirmar sua candidatura, a empresa respons&aacute;vel
-          pela vaga poder&aacute; consultar seu curr&iacute;culo atual,
-          caso esteja cadastrado em seu perfil.
-        </p>
         <button class="btn btn-ghost" id="btn-cand-cancel">
           Cancelar
         </button>
         <button class="btn btn-primary" id="btn-cand-confirm">
           <i class="bi bi-send-fill"></i>
-          Confirmar Candidatura
+          Confirmar candidatura
         </button>
       </div>
     </div>
@@ -973,9 +1863,122 @@
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script type="module" src="https://esm.sh/number-flow"></script>
-  <script src="/static/js/dashboard.js?v=15"></script>
+  <script src="/static/js/dashboard.js?v=20261127-31"></script>
   <script src="/static/js/perfil-formacoes-habilidades.js?v=1"></script>
   <script defer src="/static/js/curriculo-perfil.js?v=1"></script>
 <script defer src="/static/js/chat.js?v=4"></script>
+
+
+
+
+
+<script>
+/* EI2-PROFILE-SHORTCUT */
+document.getElementById('ei2-profile-edit-shortcut')
+  ?.addEventListener('click', async () => {
+    const formulario = document.getElementById('form-editar-perfil');
+
+    if (!formulario) return;
+
+    if (formulario.hidden) {
+      await abrirEdicaoPerfil();
+    }
+
+    if (!formulario.hidden) {
+      formulario.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+      document.getElementById('edit-nome')?.focus({
+        preventScroll: true
+      });
+    }
+  });
+</script>
+
+
+<!-- EI2-PEOPLE-TITLE -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const secao = document.getElementById('section-pessoas');
+    const titulo = document.querySelector('.dash-page-title');
+
+    if (!secao || !titulo) return;
+
+    function atualizar() {
+        if (secao.classList.contains('active')) {
+            titulo.textContent = 'Pessoas';
+        }
+    }
+
+    new MutationObserver(atualizar).observe(secao, {
+        attributes: true,
+        attributeFilter: ['class']
+    });
+});
+</script>
+<script defer src="/static/js/conexoes-integradas.js?v=20261129-01"></script>
+<script defer src="/static/js/easyintern2-portfolio.js?v=20261128-12"></script>
+<script defer src="/static/js/easyintern2-mensagens.js?v=20261128-1"></script>
+
+<!-- EI2-FINAL-METRICS-SYNC -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const data = document.getElementById('ei2-home-date');
+
+    data.textContent = new Intl.DateTimeFormat('pt-BR', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short'
+    }).format(new Date());
+
+    function sincronizar() {
+        const perfil = document.getElementById(
+            'ei2-home-profile-progress'
+        );
+
+        const progresso = perfil?.getAttribute('aria-valuenow');
+
+        if (progresso !== null && progresso !== undefined) {
+            document.getElementById(
+                'ei2-final-profile-value'
+            ).textContent = progresso + '%';
+
+            document.getElementById(
+                'ei2-final-progress-fill'
+            ).style.width = progresso + '%';
+        }
+
+        const candidaturas = document.getElementById(
+            'stat-total-c'
+        );
+
+        if (candidaturas) {
+            document.getElementById(
+                'ei2-final-applications'
+            ).textContent = candidaturas.textContent.trim() || '\u2014';
+        }
+    }
+
+    ['ei2-home-profile-progress', 'stat-total-c'].forEach(id => {
+        const origem = document.getElementById(id);
+
+        if (origem) {
+            new MutationObserver(sincronizar).observe(origem, {
+                attributes: true,
+                childList: true,
+                subtree: true,
+                characterData: true
+            });
+        }
+    });
+
+    sincronizar();
+});
+</script>
+
+
+<script defer src="/static/js/easyintern2-configuracoes.js?v=2"></script>
+<script src="/static/js/easyintern2-alertas.js?v=1"></script>
 </body>
 </html>

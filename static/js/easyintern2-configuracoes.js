@@ -1,0 +1,366 @@
+
+(() => {
+    const secao = document.getElementById('section-configuracoes');
+    if (!secao) return;
+
+    const temaOriginal = secao.querySelector('.settings-card');
+    const dashboardOriginal = document.getElementById('card-editar-dashboards');
+    const botaoTema = document.getElementById('btn-theme-toggle');
+
+    const destinoTema = document.getElementById('es-theme-original');
+    const destinoDashboard = document.getElementById('es-dashboard-original');
+
+    if (!temaOriginal || !dashboardOriginal || !botaoTema ||
+        !destinoTema || !destinoDashboard) {
+        console.error('Estrutura de configuracoes incompleta.');
+        return;
+    }
+
+    // Mover os elementos sem recriar seus eventos.
+    destinoTema.append(temaOriginal);
+    destinoDashboard.append(dashboardOriginal);
+
+    const abas = [...secao.querySelectorAll('[data-es-tab]')];
+    const paineis = [...secao.querySelectorAll('[data-es-panel]')];
+
+    function abrirAba(nome) {
+        abas.forEach(botao => {
+            const ativo = botao.dataset.esTab === nome;
+            botao.classList.toggle('active', ativo);
+            botao.setAttribute('aria-pressed', String(ativo));
+        });
+
+        paineis.forEach(painel => {
+            painel.hidden = painel.dataset.esPanel !== nome;
+        });
+    }
+
+    abas.forEach(botao => {
+        botao.addEventListener('click', () => {
+            abrirAba(botao.dataset.esTab);
+        });
+    });
+
+    // Reutilizar a navegacao existente.
+    secao.querySelectorAll('[data-es-go]').forEach(botao => {
+        const destino = document.getElementById(botao.dataset.esGo);
+
+        if (!destino) {
+            botao.disabled = true;
+            botao.title = 'Navegacao indisponivel';
+            return;
+        }
+
+        botao.addEventListener('click', () => destino.click());
+    });
+
+    const temas = [...secao.querySelectorAll('[data-es-theme]')];
+
+    function temaAtual() {
+        return document.body.dataset.theme === 'dark'
+            ? 'dark'
+            : 'light';
+    }
+
+    function sincronizarTema() {
+        const atual = temaAtual();
+
+        temas.forEach(botao => {
+            const ativo = botao.dataset.esTheme === atual;
+            botao.classList.toggle('active', ativo);
+            botao.setAttribute('aria-pressed', String(ativo));
+        });
+    }
+
+    temas.forEach(botao => {
+        botao.addEventListener('click', () => {
+            if (temaAtual() !== botao.dataset.esTheme) {
+                botaoTema.click();
+            }
+
+            sincronizarTema();
+        });
+    });
+
+    new MutationObserver(sincronizarTema).observe(document.body, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+    });
+
+    abrirAba('conta');
+    sincronizarTema();
+})();
+
+
+
+// EI2-SETTINGS-OFFICIAL-PROTOTYPE
+(() => {
+    const secao = document.getElementById(
+        'section-configuracoes'
+    );
+
+    if (!secao) return;
+
+    const menu = secao.querySelector('.es-menu');
+    const content = secao.querySelector('.es-content');
+
+    if (!menu || !content) return;
+
+    const dados = [
+        ['conta', 'Conta',
+         'Dados de acesso e seguran\u00e7a',
+         'bi-person'],
+
+        ['privacidade', 'Privacidade',
+         'Quem pode ver seu perfil e projetos',
+         'bi-shield-check'],
+
+        ['notificacoes', 'Notifica\u00e7\u00f5es',
+         'E-mails e alertas da plataforma',
+         'bi-bell'],
+
+        ['acessibilidade', 'Acessibilidade',
+         'Recurso em desenvolvimento',
+         'bi-universal-access'],
+
+        ['aparencia', 'Apar\u00eancia',
+         'Tema claro ou escuro',
+         'bi-palette'],
+
+        ['preferencias', 'Prefer\u00eancias de vagas',
+         '\u00c1rea de interesse e habilidades',
+         'bi-briefcase'],
+
+        ['dashboard', 'Dashboard',
+         'Personaliza\u00e7\u00e3o do seu painel',
+         'bi-grid']
+    ];
+
+    const anteriores = new Map(
+        [...menu.querySelectorAll('[data-es-tab]')]
+        .map(b => [b.dataset.esTab, b])
+    );
+
+    const voltar = document.createElement('button');
+
+    voltar.type = 'button';
+    voltar.className = 'es-back';
+    voltar.innerHTML =
+        '<i class="bi bi-arrow-left"></i> Voltar para configura\u00e7\u00f5es';
+
+    content.before(voltar);
+
+    function mostrarMenu() {
+        menu.hidden = false;
+        content.hidden = true;
+        voltar.hidden = true;
+    }
+
+    dados.forEach(([id, nome, descricao, icone]) => {
+        let botao = anteriores.get(id);
+
+        if (!botao) {
+            botao = document.createElement('button');
+            botao.type = 'button';
+            botao.disabled = true;
+            botao.setAttribute('aria-disabled', 'true');
+        }
+
+        botao.classList.remove('active');
+
+        botao.innerHTML = `
+            <i class="bi ${icone}"></i>
+            <span class="es-option-text">
+                <strong>${nome}</strong>
+                <small>${descricao}</small>
+            </span>
+            <i class="bi bi-chevron-right es-option-arrow"></i>
+        `;
+
+        menu.append(botao);
+
+        if (!botao.disabled) {
+            botao.addEventListener('click', () => {
+                menu.hidden = true;
+                content.hidden = false;
+                voltar.hidden = false;
+
+                secao.scrollIntoView({
+                    block: 'start'
+                });
+            });
+        }
+    });
+
+    voltar.addEventListener('click', mostrarMenu);
+
+    new MutationObserver(() => {
+        if (!secao.classList.contains('active')) {
+            mostrarMenu();
+        }
+    }).observe(secao, {
+        attributes: true,
+        attributeFilter: ['class']
+    });
+
+    mostrarMenu();
+})();
+
+// EI2-NOTIFICACOES-PRIVACIDADE-API
+(() => {
+    const $ = id => document.getElementById(id);
+
+    const campos = {
+        solicitacoes_conexao: $('notif-solicitacoes'),
+        conexoes_aceitas: $('notif-aceites'),
+        mensagens: $('notif-mensagens')
+    };
+
+    const salvar = $('notif-salvar');
+    const publico = $('privacidade-publico');
+    const salvarPrivacidade = $('privacidade-salvar');
+
+    if (!salvar || !publico || !salvarPrivacidade ||
+        Object.values(campos).some(c => !c)) return;
+
+    async function api(url, options = {}) {
+        const token =
+            localStorage.getItem('easyintern_token') ||
+            localStorage.getItem('ag_token');
+
+        if (!token) {
+            throw new Error('Sessao indisponivel.');
+        }
+
+        const resposta = await fetch(url, {
+            ...options,
+            cache: 'no-store',
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const dados = await resposta.json().catch(() => ({}));
+
+        if (!resposta.ok) {
+            throw new Error(
+                typeof dados.detail === 'string'
+                    ? dados.detail
+                    : 'Nao foi possivel concluir a operacao.'
+            );
+        }
+
+        return dados;
+    }
+
+    function bloquearPreferencias(bloquear) {
+        Object.values(campos).forEach(
+            campo => campo.disabled = bloquear
+        );
+
+        salvar.disabled = bloquear;
+    }
+
+    async function carregarPreferencias() {
+        bloquearPreferencias(true);
+
+        try {
+            const dados = await api(
+                '/api/notificacoes/preferencias'
+            );
+
+            Object.entries(campos).forEach(([chave, campo]) => {
+                campo.checked = Boolean(dados[chave]);
+            });
+
+            $('notif-feedback').textContent = '';
+            bloquearPreferencias(false);
+
+        } catch (erro) {
+            $('notif-feedback').textContent = erro.message;
+        }
+    }
+
+    salvar.addEventListener('click', async () => {
+        const dados = Object.fromEntries(
+            Object.entries(campos).map(
+                ([chave, campo]) => [chave, campo.checked]
+            )
+        );
+
+        bloquearPreferencias(true);
+
+        try {
+            await api('/api/notificacoes/preferencias', {
+                method: 'PUT',
+                body: JSON.stringify(dados)
+            });
+
+            $('notif-feedback').textContent =
+                'Preferencias salvas com sucesso.';
+
+        } catch (erro) {
+            $('notif-feedback').textContent = erro.message;
+        } finally {
+            bloquearPreferencias(false);
+        }
+    });
+
+    async function carregarPrivacidade() {
+        publico.disabled = true;
+        salvarPrivacidade.disabled = true;
+
+        try {
+            const dados = await api(
+                '/api/social/meu-perfil/visibilidade'
+            );
+
+            publico.checked = dados.perfil_publico;
+
+            $('privacidade-feedback').textContent = '';
+
+            publico.disabled = false;
+            salvarPrivacidade.disabled = false;
+
+        } catch (erro) {
+            $('privacidade-feedback').textContent =
+                erro.message;
+        }
+    }
+
+    salvarPrivacidade.addEventListener('click', async () => {
+        publico.disabled = true;
+        salvarPrivacidade.disabled = true;
+
+        try {
+            await api('/api/social/meu-perfil/visibilidade', {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    perfil_publico: publico.checked
+                })
+            });
+
+            $('privacidade-feedback').textContent =
+                'Privacidade atualizada com sucesso.';
+
+            document.dispatchEvent(
+                new Event('easyintern:privacidade-alterada')
+            );
+
+        } catch (erro) {
+            $('privacidade-feedback').textContent =
+                erro.message;
+        } finally {
+            publico.disabled = false;
+            salvarPrivacidade.disabled = false;
+        }
+    });
+
+    document.querySelector('[data-es-tab="notificacoes"]')
+        ?.addEventListener('click', carregarPreferencias);
+
+    document.querySelector('[data-es-tab="privacidade"]')
+        ?.addEventListener('click', carregarPrivacidade);
+
+})();

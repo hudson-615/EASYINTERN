@@ -1,0 +1,293 @@
+
+#section-perfil {
+    --cep-card: #f7f7fb;
+    --cep-border: #b5bdce;
+    --cep-text: #192033;
+    --cep-muted: #526075;
+    --cep-soft: #e8def6;
+    --cep-accent: #6430bd;
+
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 16px 24px 32px;
+    color: var(--cep-text);
+}
+
+body[data-theme="dark"] #section-perfil {
+    --cep-card: #1b192c;
+    --cep-border: #39364a;
+    --cep-text: #f5f5fa;
+    --cep-muted: #b2afc5;
+    --cep-soft: #35254f;
+    --cep-accent: #a78bfa;
+}
+
+.cep-heading {
+    margin-bottom: 24px;
+}
+
+.cep-heading h1 {
+    font-size: 28px;
+    color: var(--cep-text);
+    margin: 0 0 6px;
+}
+
+.cep-heading p {
+    color: var(--cep-muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.cep-hero {
+    background: var(--cep-card);
+    border: 1px solid var(--cep-border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 24px;
+}
+
+.cep-banner {
+    height: 180px;
+    background: linear-gradient(
+        120deg, #312e81, #6d28d9, #a78bfa
+    );
+}
+
+.cep-identity {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 0 28px 24px;
+}
+
+.cep-avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 108px;
+    height: 108px;
+    flex-shrink: 0;
+    margin-top: -30px;
+    border: 5px solid var(--cep-card);
+    border-radius: 50%;
+    background: #6d28d9;
+    color: #fff;
+    font-size: 42px;
+}
+
+.cep-name {
+    flex: 1;
+    min-width: 0;
+    padding-top: 20px;
+}
+
+.cep-name h2 {
+    font-size: 24px;
+    color: var(--cep-text);
+    margin: 0 0 10px;
+    overflow-wrap: anywhere;
+}
+
+.cep-tag {
+    display: inline-block;
+    background: var(--cep-soft);
+    color: var(--cep-accent);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cep-identity > button {
+    margin-top: 20px;
+    flex-shrink: 0;
+}
+
+.cep-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.cep-card {
+    min-width: 0;
+    border: 1px solid var(--cep-border);
+    border-radius: 12px;
+    background: var(--cep-card);
+    overflow: hidden;
+}
+
+.cep-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 20px 22px;
+    font-size: 16px;
+    color: var(--cep-text);
+    border-bottom: 1px solid var(--cep-border);
+}
+
+.cep-card h3 i {
+    color: var(--cep-accent);
+}
+
+.cep-content {
+    padding: 22px;
+    color: var(--cep-text);
+    overflow-wrap: anywhere;
+}
+
+#empresa-perfil-descricao {
+    font-size: 15px;
+    line-height: 1.8;
+    font-weight: 400;
+    white-space: pre-wrap;
+    margin: 0;
+}
+
+.cep-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    margin-top: 24px;
+    border-radius: 9px;
+    background: var(--cep-soft);
+    color: var(--cep-accent);
+}
+
+.cep-notice p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+#section-perfil #empresa-info-list {
+    padding: 0;
+    margin: 0;
+}
+
+#section-perfil .perfil-info-item {
+    padding: 12px 0;
+    color: var(--cep-text) !important;
+    border-bottom: 1px solid var(--cep-border);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+#section-perfil .perfil-info-item:last-child {
+    border-bottom: 0;
+}
+
+#section-perfil .perfil-info-item i {
+    color: var(--cep-accent) !important;
+}
+
+#painel-editar-perfil-empresa {
+    max-width: none !important;
+    background: var(--cep-card) !important;
+    border-color: var(--cep-border) !important;
+}
+
+@media (max-width: 768px) {
+    #section-perfil {
+        padding: 12px;
+    }
+
+    .cep-banner {
+        height: 125px;
+    }
+
+    .cep-identity {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+        padding: 0 18px 22px;
+    }
+
+    .cep-name {
+        padding-top: 0;
+    }
+
+    .cep-name h2 {
+        font-size: 21px;
+    }
+
+    .cep-avatar {
+        width: 90px;
+        height: 90px;
+        font-size: 34px;
+        margin-top: -44px;
+    }
+
+    .cep-identity > button {
+        margin-top: 8px;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .cep-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .cep-content {
+        padding: 18px;
+    }
+}
+
+/* EI2-EMPRESA-FORM-FINAL */
+
+#painel-editar-perfil-empresa {
+    --cep-input: #eaecf0;
+}
+
+body[data-theme="dark"] #painel-editar-perfil-empresa {
+    --cep-input: #242237;
+}
+
+#painel-editar-perfil-empresa .field-input {
+    background: var(--cep-input) !important;
+    border: 1px solid var(--cep-border) !important;
+    color: var(--cep-text) !important;
+    border-radius: 8px;
+    min-height: 44px;
+    box-shadow: none;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+#painel-editar-perfil-empresa .field-label {
+    color: var(--cep-muted) !important;
+    font-weight: 600;
+}
+
+#painel-editar-perfil-empresa .field-input:focus {
+    border-color: #7c3aed !important;
+    outline: 2px solid #7c3aed35;
+}
+
+#painel-editar-perfil-empresa .field-input::placeholder {
+    color: var(--cep-muted);
+}
+
+#painel-editar-perfil-empresa .form-grid-2 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    gap: 16px;
+}
+
+#painel-editar-perfil-empresa .btn-ghost {
+    border: 1px solid var(--cep-border);
+    color: var(--cep-text) !important;
+    background: transparent !important;
+}
+
+@media (max-width: 768px) {
+    #painel-editar-perfil-empresa .form-grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+}
