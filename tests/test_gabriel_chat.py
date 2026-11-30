@@ -274,3 +274,119 @@ def test_banco_indisponivel(cliente, banco):
     r = cliente.get(BASE + "/conversas")
     assert r.status_code == 503
     conn.rollback.assert_called_once()
+
+def consultas_notificacao(cursor):
+    return [
+        chamada.args
+        for chamada in cursor.execute.call_args_list
+        if "INSERT INTO notificacoes_ws" in chamada.args[0]
+    ]
+
+
+def test_notificacao_integrada_destinatario(cliente, banco):
+    _, cursor = banco
+
+    autorizar(cursor, None, {
+        "id_mensagem": 12,
+        "conteudo": "Ola, tudo bem?"
+    })
+
+    r = cliente.post(MSG, json=payload())
+
+    assert r.status_code == 200
+
+    consultas = consultas_notificacao(cursor)
+    assert len(consultas) == 1
+    sql, parametros = consultas[0]
+
+    assert "NOVA_MENSAGEM_SOCIAL" in sql
+    assert "co.status = 'aceita'" in sql
+    assert parametros == (12, 5, 12, 5, 5)
+
+
+def test_notificacao_integrada_sem_duplicacao(cliente, banco):
+    _, cursor = banco
+
+    autorizar(cursor, {
+        "id_mensagem": 20,
+        "conteudo": "Ola, tudo bem?"
+    })
+
+    r = cliente.post(MSG, json=payload())
+
+    assert r.status_code == 200
+    assert not consultas_notificacao(cursor)
+
+
+def test_notificacao_integrada_sem_permissao(cliente, banco):
+    _, cursor = banco
+
+    cursor.fetchone.side_effect = [
+        {"id_candidato": 5},
+        None
+    ]
+
+    r = cliente.post(MSG, json=payload())
+
+    assert r.status_code == 404
+    assert not consultas_notificacao(cursor)
+
+
+def test_notificacao_integrada_preferencias(cliente, banco):
+    _, cursor = banco
+
+    autorizar(cursor, None, {
+        "id_mensagem": 12,
+        "conteudo": "Ola, tudo bem?"
+    })
+
+    r = cliente.post(MSG, json=payload())
+    assert r.status_code == 200
+
+    sql = consultas_notificacao(cursor)[0][0]
+
+    assert "preferencias_notificacoes" in sql
+    assert "COALESCE(p.mensagens, 1) = 1" in sql
+
+
+def test_notificacao_integrada_leitura(cliente, banco):
+    _, cursor = banco
+
+    autorizar(cursor, {"id_mensagem": 20})
+
+    r = cliente.patch(CHAT + "/leitura?ate_id=20")
+
+    assert r.status_code == 200
+
+    consultas = [
+        chamada.args
+        for chamada in cursor.execute.call_args_list
+        if "UPDATE notificacoes_ws" in chamada.args[0]
+    ]
+
+    assert len(consultas) == 1
+    sql, parametros = consultas[0]
+
+    assert "NOVA_MENSAGEM_SOCIAL" in sql
+    assert "n.id_usuario = %s" in sql
+    assert parametros == (10, 12, 5, 20)
+
+
+def test_contador_social_integrado(cliente, banco):
+    _, cursor = banco
+
+    cursor.fetchone.side_effect = [
+        {"id_candidato": 5},
+        {"total": 3}
+    ]
+
+    r = cliente.get(BASE + "/contador")
+
+    assert r.status_code == 200
+    assert r.json() == {"nao_lidas": 3}
+
+    sql, parametros = cursor.execute.call_args.args
+
+    assert "co.status = 'aceita'" in sql
+    assert "m.lida_em IS NULL" in sql
+    assert parametros == (5, 5, 5)
