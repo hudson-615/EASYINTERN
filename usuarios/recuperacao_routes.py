@@ -7,6 +7,9 @@ import smtplib
 import ssl
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
+from email.utils import formataddr
+from html import escape
+from pathlib import Path
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, HTTPException, Depends
@@ -64,7 +67,9 @@ def _config_email():
 def _enviar_email(destinatario: str, token: str, config, porta: int, base: str):
     link = f"{base}/auth?{urlencode({'modo': 'redefinir', 'token': token})}"
     mensagem = EmailMessage()
-    mensagem["From"] = config["SMTP_FROM"]
+    mensagem["From"] = formataddr(
+        ("Equipe EasyIntern", config["SMTP_FROM"])
+    )
     mensagem["To"] = destinatario
     mensagem["Subject"] = "EasyIntern — redefinição de senha"
     mensagem.set_content(
@@ -72,6 +77,21 @@ def _enviar_email(destinatario: str, token: str, config, porta: int, base: str):
         f"Abra este link em até {MINUTOS_VALIDADE} minutos: {link}\n"
         "Se você não solicitou a alteração, ignore este e-mail.\n"
     )
+    template = (
+        Path(__file__).resolve().parent
+        / "templates"
+        / "recuperacao_senha.html"
+    ).read_text(encoding="utf-8")
+
+    html = (
+        template
+        .replace("{{LINK}}", escape(link, quote=True))
+        .replace("{{MINUTOS}}", str(MINUTOS_VALIDADE))
+        .replace("{{ANO}}", str(datetime.now(timezone.utc).year))
+    )
+
+    mensagem.add_alternative(html, subtype="html")
+
     context = ssl.create_default_context()
     if porta == 465:
         with smtplib.SMTP_SSL(config["SMTP_HOST"], porta, timeout=10, context=context) as smtp:
