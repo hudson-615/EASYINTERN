@@ -1283,7 +1283,7 @@ function instalarCentralConexoes() {
                     );
 
                     if (tipo === "aceitas" || tipo === "enviadas") {
-                        const explorar = criar("button", "primary", "Explorar pessoas");
+                        const explorar = criar("button", "primary", "Descobrir pessoas");
 
                         explorar.type = "button";
 
@@ -1508,7 +1508,7 @@ function instalarNavegacaoSocial() {
 
     const navegacao = criar("nav", "ei2-social-navigation");
     const secoes = [
-        ["discover", "Descobrir"],
+        ["discover", "Descobrir pessoas"],
         ["network", "Conex\u00f5es"],
         ["requests", "Solicita\u00e7\u00f5es"],
         ["saved", "Perfis salvos"]
