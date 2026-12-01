@@ -24,6 +24,22 @@ if JWT_ACCESS_TOKEN_EXPIRE_MINUTES <= 0:
     raise RuntimeError("Tempo de expiracao JWT invalido.")
 
 
+JWT_MIN_KEY_BYTES = {
+    "HS256": 32,
+    "HS384": 48,
+    "HS512": 64
+}
+
+if JWT_SECRET_KEY and (
+    len(JWT_SECRET_KEY.encode("utf-8"))
+    < JWT_MIN_KEY_BYTES[JWT_ALGORITHM]
+):
+    raise RuntimeError(
+        "JWT_SECRET_KEY possui comprimento insuficiente "
+        "para o algoritmo configurado."
+    )
+
+
 if not JWT_SECRET_KEY:
     raise RuntimeError(
         "JWT_SECRET_KEY não foi configurada no arquivo .env."
