@@ -800,7 +800,7 @@ html[data-auth-initial] #auth-section {
         <label class="field-label" for="e-cnpj">
           <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
           CNPJ
-          <span class="field-optional">(opcional)</span>
+          <span aria-hidden="true">*</span>
         </label>
         <div class="field-input-wrap">
           <input
@@ -808,6 +808,7 @@ html[data-auth-initial] #auth-section {
             id="e-cnpj"
             type="text"
             name="cnpj"
+            required
             placeholder="00.000.000/0001-00"
             maxlength="18"
             aria-describedby="e-cnpj-err"

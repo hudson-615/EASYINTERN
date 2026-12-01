@@ -48,15 +48,29 @@ async def tratar_erro_validacao(
         "json_invalid": "JSON inv\u00e1lido."
     }
 
-    detalhe = [
-        {
-            "msg": mensagens.get(
+    detalhe = []
+
+    for erro in exc.errors():
+        campo = erro.get("loc", ())[-1:]
+
+        if (
+            request.url.path == "/api/auth/register/empresa"
+            and campo == ("cnpj",)
+        ):
+            if erro.get("type") == "missing" or erro.get("input") in (None, ""):
+                mensagem = "Informe o CNPJ da empresa."
+            else:
+                mensagem = (
+                    "CNPJ inv\u00e1lido. Verifique os caracteres "
+                    "e os d\u00edgitos verificadores."
+                )
+        else:
+            mensagem = mensagens.get(
                 erro.get("type"),
                 "Dados inv\u00e1lidos. Verifique os campos informados."
             )
-        }
-        for erro in exc.errors()
-    ]
+
+        detalhe.append({"msg": mensagem})
 
     return JSONResponse(
         status_code=422,

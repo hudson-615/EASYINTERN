@@ -56,7 +56,7 @@ class CandidatoCadastro(BaseModel):
 class EmpresaCadastro(BaseModel):
     razao_social: str = Field(min_length=2, max_length=150)
     nome_fantasia: str | None = Field(default=None, max_length=150)
-    cnpj: str | None = Field(default=None, max_length=18)
+    cnpj: str = Field(max_length=18)
     setor: Literal[
         "Tecnologia",
         "Saúde",
@@ -96,7 +96,7 @@ class EmpresaCadastro(BaseModel):
     @classmethod
     def tratar_cnpj(cls, valor):
         if valor is None:
-            return None
+            raise ValueError("Informe o CNPJ.")
 
         if not isinstance(valor, str):
             raise ValueError("Informe um CNPJ válido.")
@@ -104,7 +104,7 @@ class EmpresaCadastro(BaseModel):
         valor = valor.strip().upper()
 
         if not valor:
-            return None
+            raise ValueError("Informe o CNPJ.")
 
         if not validar_cnpj(valor):
             raise ValueError(
