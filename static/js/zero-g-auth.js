@@ -236,11 +236,42 @@
       return (val || '').trim().length > 0;
     },
     cnpj(val) {
-      const clean = (val || '').trim();
-      return (
-        clean === '' ||
-        /^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/.test(clean)
+      const clean = (val || '')
+        .trim()
+        .toUpperCase()
+        .replace(/[./-]/g, '');
+
+      if (!/^[A-Z0-9]{12}[0-9]{2}$/.test(clean)) {
+        return false;
+      }
+
+      if (new Set(clean).size === 1) {
+        return false;
+      }
+
+      function calcular(parte, pesos) {
+        const soma = [...parte].reduce(
+          (total, caractere, i) =>
+            total + (caractere.charCodeAt(0) - 48) * pesos[i],
+          0
+        );
+
+        const resto = soma % 11;
+        return String(resto < 2 ? 0 : 11 - resto);
+      }
+
+      const base = clean.slice(0, 12);
+
+      const primeiro = calcular(
+        base, [5,4,3,2,9,8,7,6,5,4,3,2]
       );
+
+      const segundo = calcular(
+        base + primeiro,
+        [6,5,4,3,2,9,8,7,6,5,4,3,2]
+      );
+
+      return clean.slice(-2) === primeiro + segundo;
     },
   };
 
@@ -362,7 +393,7 @@
       setFieldState(
         input,
         'is-invalid',
-        'Formato inválido: 00.000.000/0001-00'
+        'CNPJ inválido. Verifique os caracteres e dígitos verificadores.'
       );
       return false;
     }
@@ -402,36 +433,36 @@
     });
   });
 
-  // Máscara de CNPJ
+  // Mascara e validacao de CNPJ
   const cnpjInput = document.getElementById('e-cnpj');
 
   if (cnpjInput) {
     cnpjInput.addEventListener('input', () => {
-      let v = cnpjInput.value.replace(/\D/g, '').slice(0, 14);
+      const v = cnpjInput.value
+        .toUpperCase()
+        .replace(/[./-]/g, '')
+        .slice(0, 14);
 
-      if (v.length > 12) {
-        v = v.replace(
-          /^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,
-          '$1.$2.$3/$4-$5'
-        );
-      } else if (v.length > 8) {
-        v = v.replace(
-          /^(\d{2})(\d{3})(\d{3})(\d+)$/,
-          '$1.$2.$3/$4'
-        );
-      } else if (v.length > 5) {
-        v = v.replace(
-          /^(\d{2})(\d{3})(\d+)$/,
-          '$1.$2.$3'
-        );
-      } else if (v.length > 2) {
-        v = v.replace(
-          /^(\d{2})(\d+)$/,
-          '$1.$2'
-        );
+      const partes = [
+        v.slice(0, 2),
+        v.slice(2, 5),
+        v.slice(5, 8),
+        v.slice(8, 12),
+        v.slice(12, 14)
+      ];
+
+      cnpjInput.value =
+        partes[0] +
+        (partes[1] ? '.' + partes[1] : '') +
+        (partes[2] ? '.' + partes[2] : '') +
+        (partes[3] ? '/' + partes[3] : '') +
+        (partes[4] ? '-' + partes[4] : '');
+
+      if (v.length === 14 || v.length === 0) {
+        validateField(cnpjInput);
+      } else {
+        setFieldState(cnpjInput, null);
       }
-
-      cnpjInput.value = v;
     });
   }
 
@@ -1304,7 +1335,6 @@
       password: rawData.password || '',
     };
 
-    if (!data.cnpj) delete data.cnpj;
     if (!data.nome_fantasia) delete data.nome_fantasia;
     if (!data.setor) delete data.setor;
 
