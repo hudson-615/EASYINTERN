@@ -3,21 +3,39 @@ const panel=document.getElementById('ei-ai-panel'), launch=document.getElementBy
 // Configure somente depois de Gabriel confirmar o contrato da API.
 const endpoint='/dashboard/api/candidato/ia/chat';
 let candidaturaId=null;
+let historico=[];
+function registrarHistorico(papel,texto){
+    historico.push({
+        papel,
+        texto:String(texto).slice(0,2000)
+    });
+    historico=historico.slice(-6);
+}
+function mudarContexto(id){
+    if(candidaturaId!==id){
+        historico=[];
+        log.replaceChildren();
+        candidaturaId=id;
+    }
+}
 function toggle(open){panel.hidden=!open;launch.hidden=false;launch.style.display='';launch.setAttribute('aria-expanded',String(open));if(open){if(matchMedia('(max-width:600px)').matches)document.getElementById('ei-ai-close').focus({preventScroll:true});else input.focus({preventScroll:true});}else launch.focus({preventScroll:true});}
 function append(text,role='assistant'){const p=document.createElement('p');p.dataset.role=role;p.textContent=text;log.append(p);document.getElementById('ei-ai-scroll').scrollTop=document.getElementById('ei-ai-scroll').scrollHeight;}
-launch.addEventListener('click',()=>{if(!panel.hidden){toggle(false);return;} candidaturaId=null;toggle(true);});
+launch.addEventListener('click',()=>{if(!panel.hidden){toggle(false);return;} if(send.disabled)return;mudarContexto(null);toggle(true);});
 document.getElementById('ei-ai-close').addEventListener('click',()=>toggle(false));
 panel.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false);});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-candidatura]');if(!b)return;candidaturaId=Number(b.dataset.aiCandidatura);input.value='Como posso melhorar minha compatibilidade com esta vaga?';toggle(true);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-candidatura]');if(!b||send.disabled)return;mudarContexto(Number(b.dataset.aiCandidatura));input.value='Como posso melhorar minha compatibilidade com esta vaga?';toggle(true);});
 document.querySelectorAll('#ei-ai-suggestions button').forEach(b=>b.addEventListener('click',()=>{input.value=b.textContent;input.focus();}));
 send.disabled=!endpoint;
-document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.preventDefault();if(!endpoint)return;const pergunta=input.value.trim();if(!pergunta)return;send.disabled=true;status.textContent='Consultando a IA...';try{const data=await apiFetch(endpoint,{mensagem:pergunta,id_candidatura:candidaturaId},'POST');if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');append(pergunta,'user');append(data.resposta,'assistant');input.value='';status.textContent='Respostas de IA podem conter erros.';}catch{status.textContent='Não foi possível consultar a IA. Tente novamente.';}finally{send.disabled=false;}});
+document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.preventDefault();if(!endpoint||send.disabled)return;const pergunta=input.value.trim();if(!pergunta)return;send.disabled=true;status.textContent='Consultando a IA...';try{const data=await apiFetch(endpoint,{mensagem:pergunta,id_candidatura:candidaturaId,historico},'POST');if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');append(pergunta,'user');
+    append(data.resposta,'assistant');
+    registrarHistorico('user',pergunta);
+    registrarHistorico('assistant',data.resposta);input.value='';status.textContent='Respostas de IA podem conter erros.';}catch{status.textContent='Não foi possível consultar a IA. Tente novamente.';}finally{send.disabled=false;}});
 
 document.addEventListener('click', async e => {
     const button = e.target.closest('[data-ai-feedback]');
     if (!button || send.disabled) return;
 
-    candidaturaId = Number(button.dataset.aiFeedback);
+    mudarContexto(Number(button.dataset.aiFeedback));
     if (!Number.isInteger(candidaturaId) || candidaturaId <= 0) return;
 
     const id = candidaturaId;
@@ -38,6 +56,19 @@ document.addEventListener('click', async e => {
         }
 
         append('Feedback personalizado da IA', 'user');
+        const resumo = data.resumo_objetivo;
+
+        if (resumo) {
+            append([
+                'RESULTADO OBJETIVO',
+                'Match: ' + (resumo.match ?? 'Indisponivel'),
+                'Atendidos: ' + (resumo.atendidos.join(', ') || 'Nenhum'),
+                'Lacunas: ' + (resumo.lacunas.join(', ') || 'Nenhuma'),
+                resumo.mensagem
+            ].join('\\n'), 'assistant');
+        }
+
+        append('ORIENTACOES DA IA:', 'assistant');
         append(data.resposta, 'assistant');
 
         if (data.feedback_recrutador) {
