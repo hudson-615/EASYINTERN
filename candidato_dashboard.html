@@ -32,7 +32,7 @@
 
   <link rel="stylesheet" href="/static/css/easyintern.css?v=20261202-lote2" />
   <link rel="stylesheet" href="/static/css/dashboard.css?v=13" />
-  <link rel="stylesheet" href="/static/css/dashboard-easyintern2.css?v=7" />
+  <link rel="stylesheet" href="/static/css/dashboard-easyintern2.css?v=20261202-lote3" />
 
   <style>
     /* Formulário editável do candidato */
@@ -177,7 +177,7 @@
 <a href="#" class="nav-item"
    data-section="projetos" id="nav-projetos">
     <i class="bi bi-code-slash"></i>
-    <span>Projetos</span>
+    <span>Meu portfólio</span>
 </a>
 
 
@@ -1250,8 +1250,8 @@ document.addEventListener('DOMContentLoaded', () => {
         <div id="ei-lista-formacoes"></div>
         <form id="ei-form-formacao" class="ei-inline-form" style="margin-top:12px;">
           <label>Curso <select id="ei-formacao-catalogo" required></select></label>
-          <label>Situação <select id="ei-status-formacao"><option>Cursando</option><option>Concluído</option><option>Trancado</option></select></label>
-          <label>Semestre <input id="ei-semestre-formacao" type="number" min="1" max="12" placeholder="1 a 12"></label>
+          <label>Situação <select id="ei-status-formacao" required><option value="" selected disabled>Selecione a situação</option><option>Cursando</option><option>Concluído</option><option>Trancado</option></select></label>
+          <label id="ei-semestre-formacao-label">Semestre atual <input id="ei-semestre-formacao" type="number" min="1" max="12" placeholder="1 a 12"></label>
           <label>Ano de conclusão <input id="ei-ano-formacao" type="number" min="1901" max="2155" placeholder="AAAA"></label>
           <button class="btn btn-primary" type="submit">Adicionar formação</button>
         </form>
@@ -1960,8 +1960,8 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script type="module" src="https://esm.sh/number-flow"></script>
-  <script src="/static/js/dashboard.js?v=20261202-tema-sem-flash"></script>
-  <script src="/static/js/perfil-formacoes-habilidades.js?v=1"></script>
+  <script src="/static/js/dashboard.js?v=20261202-lote3"></script>
+  <script src="/static/js/perfil-formacoes-habilidades.js?v=20261202-lote3"></script>
   <script defer src="/static/js/curriculo-perfil.js?v=1"></script>
 <script defer src="/static/js/chat.js?v=20261130-notificacoes-final01"></script>
 

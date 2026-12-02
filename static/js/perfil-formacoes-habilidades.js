@@ -91,8 +91,16 @@
       state.setAttribute('aria-label', `Situação de ${item.nome_curso}`);
       const semester = el('input');
       semester.type = 'number'; semester.min = '1'; semester.max = '12';
-      semester.placeholder = 'Semestre'; semester.title = 'Semestre atual';
+      semester.placeholder = 'Semestre atual'; semester.title = 'Semestre atual';
+      semester.setAttribute('aria-label', 'Semestre atual');
       semester.value = item.semestre_atual ?? '';
+      const syncSemester = () => {
+        const completed = state.value === 'Concluído';
+        semester.hidden = completed;
+        semester.disabled = completed;
+      };
+      state.addEventListener('change', syncSemester);
+      syncSemester();
       const year = el('input');
       year.type = 'number'; year.min = '1901'; year.max = '2155';
       year.placeholder = 'Ano'; year.title = 'Ano de conclusão';
@@ -102,7 +110,7 @@
       form.addEventListener('submit', ev => {
         ev.preventDefault();
         const payload = { status: state.value,
-          semestre_atual: semester.value ? Number(semester.value) : null,
+          semestre_atual: !semester.disabled && semester.value ? Number(semester.value) : null,
           ano_conclusao: year.value ? Number(year.value) : null };
         if (payload.status === 'Concluído' && !payload.ano_conclusao) {
           status('Informe o ano de conclusão.', true); return;
@@ -132,6 +140,11 @@
     const formationSelect = $('ei-formacao-catalogo');
     skillSelect.replaceChildren();
     formationSelect.replaceChildren();
+    const placeholder = el('option', 'Selecione o curso');
+    placeholder.value = '';
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    formationSelect.append(placeholder);
     for (const s of skillsCatalog) {
       const opt = el('option', `${s.nome} (${s.categoria})`);
       opt.value = s.id_tag;
@@ -146,6 +159,15 @@
     $('ei-form-formacao').querySelector('button').disabled = !formationsCatalog.length;
   }
   function bindForms() {
+    const formationStatus = $('ei-status-formacao');
+    const semesterInput = $('ei-semestre-formacao');
+    const syncNewSemester = () => {
+      const completed = formationStatus.value === 'Concluído';
+      $('ei-semestre-formacao-label').hidden = completed;
+      semesterInput.disabled = completed;
+    };
+    formationStatus.addEventListener('change', syncNewSemester);
+    syncNewSemester();
     $('ei-form-habilidade').addEventListener('submit', e => {
       e.preventDefault();
       const id = Number($('ei-habilidade-catalogo').value);
@@ -159,7 +181,7 @@
       if (!id) return;
       const payload = { id_formacao: id,
         status: $('ei-status-formacao').value,
-        semestre_atual: $('ei-semestre-formacao').value ? Number($('ei-semestre-formacao').value) : null,
+        semestre_atual: !semesterInput.disabled && semesterInput.value ? Number(semesterInput.value) : null,
         ano_conclusao: $('ei-ano-formacao').value ? Number($('ei-ano-formacao').value) : null };
       if (payload.status === 'Concluído' && !payload.ano_conclusao) {
         status('Informe o ano de conclusão.', true); return;

@@ -837,7 +837,7 @@ function navigateTo(secao, modoHistorico = 'push') {
     processos: 'Processos seletivos',
     candidatos: 'Candidatos — Ranking IA',
     'nova-vaga': 'Publicar Nova Vaga',
-    projetos: 'Projetos',
+    projetos: 'Meu portfólio',
     configuracoes: 'Configurações'
   };
 
