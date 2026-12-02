@@ -169,3 +169,39 @@ def conversar(
         raise HTTPException(
             503, "Assistente temporariamente indisponivel."
         ) from exc
+
+
+@router.post("/feedback/{id_candidatura}")
+def feedback_personalizado(
+    id_candidatura: int,
+    token: dict = Depends(obter_usuario_autenticado),
+):
+    if id_candidatura <= 0:
+        raise HTTPException(422, "Candidatura invalida.")
+
+    pergunta = (
+        "Produza um feedback profissional personalizado. "
+        "Organize a resposta nestas cinco secoes: "
+        "1. Pontos fortes; "
+        "2. Pontos de atencao; "
+        "3. Requisitos sem correspondencia no perfil; "
+        "4. Sugestoes praticas para melhorar o curriculo; "
+        "5. Possiveis fatores que podem reduzir a compatibilidade. "
+        "Nao apresente hipoteses como motivos reais de reprovacao. "
+        "Nao invente qualificacoes ou experiencias."
+    )
+
+    resultado = conversar(
+        PerguntaIA(
+            mensagem=pergunta,
+            id_candidatura=id_candidatura,
+        ),
+        token,
+    )
+
+    resultado["aviso"] = (
+        "Analise orientativa da IA. "
+        "Nao representa justificativa oficial do recrutador."
+    )
+
+    return resultado

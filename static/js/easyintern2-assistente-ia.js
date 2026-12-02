@@ -12,4 +12,49 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-candida
 document.querySelectorAll('#ei-ai-suggestions button').forEach(b=>b.addEventListener('click',()=>{input.value=b.textContent;input.focus();}));
 send.disabled=!endpoint;
 document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.preventDefault();if(!endpoint)return;const pergunta=input.value.trim();if(!pergunta)return;send.disabled=true;status.textContent='Consultando a IA...';try{const data=await apiFetch(endpoint,{mensagem:pergunta,id_candidatura:candidaturaId},'POST');if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');append(pergunta,'user');append(data.resposta,'assistant');input.value='';status.textContent='Respostas de IA podem conter erros.';}catch{status.textContent='Não foi possível consultar a IA. Tente novamente.';}finally{send.disabled=false;}});
+
+document.addEventListener('click', async e => {
+    const button = e.target.closest('[data-ai-feedback]');
+    if (!button || send.disabled) return;
+
+    candidaturaId = Number(button.dataset.aiFeedback);
+    if (!Number.isInteger(candidaturaId) || candidaturaId <= 0) return;
+
+    const id = candidaturaId;
+    toggle(true);
+    send.disabled = true;
+    button.disabled = true;
+    status.textContent = 'Gerando feedback personalizado...';
+
+    try {
+        const data = await apiFetch(
+            '/dashboard/api/candidato/ia/feedback/' + id,
+            {},
+            'POST'
+        );
+
+        if (typeof data?.resposta !== 'string') {
+            throw new Error('Resposta invalida');
+        }
+
+        append('Feedback personalizado da IA', 'user');
+        append(data.resposta, 'assistant');
+
+        if (data.feedback_recrutador) {
+            append(
+                'Feedback oficial do recrutador:\n' +
+                data.feedback_recrutador,
+                'assistant'
+            );
+        }
+
+        status.textContent = data.aviso ||
+            'Analise orientativa da IA.';
+    } catch {
+        status.textContent = 'Nao foi possivel gerar o feedback.';
+    } finally {
+        send.disabled = false;
+        button.disabled = false;
+    }
+});
 })();
