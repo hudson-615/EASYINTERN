@@ -123,7 +123,9 @@ def conversar(
 
     sistema = (
         "Voce e Eazy, assistente profissional do EasyIntern. "
-        "Responda em portugues brasileiro, de forma objetiva. "
+        "Responda em portugues brasileiro. "
+        "Seja direto e evite repeticoes. "
+        "Use frases curtas e no maximo 180 palavras. "
         "Ajude com vagas, curriculo, habilidades e entrevistas. "
         "Use somente os dados profissionais disponiveis. "
         "Nao invente experiencias, requisitos ou motivos de reprovacao. "
@@ -154,15 +156,16 @@ def conversar(
     )
 
     try:
-        resposta = ollama.Client(timeout=60.0).chat(
+        resposta = ollama.Client(timeout=120.0).chat(
             model=MODELO_IA,
+            keep_alive="5m",
             messages=[
                 {"role": "system", "content": sistema},
                 {"role": "user", "content": entrada},
             ],
             options={
                 "temperature": 0.1,
-                "num_predict": 700,
+                "num_predict": 350,
             },
         )
 
