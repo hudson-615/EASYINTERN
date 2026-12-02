@@ -842,6 +842,7 @@ function navigateTo(secao, modoHistorico = 'push') {
   };
 
   setText('page-title', titulos[secao] || secao);
+  delete document.documentElement.dataset.ei2RestoringSection;
 }
 
 function initNavigation() {
@@ -4746,6 +4747,12 @@ async function init() {
   initLogout();
   initFilters();
   initMobileModal();
+
+  // Exibir a secao solicitada antes das consultas de dados do painel.
+  // O historico continua sendo inicializado no ponto original.
+  const secaoInicialURL = new URLSearchParams(location.search).get('secao') || 'overview';
+  const secaoInicialElemento = document.getElementById(`section-${secaoInicialURL}`);
+  navigateTo(secaoInicialElemento?.classList.contains('dash-section') ? secaoInicialURL : 'overview', 'none');
 
   if (dashPanel === 'candidato') {
     initCandidaturaModal();

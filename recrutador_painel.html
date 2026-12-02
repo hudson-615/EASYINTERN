@@ -2,6 +2,25 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <!-- EI2-SECAO-ANTES-DO-PAINT -->
+  <script>
+    (() => {
+      const secao = new URLSearchParams(location.search).get('secao');
+      if (["vagas", "candidatos", "nova-vaga", "perfil", "configuracoes", "chat", "processos"].includes(secao)) {
+        document.documentElement.dataset.ei2RestoringSection = 'true';
+      }
+    })();
+  </script>
+  <style>
+    html[data-ei2-restoring-section] #section-overview,
+    html[data-ei2-restoring-section] #page-title {
+      visibility: hidden !important;
+    }
+    html[data-ei2-restoring-section] #nav-overview {
+      visibility: hidden !important;
+    }
+  </style>
+
   <!-- EI2-TEMA-ANTES-DO-PAINT -->
   <script>
     (() => {
@@ -1000,7 +1019,7 @@
 
 <!-- Maxwell Barvian's NumberFlow custom element -->
 <script type="module" src="https://esm.sh/number-flow"></script>
-<script src="/static/js/dashboard.js?v=20261202-tema-sem-flash"></script>
+<script src="/static/js/dashboard.js?v=20261202-secao-sem-flash"></script>
 <script defer src="/static/js/chat.js?v=4"></script>
 <script src="/static/js/easyintern2-empresa.js?v=9"></script>
 <script src="/static/js/easyintern2-vaga-wizard.js?v=2"></script>

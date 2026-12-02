@@ -1520,3 +1520,11 @@ body[data-theme="dark"] #section-chat {
         gap: 12px;
     }
 }
+
+
+/* EI2-LOTE4: keep internal navigation targets functional but hidden. */
+#nav-perfil[hidden],
+#section-chat #ec-tab-notifications[hidden],
+#section-chat #chat-form[hidden],
+#section-chat .em-composer[hidden] { display: none !important; }
+#section-chat:has(#ec-notifications[hidden]) .ec-main-tabs { display: none; }

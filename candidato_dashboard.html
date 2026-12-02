@@ -3,6 +3,25 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <!-- EI2-SECAO-ANTES-DO-PAINT -->
+  <script>
+    (() => {
+      const secao = new URLSearchParams(location.search).get('secao');
+      if (["pessoas", "projetos", "candidaturas", "recomendadas", "perfil", "configuracoes", "chat"].includes(secao)) {
+        document.documentElement.dataset.ei2RestoringSection = 'true';
+      }
+    })();
+  </script>
+  <style>
+    html[data-ei2-restoring-section] #section-overview,
+    html[data-ei2-restoring-section] #page-title {
+      visibility: hidden !important;
+    }
+    html[data-ei2-restoring-section] #nav-overview {
+      visibility: hidden !important;
+    }
+  </style>
+
   <!-- EI2-TEMA-ANTES-DO-PAINT -->
   <script>
     (() => {
@@ -123,7 +142,7 @@
 <link rel="stylesheet" href="/static/css/easyintern2-candidate-review.css?v=1">
   <link rel="icon" type="image/svg+xml" href="/static/img/easyintern-logo.svg?v=2">
 <link rel="stylesheet" href="/static/css/easyintern2-portfolio.css?v=2">
-<link rel="stylesheet" href="/static/css/easyintern2-mensagens.css?v=20261130-redesign03">
+<link rel="stylesheet" href="/static/css/easyintern2-mensagens.css?v=20261202-lote4">
 <link rel="stylesheet" href="/static/css/easyintern2-gabriel-theme.css?v=20261127-20">
 <link rel="stylesheet" href="/static/css/easyintern2-dashboard-final.css?v=3">
 
@@ -196,7 +215,7 @@
   </a>
 
   <a href="#" class="nav-item"
-     data-section="perfil" id="nav-perfil">
+     data-section="perfil" id="nav-perfil" hidden aria-hidden="true" tabindex="-1">
     <i class="bi bi-person"></i>
     <span>Perfil</span>
   </a>
@@ -1295,11 +1314,6 @@ document.addEventListener('DOMContentLoaded', () => {
             Apar&ecirc;ncia
         </button>
 
-        <button type="button" data-es-tab="preferencias">
-            <i class="bi bi-briefcase"></i>
-            Prefer&ecirc;ncias de vagas
-        </button>
-
         <button type="button" data-es-tab="dashboard">
             <i class="bi bi-grid"></i>
             Dashboard
@@ -1735,7 +1749,7 @@ document.addEventListener('DOMContentLoaded', () => {
     </button>
 
     <button type="button"
-            id="ec-tab-notifications" aria-pressed="false">
+            id="ec-tab-notifications" aria-pressed="false" hidden>
         <i class="bi bi-bell"></i>
         Notifica&ccedil;&otilde;es
     </button>
@@ -1810,10 +1824,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 parceiros para seus projetos.
             </p>
 
-            <a href="#" class="em-primary"
-               data-section="pessoas">
-                Descobrir pessoas
-            </a>
+
 
             <small>
                 O envio de mensagens sociais ainda
@@ -1822,7 +1833,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         </div>
 
-        <div class="em-composer">
+        <div class="em-composer" hidden>
 
             <input type="text"
                    placeholder="Escreva uma mensagem..."
@@ -1885,7 +1896,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       <p id="chat-aviso" role="status" aria-live="polite"></p>
 
-      <form id="chat-form" class="ei-chat-form">
+      <form id="chat-form" class="ei-chat-form" hidden>
         <textarea id="chat-conteudo" maxlength="4000"
           aria-label="Digite sua mensagem"
           placeholder="Digite sua mensagem..."
@@ -1960,10 +1971,10 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script type="module" src="https://esm.sh/number-flow"></script>
-  <script src="/static/js/dashboard.js?v=20261202-lote3"></script>
+  <script src="/static/js/dashboard.js?v=20261202-secao-sem-flash"></script>
   <script src="/static/js/perfil-formacoes-habilidades.js?v=20261202-lote3"></script>
   <script defer src="/static/js/curriculo-perfil.js?v=1"></script>
-<script defer src="/static/js/chat.js?v=20261130-notificacoes-final01"></script>
+<script defer src="/static/js/chat.js?v=20261202-lote4"></script>
 
 
 
@@ -2016,7 +2027,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 <script defer src="/static/js/conexoes-integradas.js?v=20261130-notificacoes-final01"></script>
 <script defer src="/static/js/easyintern2-portfolio.js?v=20261128-12"></script>
-<script defer src="/static/js/easyintern2-mensagens.js?v=20261130-redesign03"></script>
+<script defer src="/static/js/easyintern2-mensagens.js?v=20261202-lote4"></script>
 
 <!-- EI2-FINAL-METRICS-SYNC -->
 <script>
@@ -2075,7 +2086,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
-<script defer src="/static/js/easyintern2-configuracoes.js?v=2"></script>
+<script defer src="/static/js/easyintern2-configuracoes.js?v=20261202-lote4"></script>
 <script src="/static/js/easyintern2-alertas.js?v=1"></script>
 <script src="/static/js/perfil-imagens.js" defer></script>
 </body>
