@@ -15,6 +15,8 @@
   function status(text, error = false) {
     const el = $('ei-perfil-educacao-status');
     if (!el) return;
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
     el.textContent = text;
     el.style.color = error ? 'var(--danger, #c92a2a)' : '';
   }
@@ -50,9 +52,14 @@
     busy = true;
     status('Salvando...');
     try {
-      await fn();
-      await reload();
-      status('Alterações salvas.');
+      const resultado = await fn();
+      const mensagem = resultado?.mensagem || 'Alteracoes salvas com sucesso.';
+      try {
+        await reload();
+        status(mensagem);
+      } catch (error) {
+        status(mensagem + ' Atualize a pagina para visualizar os dados.');
+      }
     } catch (error) {
       status(error.message || 'Não foi possível salvar.', true);
     } finally {

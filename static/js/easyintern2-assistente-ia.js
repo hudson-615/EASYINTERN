@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const panel=document.getElementById('ei-ai-panel'), launch=document.getElementById('ei-ai-launch'), input=document.getElementById('ei-ai-input'), send=document.getElementById('ei-ai-send'), status=document.getElementById('ei-ai-status'), log=document.getElementById('ei-ai-log');
 // Configure somente depois de Gabriel confirmar o contrato da API.
-const endpoint=null;
+const endpoint='/dashboard/api/candidato/ia/chat';
 let candidaturaId=null;
 function toggle(open){panel.hidden=!open;launch.hidden=false;launch.style.display='';launch.setAttribute('aria-expanded',String(open));if(open){if(matchMedia('(max-width:600px)').matches)document.getElementById('ei-ai-close').focus({preventScroll:true});else input.focus({preventScroll:true});}else launch.focus({preventScroll:true});}
 function append(text,role='assistant'){const p=document.createElement('p');p.dataset.role=role;p.textContent=text;log.append(p);document.getElementById('ei-ai-scroll').scrollTop=document.getElementById('ei-ai-scroll').scrollHeight;}
