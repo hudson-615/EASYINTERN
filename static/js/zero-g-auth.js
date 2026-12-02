@@ -1145,32 +1145,6 @@
   const formLogin = document.getElementById('form-login');
   const btnLogin = document.getElementById('btn-login');
 
-  document
-    .querySelectorAll('[data-demo-email][data-demo-password]')
-    .forEach(button => {
-      button.addEventListener('click', () => {
-        const emailInput = document.getElementById(
-          'login-email'
-        );
-        const passwordInput = document.getElementById(
-          'login-password'
-        );
-
-        if (!emailInput || !passwordInput || !formLogin) {
-          return;
-        }
-
-        emailInput.value = button.dataset.demoEmail || '';
-        passwordInput.value =
-          button.dataset.demoPassword || '';
-
-        setFieldState(emailInput, 'is-valid');
-        setFieldState(passwordInput, 'is-valid');
-
-        formLogin.requestSubmit();
-      });
-    });
-
   formLogin?.addEventListener('submit', async e => {
     e.preventDefault();
 
