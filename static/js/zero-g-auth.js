@@ -1145,6 +1145,24 @@
   const formLogin = document.getElementById('form-login');
   const btnLogin = document.getElementById('btn-login');
 
+  function limparCamposLogin() {
+    for (const id of ['login-email', 'login-password']) {
+      const campo = document.getElementById(id);
+      if (campo) campo.value = '';
+    }
+  }
+
+  if (formLogin) {
+    window.addEventListener('pagehide', limparCamposLogin);
+    window.addEventListener('pageshow', (evento) => {
+      const navegacao = performance.getEntriesByType('navigation')[0];
+      if (evento.persisted || navegacao?.type === 'back_forward') {
+        limparCamposLogin();
+        setTimeout(limparCamposLogin, 0);
+      }
+    });
+  }
+
   formLogin?.addEventListener('submit', async e => {
     e.preventDefault();
 
@@ -1175,6 +1193,7 @@
         tipo: res.tipo_usuario,
       });
 
+      limparCamposLogin();
       showToast(
         `🛸 Bem-vindo de volta, ${res.nome}! Redirecionando...`,
         'success',
@@ -1187,13 +1206,13 @@
           window.location.pathname.endsWith('.html');
 
         if (res.tipo_usuario === 'candidato') {
-          window.location.href = isStatic
+          window.location.replace(isStatic
             ? 'candidato_dashboard.html'
-            : '/dashboard/candidato';
+            : '/dashboard/candidato');
         } else if (res.tipo_usuario === 'empresa') {
-          window.location.href = isStatic
+          window.location.replace(isStatic
             ? 'recrutador_painel.html'
-            : '/dashboard/empresa';
+            : '/dashboard/empresa');
         }
       }, 500);
     } catch (err) {

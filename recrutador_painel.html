@@ -2,13 +2,32 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <!-- EI2-TEMA-ANTES-DO-PAINT -->
+  <script>
+    (() => {
+      try {
+        const token = localStorage.getItem('easyintern_token') || localStorage.getItem('ag_token');
+        if (!token) return;
+        // O JWT aqui serve somente como dica visual; a autenticacao continua no servidor.
+        const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const id = Number(JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='))).sub);
+        if (!Number.isSafeInteger(id) || id <= 0) return;
+        const tema = localStorage.getItem(`easyintern-dashboard-theme_usuario_${id}`);
+        if (tema === 'dark') document.documentElement.dataset.ei2InitialTheme = 'dark';
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    html[data-ei2-initial-theme="dark"] { background-color: #11111d; color-scheme: dark; }
+  </style>
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Painel Recrutador — EasyIntern</title>
   <meta name="description" content="Painel da Empresa/Recrutador — EasyIntern Plataforma Inteligente de Recrutamento" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/easyintern.css" />
+  <link rel="stylesheet" href="/static/css/easyintern.css?v=20261202-lote2" />
   <link rel="stylesheet" href="/static/css/dashboard.css?v=13" />
 <link rel="stylesheet" href="/static/css/chat.css?v=2">
   <link rel="icon" type="image/svg+xml" href="/static/img/easyintern-logo.svg?v=2">
@@ -22,8 +41,15 @@
 <link rel="stylesheet" href="/static/css/easyintern2-configuracoes.css?v=2">
 <link rel="stylesheet" href="/static/css/easyintern2-empresa-configuracoes.css?v=3">
 
+  <link rel="stylesheet" href="/static/css/easyintern2-navigation-fixes.css?v=20261202-modal-saida">
 </head>
 <body class="dash-body" data-panel="empresa">
+<script>
+  if (document.documentElement.dataset.ei2InitialTheme === 'dark') {
+    document.body.dataset.theme = 'dark';
+  }
+</script>
+
 
 <!-- ── Sidebar Zero-G ─────────────────────────────────────────────────────── -->
 <aside class="dash-sidebar" id="dash-sidebar">
@@ -35,7 +61,7 @@
   <nav class="sidebar-nav" aria-label="Menu principal">
     <a href="#" class="nav-item active" data-section="overview" id="nav-overview">
       <i class="bi bi-grid-1x2-fill"></i>
-      <span>Visão Geral</span>
+      <span>Início</span>
     </a>
     <a href="#" class="nav-item" data-section="vagas" id="nav-vagas">
       <i class="bi bi-briefcase-fill"></i>
@@ -89,12 +115,15 @@
 
   <!-- Header -->
   <header class="dash-header">
+      <button type="button" class="ei2-home-logo" data-section="overview" aria-label="Ir para Início" title="Início">
+        <img src="/static/img/easyintern-logo.svg" alt="">
+      </button>
     <button class="btn-menu-toggle" id="btn-menu-toggle" aria-label="Abrir menu de navegação" aria-controls="dash-sidebar" aria-expanded="false" title="Abrir menu de navegação">
       <i class="bi bi-list"></i>
       <span>Menu</span>
     </button>
     <div class="dash-header-info">
-      <h2 class="dash-page-title" id="page-title">Visão Geral</h2>
+      <h2 class="dash-page-title" id="page-title">Início</h2>
       <span class="dash-greeting" id="dash-greeting">Painel do Recrutador</span>
     </div>
     <div class="dash-header-actions">
@@ -971,7 +1000,7 @@
 
 <!-- Maxwell Barvian's NumberFlow custom element -->
 <script type="module" src="https://esm.sh/number-flow"></script>
-<script src="/static/js/dashboard.js?v=20261128-17"></script>
+<script src="/static/js/dashboard.js?v=20261202-tema-sem-flash"></script>
 <script defer src="/static/js/chat.js?v=4"></script>
 <script src="/static/js/easyintern2-empresa.js?v=9"></script>
 <script src="/static/js/easyintern2-vaga-wizard.js?v=2"></script>
