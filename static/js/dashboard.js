@@ -4736,8 +4736,26 @@ async function init() {
     history.pushState(estadoPainel('interno'), '', location.href);
   }
   window.addEventListener('popstate', (evento) => {
+    if (!getToken()) {
+      location.replace('/auth');
+      return;
+    }
+
+    const secaoAnterior = document.querySelector('.dash-section.active')?.id;
     restaurarSecao('none');
-    if (evento.state?.[chaveHistorico] !== 'limite' || !getToken()) return;
+
+    if (evento.state?.[chaveHistorico] !== 'limite') return;
+
+    if (secaoAnterior && secaoAnterior !== 'section-overview') {
+      navigateTo('overview', 'replace');
+      history.pushState(estadoPainel('interno'), '', location.href);
+      return;
+    }
+
+    navigateTo('overview', 'replace');
+
+    history.pushState(estadoPainel('interno'), '', location.href);
+
     if (document.getElementById('ei2-leave-dialog')) return;
     const focoAnterior = document.activeElement;
     const dialog = document.createElement('dialog');
@@ -4759,13 +4777,10 @@ async function init() {
     dialog.addEventListener('close', () => {
       const sair = dialog.returnValue === 'logout';
       dialog.remove();
-      if (history.state?.[chaveHistorico] !== 'limite') return;
+
       if (sair) {
-        // A saída foi autorizada: não criar outra entrada de proteção.
-        if (history.length > 2) history.back();
-        else location.replace('/');
+        location.replace('/');
       } else {
-        history.pushState(estadoPainel('interno'), '', location.href);
         focoAnterior?.focus();
       }
     }, { once: true });
