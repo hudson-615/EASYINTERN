@@ -1,6 +1,27 @@
 (() => {
   'use strict';
-  const key='ei2_accessibility_v1', root=document.documentElement;
+  const root=document.documentElement;
+
+  function chaveAcessibilidade() {
+    try {
+      const token = localStorage.getItem('easyintern_token') ||
+                    localStorage.getItem('ag_token');
+
+      if (!token) return 'ei2_accessibility_guest';
+
+      const parte = token.split('.')[1];
+      const base64 = parte.replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64));
+
+      if (!payload.sub) return 'ei2_accessibility_guest';
+
+      return 'ei2_accessibility_user_' + String(payload.sub);
+    } catch {
+      return 'ei2_accessibility_guest';
+    }
+  }
+
+  const key = chaveAcessibilidade();
   const defaults={size:'100', colors:'normal', contrast:false, motion:false, libras:false};
   let prefs={...defaults};
   try { const saved=JSON.parse(localStorage.getItem(key)||'{}'); if(saved && typeof saved==='object') prefs={...defaults,...saved}; } catch(e) {}

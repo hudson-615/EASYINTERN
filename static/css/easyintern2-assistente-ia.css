@@ -126,3 +126,50 @@
 #ei-ai-panel #ei-ai-status{padding:7px 12px 10px;}
 #ei-ai-launch{width:60px;height:60px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));}
 }
+
+
+/* GABRIEL - BUG-044 */
+
+html[data-ei-contrast] #ei-ai-panel,
+html[data-ei-contrast] #ei-ai-panel header,
+html[data-ei-contrast] #ei-ai-log p,
+html[data-ei-contrast] .ei-ai-analysis {
+    background: #080808 !important;
+    color: #fff !important;
+    border-color: #fff !important;
+    box-shadow: none !important;
+}
+
+html[data-ei-contrast] #ei-ai-launch,
+html[data-ei-contrast] #ei-ai-send {
+    background: #111 !important;
+    color: #fff !important;
+    border: 2px solid #facc15 !important;
+}
+
+html[data-ei-motion] #ei-ai-panel,
+html[data-ei-motion] #ei-ai-launch {
+    animation: none !important;
+    transition: none !important;
+}
+
+html[data-ei-size="110"] #ei-ai-panel {
+    max-width: calc(90vw - 24px);
+    max-height: calc(90dvh - 110px);
+}
+
+html[data-ei-size="125"] #ei-ai-panel {
+    max-width: calc(80vw - 24px);
+    max-height: calc(80dvh - 110px);
+}
+
+#ei-ai-log p,
+.ei-ai-analysis {
+    overflow-wrap: anywhere;
+}
+
+#ei-ai-panel :focus-visible,
+.ei-ai-analysis :focus-visible {
+    outline: 3px solid var(--ei-highlight, #a78bfa);
+    outline-offset: 3px;
+}
