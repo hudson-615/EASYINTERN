@@ -186,3 +186,35 @@ def test_limitador_oauth():
 
     assert erro.value.status_code == 429
     assert "Retry-After" in erro.value.headers
+
+
+
+def test_impede_renovacao_indefinida(client, monkeypatch):
+    monkeypatch.setattr(
+        rotas,
+        "consumir_fluxo",
+        lambda chave: {
+            "tipo_fluxo": "vinculo",
+            "identidade": {
+                "sub": "google-teste",
+                "email": "teste@example.com",
+            },
+        }
+    )
+
+    monkeypatch.setattr(
+        rotas,
+        "login_google_vinculado",
+        lambda identidade: None
+    )
+
+    salvar = MagicMock()
+    monkeypatch.setattr(rotas, "salvar_fluxo", salvar)
+
+    resposta = client.post(
+        "/api/auth/google/concluir",
+        headers={"Origin": "http://localhost:8000"}
+    )
+
+    assert resposta.status_code == 400
+    salvar.assert_not_called()
