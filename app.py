@@ -186,3 +186,6 @@ app.include_router(imagens_router)
 
 from ia.assistente_routes import router as assistente_router
 app.include_router(assistente_router)
+
+from seguranca.limites_http import LimiteCorpoHTTP
+app.add_middleware(LimiteCorpoHTTP)
