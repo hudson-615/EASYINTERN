@@ -1424,6 +1424,11 @@ function renderCandidaturas(filtro = 'todos') {
             class="ei-ai-action"
             data-ai-candidatura="${Number(candidatura.id)}">
             Conversar com Eazy
+          </button>
+          <button type="button"
+            class="ei-ai-action"
+            data-ai-feedback="${Number(candidatura.id)}">
+            Gerar feedback personalizado
           </button>`}
 
       </div>
