@@ -106,6 +106,14 @@ def iniciar_google():
             path="/api/auth/google",
         )
 
+        resposta.delete_cookie(
+            "easyintern_google_identidade",
+            path="/api/auth/google",
+            httponly=True,
+            secure=cookie_seguro(),
+            samesite="strict",
+        )
+
         return resposta
 
     except ValueError:
@@ -277,7 +285,7 @@ def concluir_google(
 
         if (
             not fluxo
-            or fluxo.get("tipo_fluxo") != "identidade"
+            or fluxo.get("tipo_fluxo") not in ("identidade", "vinculo")
         ):
             return resposta_final(
                 {"detail": "Autorizacao invalida ou expirada."},
@@ -286,12 +294,28 @@ def concluir_google(
 
         identidade = fluxo["identidade"]
 
+        if dados is not None and (
+            str(dados.email).strip().lower()
+            != identidade["email"].strip().lower()
+        ):
+            return resposta_final(
+                {"detail": "Nao foi possivel vincular a conta."},
+                403,
+            )
+
         resultado = login_google_vinculado(identidade)
 
         if resultado is not None:
             return resposta_final(resultado)
 
         if dados is None:
+            if fluxo["tipo_fluxo"] != "identidade":
+                return resposta_final(
+                    {"detail": "Reinicie a autenticacao Google."},
+                    400,
+                )
+
+            fluxo["tipo_fluxo"] = "vinculo"
             nova_chave = salvar_fluxo(fluxo)
 
             resposta = JSONResponse(
