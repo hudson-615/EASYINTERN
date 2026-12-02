@@ -825,6 +825,8 @@
     let contatos = [];
     let atual = null;
     let ultimo = 0;
+    let ultimaLeituraConfirmada = 0;
+    let sessaoLeituraConfirmada = null;
     let carregando = false;
     let enviando = false;
     let geracao = 0;
@@ -903,6 +905,8 @@
         geracao++;
         atual = null;
         ultimo = 0;
+        ultimaLeituraConfirmada = 0;
+        sessaoLeituraConfirmada = null;
         tentativa = null;
         campo.value = '';
         mensagens.replaceChildren();
@@ -1015,6 +1019,8 @@
 
         atual = {...c, id_chat: id};
         ultimo = 0;
+        ultimaLeituraConfirmada = 0;
+        sessaoLeituraConfirmada = null;
         tentativa = null;
         campo.value = '';
 
@@ -1089,13 +1095,36 @@
         if (inicial || novas)
             mensagens.scrollTop = mensagens.scrollHeight;
 
-        if (ultimo && ativo()) {
+        const sessaoLeitura =
+            localStorage.getItem('easyintern_token') ||
+            localStorage.getItem('ag_token');
+
+        if (ultimo && ativo() &&
+            (sessaoLeituraConfirmada !== sessaoLeitura ||
+             ultimo > ultimaLeituraConfirmada)) {
+
+            const ateId = ultimo;
+
             await api(
-                `/conversas/${id}/leitura?ate_id=${ultimo}`,
+                `/conversas/${id}/leitura?ate_id=${ateId}`,
                 {method: 'PATCH'}
             );
-            window.dispatchEvent(new Event('ei2-message-read'));
 
+            const sessaoAtual =
+                localStorage.getItem('easyintern_token') ||
+                localStorage.getItem('ag_token');
+
+            if (versao === geracao &&
+                atual?.id_chat === id &&
+                sessaoAtual === sessaoLeitura) {
+
+                ultimaLeituraConfirmada = Math.max(
+                    ultimaLeituraConfirmada, ateId
+                );
+                sessaoLeituraConfirmada = sessaoLeitura;
+            }
+
+            window.dispatchEvent(new Event('ei2-message-read'));
         }
     }
 
