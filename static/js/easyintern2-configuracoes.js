@@ -120,16 +120,12 @@
          'bi-bell'],
 
         ['acessibilidade', 'Acessibilidade',
-         'Recurso em desenvolvimento',
+         'Texto, contraste, cores e Libras',
          'bi-universal-access'],
 
         ['aparencia', 'Apar\u00eancia',
          'Tema claro ou escuro',
          'bi-palette'],
-
-        ['preferencias', 'Prefer\u00eancias de vagas',
-         '\u00c1rea de interesse e habilidades',
-         'bi-briefcase'],
 
         ['dashboard', 'Dashboard',
          'Personaliza\u00e7\u00e3o do seu painel',

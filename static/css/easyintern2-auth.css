@@ -1980,3 +1980,50 @@ body:has(.ei2-auth #panel-login[hidden]) .ag-main {
     animation: none;
   }
 }
+
+/* EI2-MURILO-BUG-008-010 */
+/* Both illustrations share a grid cell: theme changes cannot resize it. */
+@media (min-width: 851px) {
+.ei2-auth-art,
+.ei2-auth:has(#panel-login[hidden]) .ei2-register-art {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ei2-auth:has(#panel-login[hidden]) .ei2-auth-art { display: none; }
+}
+.ei2-auth :is(.ei2-auth-art,.ei2-register-art) > img {
+  display: block !important;
+  grid-area: 1 / 1;
+  align-self: end;
+  min-width: 0;
+  opacity: 1;
+  transition: opacity 180ms ease;
+}
+:root[data-theme="dark"] .ei2-auth :is(.ei2-art-light,.ei2-register-art-light),
+:root:not([data-theme="dark"]) .ei2-auth :is(.ei2-art-dark,.ei2-register-art-dark) {
+  opacity: 0;
+  pointer-events: none;
+}
+html:has(.ei2-auth) { scrollbar-gutter: stable; }
+.ei2-auth,
+.ei2-auth :is(.ei2-auth-visual,.ei2-auth-content,.field-input,.ei2-register-heading,.ei2-google-button,.auth-tabs),
+.ei2-theme-switch button {
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: ease;
+}
+@media (max-width: 850px) {
+  .ei2-auth .ei2-register-art { display: none !important; }
+}
+@media (max-width: 600px) {
+  .ei2-auth .ei2-auth-art { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ei2-auth, .ei2-auth *, .ei2-theme-switch button {
+    transition-duration: 0s !important;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 850px) {
+  .ei2-auth:has(#panel-login:not([hidden])) .ei2-auth-art { display: grid; grid-template-columns: minmax(0,1fr); }
+}

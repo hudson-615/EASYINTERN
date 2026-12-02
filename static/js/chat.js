@@ -96,6 +96,7 @@
     }
 
     function atualizarControles() {
+        el("chat-form").hidden = !conversa;
         el("chat-conteudo").disabled = !podeEnviar() || enviando;
         el("chat-enviar").disabled = !podeEnviar() || enviando;
         el("chat-bloquear").disabled = !podeEnviar();

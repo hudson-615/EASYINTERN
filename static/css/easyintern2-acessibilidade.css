@@ -1,0 +1,57 @@
+/* EI2 accessibility: opt-in; does not change standard appearance. */
+.ei-a11y-panel label {display:block;margin:16px 0 8px;font-weight:600;color:var(--ei-text);}
+.ei-a11y-panel select,.ei-a11y-panel button {background:var(--ei-surface);color:var(--ei-text);border:1px solid var(--ei-border);border-radius:8px;padding:12px;max-width:100%;font:inherit;}
+.ei-a11y-panel select {width:100%;}
+.ei-a11y-panel .ei-a11y-check {display:flex;align-items:center;gap:12px;}
+.ei-a11y-panel input {accent-color:var(--ei-primary);width:20px;height:20px;flex-shrink:0;}
+.ei-a11y-preview {display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
+.ei-a11y-preview span {padding:6px 10px;border:1px solid currentColor;border-radius:6px;}
+html[data-ei-size="110"] body {zoom:1.1;}
+html[data-ei-size="125"] body {zoom:1.25;}
+html[data-ei-colors="rg"] {--ei-ok:#0645a8;--ei-wait:#795000;--ei-no:#851478;}
+html[data-ei-colors="by"] {--ei-ok:#00664c;--ei-wait:#7444a0;--ei-no:#a21e34;}
+html[data-ei-colors="rg"]:has(body[data-theme="dark"]),html[data-theme="dark"][data-ei-colors="rg"] {--ei-ok:#93c5fd;--ei-wait:#fcd34d;--ei-no:#f0abfc;}
+html[data-ei-colors="by"]:has(body[data-theme="dark"]),html[data-theme="dark"][data-ei-colors="by"] {--ei-ok:#6ee7b7;--ei-wait:#d8b4fe;--ei-no:#fda4af;}
+html[data-ei-colors]:not([data-ei-colors="normal"]) body :is(.status-aprovado,.status-pendente,.status-reprovado) {background:transparent!important;border:1px solid currentColor!important;}
+html[data-ei-colors]:not([data-ei-colors="normal"]) body .status-aprovado {color:var(--ei-ok)!important;}
+html[data-ei-colors]:not([data-ei-colors="normal"]) body .status-pendente {color:var(--ei-wait)!important;}
+html[data-ei-colors]:not([data-ei-colors="normal"]) body .status-reprovado {color:var(--ei-no)!important;}
+html[data-ei-contrast] body {--ei-bg:#000;--ei-sidebar:#000;--ei-card:#080808;--ei-surface:#111;--ei-border:#fff;--ei-text:#fff;--ei-muted:#fff;--ei-primary:#facc15;--ei-highlight:#facc15;--ei-accent:#222;background:#000!important;color:#fff!important;}
+html[data-ei-contrast] body :is(.dash-section,.glass-card,.dash-card,.es-panel,.es-menu button,.es-content,.sidebar,.topbar) {background:#080808!important;color:#fff!important;border-color:#fff!important;}
+html[data-ei-contrast] body :is(h1,h2,h3,h4,p,label,small,strong) {color:#fff!important;}
+html[data-ei-contrast] body :is(button,input,textarea,select) {background:#111!important;color:#fff!important;border:1px solid #fff!important;}
+html[data-ei-contrast] body a {color:#facc15!important;text-decoration:underline;}
+html[data-ei-contrast] body :focus-visible {outline:3px solid #facc15!important;outline-offset:3px;}
+html[data-ei-motion] body *,html[data-ei-motion] body *::before,html[data-ei-motion] body *::after {animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important;}
+@media(prefers-reduced-motion:reduce){body *,body *::before,body *::after {animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important;}}
+/* EI2-A11Y-POLISH */
+.ei-a11y-panel {padding:clamp(16px,3vw,28px)!important;min-width:0;}
+.ei-a11y-panel .a11y-heading {display:flex;align-items:center;gap:14px;padding-bottom:20px;border-bottom:1px solid var(--ei-border);}
+.ei-a11y-panel .a11y-heading h2 {margin:0 0 4px;font-size:1.4rem;}
+.ei-a11y-panel .a11y-heading p,.ei-a11y-panel .a11y-tile p {margin:0;color:var(--ei-muted);font-size:.86rem;line-height:1.5;}
+.ei-a11y-panel .a11y-icon {display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--ei-primary) 13%,transparent);color:var(--ei-highlight,var(--ei-primary));font-size:1.15rem;}
+.ei-a11y-panel .a11y-section-title {font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ei-muted);margin:24px 0 12px;}
+.ei-a11y-panel .a11y-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.ei-a11y-panel .a11y-tile {min-width:0;padding:18px;border:1px solid var(--ei-border);border-radius:14px;background:var(--ei-surface);}
+.ei-a11y-panel .a11y-symbol {font-size:1.3rem;color:var(--ei-highlight,var(--ei-primary));}
+.ei-a11y-panel .a11y-tile label {margin:10px 0 5px;font-size:1rem;}
+.ei-a11y-panel .a11y-tile select {margin-top:14px;background:var(--ei-card);min-height:44px;}
+.ei-a11y-panel .ei-a11y-preview {margin-bottom:0;gap:5px;}
+.ei-a11y-panel .ei-a11y-preview span {font-size:.72rem;padding:5px 7px;}
+.ei-a11y-panel .a11y-options {border:1px solid var(--ei-border);border-radius:14px;overflow:hidden;}
+.ei-a11y-panel .ei-a11y-check {margin:0;padding:15px;gap:12px;cursor:pointer;}
+.ei-a11y-panel .ei-a11y-check + .ei-a11y-check {border-top:1px solid var(--ei-border);}
+.ei-a11y-panel .a11y-copy {flex:1;min-width:0;display:grid;gap:5px;}
+.ei-a11y-panel .a11y-copy small {font-size:.8rem;font-weight:400;color:var(--ei-muted);line-height:1.45;}
+.ei-a11y-panel input[role="switch"] {appearance:none;position:relative;width:44px;height:24px;border:1px solid var(--ei-border);border-radius:999px;background:var(--ei-muted);cursor:pointer;margin:0;}
+.ei-a11y-panel input[role="switch"]::after {content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;}
+.ei-a11y-panel input[role="switch"]:checked {background:var(--ei-primary);border-color:var(--ei-primary);}
+.ei-a11y-panel input[role="switch"]:checked::after {left:23px;}
+.ei-a11y-panel :focus-visible {outline:2px solid var(--ei-highlight,var(--ei-primary));outline-offset:3px;}
+.ei-a11y-panel .a11y-footer {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--ei-border);}
+.ei-a11y-panel .a11y-footer small {color:var(--ei-muted);font-size:.78rem;}
+.ei-a11y-panel #ei-a11y-feedback {margin:4px 0 0;font-size:.78rem;}
+.ei-a11y-panel #ei-a11y-reset {cursor:pointer;font-size:.83rem;}
+html[data-ei-contrast] .ei-a11y-panel input[role="switch"]:checked {background:#facc15!important;}
+html[data-ei-contrast] .ei-a11y-panel input[role="switch"]:checked::after {background:#000;}
+@media(max-width:760px){.ei-a11y-panel .a11y-grid {grid-template-columns:1fr;}.ei-a11y-panel .ei-a11y-check {padding:12px;}.ei-a11y-panel .a11y-icon {flex-basis:34px;width:34px;height:34px;}}
