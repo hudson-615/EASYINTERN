@@ -660,8 +660,35 @@ function initLogout() {
   if (!botao) return;
 
   botao.addEventListener('click', () => {
-    limparSessao();
-    window.location.replace('/auth');
+    const existente = document.getElementById('ei2-logout-dialog');
+    if (existente) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'ei2-logout-dialog';
+    dialog.className = 'ei2-logout-dialog';
+    dialog.setAttribute('aria-labelledby', 'ei2-logout-title');
+    dialog.setAttribute('aria-describedby', 'ei2-logout-description');
+    dialog.innerHTML = `
+      <form method="dialog">
+        <div class="ei2-logout-icon" aria-hidden="true"><i class="bi bi-box-arrow-right"></i></div>
+        <h2 id="ei2-logout-title">Deseja sair do EasyIntern?</h2>
+        <p id="ei2-logout-description">Sua sessão será encerrada e você precisará entrar novamente para acessar seu painel.</p>
+        <div class="ei2-logout-actions">
+          <button type="submit" value="cancel" autofocus>Permanecer</button>
+          <button type="submit" value="logout">Sair da conta</button>
+        </div>
+      </form>`;
+    document.body.appendChild(dialog);
+    dialog.addEventListener('close', () => {
+      const sair = dialog.returnValue === 'logout';
+      dialog.remove();
+      if (sair) {
+        limparSessao();
+        window.location.replace('/auth');
+      } else {
+        botao.focus();
+      }
+    }, { once: true });
+    dialog.showModal();
   });
 }
 
@@ -749,12 +776,21 @@ function initSidebar() {
 // NAVEGAÇÃO
 // ============================================================
 
-function navigateTo(secao) {
+function navigateTo(secao, modoHistorico = 'push') {
   const destino = document.getElementById(
     `section-${secao}`
   );
 
-  if (!destino) return;
+  if (!destino || !destino.classList.contains('dash-section')) return;
+
+  const url = new URL(window.location.href);
+  const atual = url.searchParams.get('secao') || 'overview';
+  url.searchParams.set('secao', secao);
+  if (modoHistorico === 'replace') {
+    history.replaceState(history.state, '', url);
+  } else if (modoHistorico === 'push' && atual !== secao) {
+    history.pushState(history.state, '', url);
+  }
 
   document
     .querySelectorAll('.dash-section')
@@ -797,7 +833,7 @@ function navigateTo(secao) {
   }
 
   const titulos = {
-    overview: 'Visão Geral',
+    overview: 'Início',
     candidaturas: 'Minhas Candidaturas',
     chat: 'Mensagens',
     recomendadas: 'Vagas Recomendadas',
@@ -809,11 +845,12 @@ function navigateTo(secao) {
     processos: 'Processos seletivos',
     candidatos: 'Candidatos — Ranking IA',
     'nova-vaga': 'Publicar Nova Vaga',
-    projetos: 'Projetos',
+    projetos: 'Meu portfólio',
     configuracoes: 'Configurações'
   };
 
   setText('page-title', titulos[secao] || secao);
+  delete document.documentElement.dataset.ei2RestoringSection;
 }
 
 function initNavigation() {
@@ -882,6 +919,7 @@ function initThemeControl() {
 
   const aplicar = tema => {
     const escuro = tema === 'dark';
+    document.documentElement.dataset.ei2InitialTheme = escuro ? 'dark' : 'light';
 
     if (escuro) {
       document.body.dataset.theme = 'dark';
@@ -1369,19 +1407,15 @@ function renderCandidaturas(filtro = 'todos') {
           </div>
         ` : ''}
 
-        ${match.veredicto
-          ? `
-            <div style="
-              font-size:.75rem;
-              color:var(--text-muted);
-              padding:10px;
-              border-radius:8px;
-              line-height:1.5;
-            ">
-              ${escHtml(match.veredicto)}
-            </div>
-          `
-          : ''}
+        ${match.avaliado || match.veredicto ? `
+          <details class="ei-ai-analysis">
+            <summary><i class="bi bi-stars" aria-hidden="true"></i> Análise da IA</summary>
+            ${match.pontos_fortes ? `<strong>Pontos fortes</strong><p>${escHtml(match.pontos_fortes)}</p>` : ''}
+            ${match.pontos_atencao ? `<strong>O que melhorar</strong><p>${escHtml(match.pontos_atencao)}</p>` : ''}
+            ${match.veredicto ? `<strong>Compatibilidade com a vaga</strong><p>${escHtml(match.veredicto)}</p>` : ''}
+            <small>Análise estimada pela IA, não representa uma decisão ou justificativa oficial da empresa.</small>
+            <button type="button" class="ei-ai-action" data-ai-candidatura="${Number(candidatura.id)}">Conversar com a IA</button>
+          </details>` : `<p class="ei-ai-pending">Avaliação da IA ainda indisponível.</p>`}
 
       </div>
     `;
@@ -2281,7 +2315,6 @@ function initEdicaoPerfilEmpresa() {
       feedback.className = 'form-feedback success';
       feedback.textContent = 'Perfil atualizado com sucesso!';
       showToast('Perfil empresarial atualizado!', 'success');
-      definirEdicaoEmpresaAberta(false);
     } catch (erro) {
       feedback.hidden = false;
       feedback.className = 'form-feedback error';
@@ -4667,38 +4700,84 @@ async function init() {
   initSidebar();
   initNavigation();
 
+  // Restaurar qualquer seção válida, inclusive após atualizar a página.
+  function restaurarSecao(modo) {
+    const secao = new URLSearchParams(window.location.search).get('secao') || 'overview';
+    const elemento = document.getElementById(`section-${secao}`);
+    navigateTo(elemento?.classList.contains('dash-section') ? secao : 'overview', modo);
+  }
+  restaurarSecao('replace');
+  // EI2-SAIDA-HISTORICO: confirmação visual na fronteira do painel.
+  // Não registrar beforeunload global: F5 e fechamento seguem o navegador.
+  const chaveHistorico = 'ei2PainelHistorico';
+  function estadoPainel(tipo) {
+    return { ...(history.state || {}), [chaveHistorico]: tipo };
+  }
+  if (!history.state?.[chaveHistorico]) {
+    history.replaceState(estadoPainel('limite'), '', location.href);
+    history.pushState(estadoPainel('interno'), '', location.href);
+  } else if (history.state[chaveHistorico] === 'limite') {
+    history.pushState(estadoPainel('interno'), '', location.href);
+  }
+  window.addEventListener('popstate', (evento) => {
+    restaurarSecao('none');
+    if (evento.state?.[chaveHistorico] !== 'limite' || !getToken()) return;
+    if (document.getElementById('ei2-leave-dialog')) return;
+    const focoAnterior = document.activeElement;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'ei2-leave-dialog';
+    dialog.className = 'ei2-logout-dialog';
+    dialog.setAttribute('aria-labelledby', 'ei2-leave-title');
+    dialog.setAttribute('aria-describedby', 'ei2-leave-description');
+    dialog.innerHTML = `
+      <form method="dialog">
+        <div class="ei2-logout-icon" aria-hidden="true"><i class="bi bi-box-arrow-left"></i></div>
+        <h2 id="ei2-leave-title">Deseja sair do painel?</h2>
+        <p id="ei2-leave-description">Sua conta continuará conectada. Você poderá retornar ao EasyIntern quando quiser.</p>
+        <div class="ei2-logout-actions">
+          <button type="submit" value="cancel" autofocus>Permanecer</button>
+          <button type="submit" value="logout">Sair do painel</button>
+        </div>
+      </form>`;
+    document.body.appendChild(dialog);
+    dialog.addEventListener('close', () => {
+      const sair = dialog.returnValue === 'logout';
+      dialog.remove();
+      if (history.state?.[chaveHistorico] !== 'limite') return;
+      if (sair) {
+        // A saída foi autorizada: não criar outra entrada de proteção.
+        if (history.length > 2) history.back();
+        else location.replace('/');
+      } else {
+        history.pushState(estadoPainel('interno'), '', location.href);
+        focoAnterior?.focus();
+      }
+    }, { once: true });
+    dialog.showModal();
+  });
+
   initThemeControl();
   initLogout();
   initFilters();
   initMobileModal();
 
+  // Exibir a secao solicitada antes das consultas de dados do painel.
+  // O historico continua sendo inicializado no ponto original.
+  const secaoInicialURL = new URLSearchParams(location.search).get('secao') || 'overview';
+  const secaoInicialElemento = document.getElementById(`section-${secaoInicialURL}`);
+  navigateTo(secaoInicialElemento?.classList.contains('dash-section') ? secaoInicialURL : 'overview', 'none');
+
   if (dashPanel === 'candidato') {
     initCandidaturaModal();
     await loadCandidatoDashboard();
 
-  // EasyIntern 2.0: abrir diretamente a secao solicitada
-  if (dashPanel === 'candidato') {
-    const parametros = new URLSearchParams(window.location.search);
-    const secaoInicial = parametros.get('secao');
-
-    const secoesPermitidas = [
-      'overview',
-      'recomendadas',
-      'candidaturas',
-      'perfil',
-      'chat'
-    ];
-
-    if (secoesPermitidas.includes(secaoInicial)) {
-      navigateTo(secaoInicial);
-    }
-  }
   } else if (dashPanel === 'empresa') {
     initFormNovaVaga();
     initCandidatoModal();
     initEdicaoPerfilEmpresa();
     await loadEmpresaDashboard();
   }
+
 
   initNumberFlowStats();
   initDashboardDragAndDrop();
@@ -5059,11 +5138,6 @@ async function salvarEdicaoPerfil(evento) {
 
     // Garante os dados atuais do perfil após os indicadores.
     exibirDadosPerfil(perfilCandidatoAtual);
-
-    formulario.hidden = true;
-
-    const botaoEditar = campoPerfil('btn-editar-perfil');
-    if (botaoEditar) botaoEditar.hidden = false;
 
     feedbackPerfil('');
 

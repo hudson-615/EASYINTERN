@@ -2895,3 +2895,30 @@ html[data-theme="dark"] .ei2-image-dialog {
     pointer-events: none;
     z-index: 2;
 }
+
+/* EI2-LOTE3-PERFIL */
+#section-perfil .ei2-profile-cover > .ei2-image-edit-button {
+    top: 12px;
+    left: 12px;
+    right: auto;
+    bottom: auto;
+    z-index: 10;
+    opacity: 1;
+    visibility: visible;
+    background: #fff;
+    color: #7134db;
+}
+#section-perfil .ei2-profile-cover > .ei2-image-edit-button > i {
+    position: static;
+    font-size: 16px;
+    color: inherit;
+    transform: none;
+    line-height: 1;
+}
+#section-perfil .ei2-image-edit-button:focus-visible {
+    outline: 3px solid #a78bfa;
+    outline-offset: 3px;
+}
+#section-perfil .ei-inline-form [hidden] {
+    display: none !important;
+}

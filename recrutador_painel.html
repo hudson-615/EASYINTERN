@@ -2,13 +2,51 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <!-- EI2-SECAO-ANTES-DO-PAINT -->
+  <script>
+    (() => {
+      const secao = new URLSearchParams(location.search).get('secao');
+      if (["vagas", "candidatos", "nova-vaga", "perfil", "configuracoes", "chat", "processos"].includes(secao)) {
+        document.documentElement.dataset.ei2RestoringSection = 'true';
+      }
+    })();
+  </script>
+  <style>
+    html[data-ei2-restoring-section] #section-overview,
+    html[data-ei2-restoring-section] #page-title {
+      visibility: hidden !important;
+    }
+    html[data-ei2-restoring-section] #nav-overview {
+      visibility: hidden !important;
+    }
+  </style>
+
+  <!-- EI2-TEMA-ANTES-DO-PAINT -->
+  <script>
+    (() => {
+      try {
+        const token = localStorage.getItem('easyintern_token') || localStorage.getItem('ag_token');
+        if (!token) return;
+        // O JWT aqui serve somente como dica visual; a autenticacao continua no servidor.
+        const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const id = Number(JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='))).sub);
+        if (!Number.isSafeInteger(id) || id <= 0) return;
+        const tema = localStorage.getItem(`easyintern-dashboard-theme_usuario_${id}`);
+        if (tema === 'dark') document.documentElement.dataset.ei2InitialTheme = 'dark';
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    html[data-ei2-initial-theme="dark"] { background-color: #11111d; color-scheme: dark; }
+  </style>
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Painel Recrutador — EasyIntern</title>
   <meta name="description" content="Painel da Empresa/Recrutador — EasyIntern Plataforma Inteligente de Recrutamento" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/easyintern.css" />
+  <link rel="stylesheet" href="/static/css/easyintern.css?v=20261202-lote2" />
   <link rel="stylesheet" href="/static/css/dashboard.css?v=13" />
 <link rel="stylesheet" href="/static/css/chat.css?v=2">
   <link rel="icon" type="image/svg+xml" href="/static/img/easyintern-logo.svg?v=2">
@@ -22,10 +60,19 @@
 <link rel="stylesheet" href="/static/css/easyintern2-configuracoes.css?v=2">
 <link rel="stylesheet" href="/static/css/easyintern2-empresa-configuracoes.css?v=3">
 
+<link rel="stylesheet" href="/static/css/easyintern2-navigation-fixes.css?v=20261202-modal-saida">
+<link rel="stylesheet" href="/static/css/easyintern2-acessibilidade.css?v=2">
+<script src="/static/js/easyintern2-acessibilidade.js?v=2"></script>
 <link rel="stylesheet" href="/static/css/marco-municipios.css?v=3">
 <link rel="stylesheet" href="/static/css/marco-acessibilidade.css?v=1">
 </head>
 <body class="dash-body" data-panel="empresa">
+<script>
+  if (document.documentElement.dataset.ei2InitialTheme === 'dark') {
+    document.body.dataset.theme = 'dark';
+  }
+</script>
+
 
 <!-- ── Sidebar Zero-G ─────────────────────────────────────────────────────── -->
 <aside class="dash-sidebar" id="dash-sidebar">
@@ -37,7 +84,7 @@
   <nav class="sidebar-nav" aria-label="Menu principal">
     <a href="#" class="nav-item active" data-section="overview" id="nav-overview">
       <i class="bi bi-grid-1x2-fill"></i>
-      <span>Visão Geral</span>
+      <span>Início</span>
     </a>
     <a href="#" class="nav-item" data-section="vagas" id="nav-vagas">
       <i class="bi bi-briefcase-fill"></i>
@@ -91,12 +138,15 @@
 
   <!-- Header -->
   <header class="dash-header">
+      <button type="button" class="ei2-home-logo" data-section="overview" aria-label="Ir para Início" title="Início">
+        <img src="/static/img/easyintern-logo.svg" alt="">
+      </button>
     <button class="btn-menu-toggle" id="btn-menu-toggle" aria-label="Abrir menu de navegação" aria-controls="dash-sidebar" aria-expanded="false" title="Abrir menu de navegação">
       <i class="bi bi-list"></i>
       <span>Menu</span>
     </button>
     <div class="dash-header-info">
-      <h2 class="dash-page-title" id="page-title">Visão Geral</h2>
+      <h2 class="dash-page-title" id="page-title">Início</h2>
       <span class="dash-greeting" id="dash-greeting">Painel do Recrutador</span>
     </div>
     <div class="dash-header-actions">
@@ -560,7 +610,12 @@
 
     <div class="es-menu" aria-label="Categorias de configuracao">
 
-      <button type="button" data-es-tab="aparencia">
+      <button type="button" data-es-tab="acessibilidade">
+          <i class="bi bi-universal-access" aria-hidden="true"></i>
+          <span class="es-option-text"><strong>Acessibilidade</strong><small>Texto, contraste, cores e Libras</small></span>
+          <i class="bi bi-chevron-right es-option-arrow" aria-hidden="true"></i>
+        </button>
+        <button type="button" data-es-tab="aparencia">
         <i class="bi bi-palette"></i>
         <span class="es-option-text">
           <strong>Apar&ecirc;ncia</strong>
@@ -587,6 +642,21 @@
 
     <div class="es-content" hidden>
 
+      <article class="es-panel ei-a11y-panel" data-es-panel="acessibilidade" hidden>
+        <header class="a11y-heading"><span class="a11y-icon"><i class="bi bi-universal-access" aria-hidden="true"></i></span><div><h2>Acessibilidade</h2><p>Uma experiência profissional do seu jeito.</p></div></header>
+        <div class="a11y-section-title">Aparência e leitura</div>
+        <div class="a11y-grid">
+          <div class="a11y-tile"><i class="bi bi-fonts a11y-symbol" aria-hidden="true"></i><label for="ei-a11y-size">Tamanho dos textos</label><p>Ajuste a escala da interface para facilitar a leitura.</p><select id="ei-a11y-size"><option value="100">Padrão (100%)</option><option value="110">Grande (110%)</option><option value="125">Muito grande (125%)</option></select></div>
+          <div class="a11y-tile"><i class="bi bi-palette a11y-symbol" aria-hidden="true"></i><label for="ei-a11y-colors">Adaptação para daltonismo</label><p>Diferencie os estados das candidaturas com cores e símbolos.</p><select id="ei-a11y-colors"><option value="normal">Padrão</option><option value="rg">Protanopia / Deuteranopia</option><option value="by">Tritanopia</option></select><div class="ei-a11y-preview"><span class="status-aprovado">✓ Aprovado</span><span class="status-pendente">◷ Pendente</span><span class="status-reprovado">× Reprovado</span></div></div>
+        </div>
+        <div class="a11y-section-title">Conforto e inclusão</div>
+        <div class="a11y-options">
+          <label class="ei-a11y-check"><span class="a11y-icon"><i class="bi bi-circle-half" aria-hidden="true"></i></span><span class="a11y-copy"><strong>Alto contraste</strong><small>Realce textos, bordas e elementos da interface.</small></span><input type="checkbox" id="ei-a11y-contrast" role="switch"></label>
+          <label class="ei-a11y-check"><span class="a11y-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span><span class="a11y-copy"><strong>Reduzir animações</strong><small>Minimize movimentos e transições visuais.</small></span><input type="checkbox" id="ei-a11y-motion" role="switch"></label>
+          <label class="ei-a11y-check"><span class="a11y-icon"><i class="bi bi-hand-index-thumb" aria-hidden="true"></i></span><span class="a11y-copy"><strong>VLibras</strong><small>Tradução em Libras pelo serviço externo do Governo Federal.</small></span><input type="checkbox" id="ei-a11y-libras" role="switch"></label>
+        </div>
+        <footer class="a11y-footer"><div><small>As preferências ficam salvas neste navegador.</small><p id="ei-a11y-feedback" role="status" aria-live="polite"></p></div><button type="button" id="ei-a11y-reset"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restaurar padrões</button></footer>
+      </article>
       <div class="es-panel" data-es-panel="aparencia" hidden>
         <h2>Apar&ecirc;ncia</h2>
         <p>Escolha o tema de sua prefer&ecirc;ncia.</p>
@@ -973,7 +1043,7 @@
 
 <!-- Maxwell Barvian's NumberFlow custom element -->
 <script type="module" src="https://esm.sh/number-flow"></script>
-<script src="/static/js/dashboard.js?v=20261202-acessibilidade"></script>
+<script src="/static/js/dashboard.js?v=20261202-integracao-final"></script>
 <script defer src="/static/js/chat.js?v=4"></script>
 <script src="/static/js/easyintern2-empresa.js?v=9"></script>
 <script src="/static/js/easyintern2-vaga-wizard.js?v=20261202-ibge"></script>

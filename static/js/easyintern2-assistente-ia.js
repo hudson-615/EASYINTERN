@@ -1,0 +1,15 @@
+(()=>{'use strict';
+const panel=document.getElementById('ei-ai-panel'), launch=document.getElementById('ei-ai-launch'), input=document.getElementById('ei-ai-input'), send=document.getElementById('ei-ai-send'), status=document.getElementById('ei-ai-status'), log=document.getElementById('ei-ai-log');
+// Configure somente depois de Gabriel confirmar o contrato da API.
+const endpoint=null;
+let candidaturaId=null;
+function toggle(open){panel.hidden=!open;launch.hidden=false;launch.style.display='';launch.setAttribute('aria-expanded',String(open));if(open){if(matchMedia('(max-width:600px)').matches)document.getElementById('ei-ai-close').focus({preventScroll:true});else input.focus({preventScroll:true});}else launch.focus({preventScroll:true});}
+function append(text,role='assistant'){const p=document.createElement('p');p.dataset.role=role;p.textContent=text;log.append(p);document.getElementById('ei-ai-scroll').scrollTop=document.getElementById('ei-ai-scroll').scrollHeight;}
+launch.addEventListener('click',()=>{if(!panel.hidden){toggle(false);return;} candidaturaId=null;toggle(true);});
+document.getElementById('ei-ai-close').addEventListener('click',()=>toggle(false));
+panel.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-candidatura]');if(!b)return;candidaturaId=Number(b.dataset.aiCandidatura);input.value='Como posso melhorar minha compatibilidade com esta vaga?';toggle(true);});
+document.querySelectorAll('#ei-ai-suggestions button').forEach(b=>b.addEventListener('click',()=>{input.value=b.textContent;input.focus();}));
+send.disabled=!endpoint;
+document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.preventDefault();if(!endpoint)return;const pergunta=input.value.trim();if(!pergunta)return;send.disabled=true;status.textContent='Consultando a IA...';try{const data=await apiFetch(endpoint,{mensagem:pergunta,id_candidatura:candidaturaId},'POST');if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');append(pergunta,'user');append(data.resposta,'assistant');input.value='';status.textContent='Respostas de IA podem conter erros.';}catch{status.textContent='Não foi possível consultar a IA. Tente novamente.';}finally{send.disabled=false;}});
+})();

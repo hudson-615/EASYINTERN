@@ -894,6 +894,7 @@
     }
 
     function bloquearCampo(bloquear) {
+        compositor.hidden = !atual;
         campo.disabled = bloquear;
         enviar.disabled = bloquear;
     }
