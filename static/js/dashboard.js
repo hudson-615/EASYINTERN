@@ -1399,19 +1399,15 @@ function renderCandidaturas(filtro = 'todos') {
           </div>
         ` : ''}
 
-        ${match.veredicto
-          ? `
-            <div style="
-              font-size:.75rem;
-              color:var(--text-muted);
-              padding:10px;
-              border-radius:8px;
-              line-height:1.5;
-            ">
-              ${escHtml(match.veredicto)}
-            </div>
-          `
-          : ''}
+        ${match.avaliado || match.veredicto ? `
+          <details class="ei-ai-analysis">
+            <summary><i class="bi bi-stars" aria-hidden="true"></i> Análise da IA</summary>
+            ${match.pontos_fortes ? `<strong>Pontos fortes</strong><p>${escHtml(match.pontos_fortes)}</p>` : ''}
+            ${match.pontos_atencao ? `<strong>O que melhorar</strong><p>${escHtml(match.pontos_atencao)}</p>` : ''}
+            ${match.veredicto ? `<strong>Compatibilidade com a vaga</strong><p>${escHtml(match.veredicto)}</p>` : ''}
+            <small>Análise estimada pela IA, não representa uma decisão ou justificativa oficial da empresa.</small>
+            <button type="button" class="ei-ai-action" data-ai-candidatura="${Number(candidatura.id)}">Conversar com a IA</button>
+          </details>` : `<p class="ei-ai-pending">Avaliação da IA ainda indisponível.</p>`}
 
       </div>
     `;
