@@ -65,7 +65,7 @@ document.addEventListener('click', async e => {
                 'Atendidos: ' + (resumo.atendidos.join(', ') || 'Nenhum'),
                 'Lacunas: ' + (resumo.lacunas.join(', ') || 'Nenhuma'),
                 resumo.mensagem
-            ].join('\\n'), 'assistant');
+            ].join('\n'), 'assistant');
         }
 
         append('ORIENTACOES DA IA:', 'assistant');
