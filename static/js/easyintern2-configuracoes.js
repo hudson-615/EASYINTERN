@@ -120,7 +120,7 @@
          'bi-bell'],
 
         ['acessibilidade', 'Acessibilidade',
-         'Recurso em desenvolvimento',
+         'Texto, contraste, cores e Libras',
          'bi-universal-access'],
 
         ['aparencia', 'Apar\u00eancia',

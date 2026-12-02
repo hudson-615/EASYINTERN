@@ -61,6 +61,8 @@
 <link rel="stylesheet" href="/static/css/easyintern2-empresa-configuracoes.css?v=3">
 
   <link rel="stylesheet" href="/static/css/easyintern2-navigation-fixes.css?v=20261202-modal-saida">
+<link rel="stylesheet" href="/static/css/easyintern2-acessibilidade.css?v=2">
+<script src="/static/js/easyintern2-acessibilidade.js?v=2"></script>
 </head>
 <body class="dash-body" data-panel="empresa">
 <script>
@@ -606,7 +608,12 @@
 
     <div class="es-menu" aria-label="Categorias de configuracao">
 
-      <button type="button" data-es-tab="aparencia">
+      <button type="button" data-es-tab="acessibilidade">
+          <i class="bi bi-universal-access" aria-hidden="true"></i>
+          <span class="es-option-text"><strong>Acessibilidade</strong><small>Texto, contraste, cores e Libras</small></span>
+          <i class="bi bi-chevron-right es-option-arrow" aria-hidden="true"></i>
+        </button>
+        <button type="button" data-es-tab="aparencia">
         <i class="bi bi-palette"></i>
         <span class="es-option-text">
           <strong>Apar&ecirc;ncia</strong>
@@ -633,6 +640,21 @@
 
     <div class="es-content" hidden>
 
+      <article class="es-panel ei-a11y-panel" data-es-panel="acessibilidade" hidden>
+        <header class="a11y-heading"><span class="a11y-icon"><i class="bi bi-universal-access" aria-hidden="true"></i></span><div><h2>Acessibilidade</h2><p>Uma experiência profissional do seu jeito.</p></div></header>
+        <div class="a11y-section-title">Aparência e leitura</div>
+        <div class="a11y-grid">
+          <div class="a11y-tile"><i class="bi bi-fonts a11y-symbol" aria-hidden="true"></i><label for="ei-a11y-size">Tamanho dos textos</label><p>Ajuste a escala da interface para facilitar a leitura.</p><select id="ei-a11y-size"><option value="100">Padrão (100%)</option><option value="110">Grande (110%)</option><option value="125">Muito grande (125%)</option></select></div>
+          <div class="a11y-tile"><i class="bi bi-palette a11y-symbol" aria-hidden="true"></i><label for="ei-a11y-colors">Adaptação para daltonismo</label><p>Diferencie os estados das candidaturas com cores e símbolos.</p><select id="ei-a11y-colors"><option value="normal">Padrão</option><option value="rg">Protanopia / Deuteranopia</option><option value="by">Tritanopia</option></select><div class="ei-a11y-preview"><span class="status-aprovado">✓ Aprovado</span><span class="status-pendente">◷ Pendente</span><span class="status-reprovado">× Reprovado</span></div></div>
+        </div>
+        <div class="a11y-section-title">Conforto e inclusão</div>
+        <div class="a11y-options">
+          <label class="ei-a11y-check"><span class="a11y-icon"><i class="bi bi-circle-half" aria-hidden="true"></i></span><span class="a11y-copy"><strong>Alto contraste</strong><small>Realce textos, bordas e elementos da interface.</small></span><input type="checkbox" id="ei-a11y-contrast" role="switch"></label>
+          <label class="ei-a11y-check"><span class="a11y-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span><span class="a11y-copy"><strong>Reduzir animações</strong><small>Minimize movimentos e transições visuais.</small></span><input type="checkbox" id="ei-a11y-motion" role="switch"></label>
+          <label class="ei-a11y-check"><span class="a11y-icon"><i class="bi bi-hand-index-thumb" aria-hidden="true"></i></span><span class="a11y-copy"><strong>VLibras</strong><small>Tradução em Libras pelo serviço externo do Governo Federal.</small></span><input type="checkbox" id="ei-a11y-libras" role="switch"></label>
+        </div>
+        <footer class="a11y-footer"><div><small>As preferências ficam salvas neste navegador.</small><p id="ei-a11y-feedback" role="status" aria-live="polite"></p></div><button type="button" id="ei-a11y-reset"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restaurar padrões</button></footer>
+      </article>
       <div class="es-panel" data-es-panel="aparencia" hidden>
         <h2>Apar&ecirc;ncia</h2>
         <p>Escolha o tema de sua prefer&ecirc;ncia.</p>
