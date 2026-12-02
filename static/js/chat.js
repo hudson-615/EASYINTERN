@@ -67,7 +67,9 @@
 
         if (!resposta.ok) {
             if (resposta.status === 401) {
-                throw new Error("Sessão expirada. Faça login novamente.");
+                const erro = new Error("Sessão expirada. Faça login novamente.");
+                erro.status = 401;
+                throw erro;
             }
 
             const corpo = await resposta.json().catch(() => ({}));
@@ -541,14 +543,20 @@
     }
 
     let consultandoNotificacoes = false;
+    let sessaoNotificacoesRejeitada = null;
+    let repetirNotificacoesApos = 0;
 
     async function atualizarNotificacoes() {
         verificarSessao();
 
         if (!token() || consultandoNotificacoes || paginaSuspensa) return;
 
-        consultandoNotificacoes = true;
         const sessao = token();
+
+        if (sessaoNotificacoesRejeitada === sessao &&
+            Date.now() < repetirNotificacoesApos) return;
+
+        consultandoNotificacoes = true;
 
         try {
             const dados = await api(
@@ -559,7 +567,11 @@
                 atualizarBadge(dados.length);
             }
 
-        } catch {
+        } catch (erro) {
+            if (erro.status === 401 && token() === sessao) {
+                sessaoNotificacoesRejeitada = sessao;
+                repetirNotificacoesApos = Date.now() + 60000;
+            }
             // Preserva o ultimo contador em caso de falha.
         } finally {
             consultandoNotificacoes = false;
