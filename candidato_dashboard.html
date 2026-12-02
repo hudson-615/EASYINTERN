@@ -150,9 +150,9 @@
 <link rel="stylesheet" href="/static/css/easyintern2-alertas.css?v=1">
 <link rel="stylesheet" href="/static/css/easyintern2-candidatura.css?v=2">
 <link rel="stylesheet" href="/static/css/easyintern2-navigation-fixes.css?v=20261202-modal-saida">
-<link rel="stylesheet" href="/static/css/easyintern2-acessibilidade.css?v=2">
-<script src="/static/js/easyintern2-acessibilidade.js?v=2"></script>
-<link rel="stylesheet" href="/static/css/easyintern2-assistente-ia.css?v=eazy-mobile-2">
+<link rel="stylesheet" href="/static/css/easyintern2-acessibilidade.css?v=20261202-gabriel-final1">
+<script src="/static/js/easyintern2-acessibilidade.js?v=20261202-gabriel-final1"></script>
+<link rel="stylesheet" href="/static/css/easyintern2-assistente-ia.css?v=20261202-gabriel-final6">
 <link rel="stylesheet" href="/static/css/marco-municipios.css?v=3">
 <link rel="stylesheet" href="/static/css/marco-acessibilidade.css?v=1">
 </head>
@@ -1020,6 +1020,18 @@ document.addEventListener('DOMContentLoaded', () => {
               <i class="bi bi-pencil-square"></i>
               Editar perfil
             </button>
+<div class="ei-profile-visibility"
+     style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px">
+    <label for="ei-perfil-visibilidade">Visibilidade do perfil</label>
+    <select id="ei-perfil-visibilidade"
+        class="btn btn-ghost" disabled>
+        <option value="true">P&uacute;blico</option>
+        <option value="false">Privado</option>
+    </select>
+    <small id="ei-perfil-visibilidade-status"
+        role="status" aria-live="polite"></small>
+</div>
+
           </div>
 <div class="ei2-profile-about">
             <h3>Sobre mim</h3>
@@ -1265,8 +1277,17 @@ document.addEventListener('DOMContentLoaded', () => {
         <h4>Minhas habilidades</h4>
         <div id="ei-lista-habilidades"></div>
         <form id="ei-form-habilidade" class="ei-inline-form" style="margin-top:12px;">
-          <label>Habilidade <select id="ei-habilidade-catalogo" required></select></label>
-          <label>Nível <select id="ei-nivel-habilidade"><option>Básico</option><option>Intermediário</option><option>Avançado</option></select></label>
+          <label>Categoria
+<select id="ei-categoria-habilidade" required>
+<option value="Hard Skills">Hard Skills</option>
+<option value="Soft Skills">Soft Skills</option>
+<option value="Language">Language</option>
+</select>
+</label>
+<label><span id="ei-habilidade-label">Habilidade</span>
+<select id="ei-habilidade-catalogo" required></select>
+</label>
+          <label>Nível <select id="ei-nivel-habilidade" required><option value="" disabled selected>Selecione seu nivel</option><option>Básico</option><option>Intermediário</option><option>Avançado</option></select></label>
           <button class="btn btn-primary" type="submit">Adicionar habilidade</button>
         </form>
         <hr style="margin:24px 0;opacity:.3;">
@@ -1400,8 +1421,11 @@ document.addEventListener('DOMContentLoaded', () => {
             <p>Permita que outros candidatos encontrem seu perfil.</p>
         </div>
 
-        <input type="checkbox" id="privacidade-publico"
-               aria-label="Perfil publico" disabled>
+        <select id="privacidade-publico"
+    aria-label="Visibilidade do perfil" disabled>
+    <option value="true">P&uacute;blico</option>
+    <option value="false">Privado</option>
+</select>
     </div>
 
     <button type="button" class="es-button"
@@ -1996,8 +2020,8 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script type="module" src="https://esm.sh/number-flow"></script>
-  <script src="/static/js/dashboard.js?v=20261202-integracao-final"></script>
-  <script src="/static/js/perfil-formacoes-habilidades.js?v=20261202-lote3"></script>
+  <script src="/static/js/dashboard.js?v=20261202-gabriel-final4"></script>
+  <script src="/static/js/perfil-formacoes-habilidades.js?v=20261202-gabriel-final5"></script>
   <script defer src="/static/js/curriculo-perfil.js?v=20261202-bug019"></script>
   <script defer src="/static/js/chat.js?v=20261202-lote4"></script>
 
@@ -2111,7 +2135,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
-<script defer src="/static/js/easyintern2-configuracoes.js?v=20261202-lote4"></script>
+<script defer src="/static/js/easyintern2-configuracoes.js?v=20261202-gabriel-final5"></script>
 <script src="/static/js/easyintern2-alertas.js?v=1"></script>
 <script src="/static/js/perfil-imagens.js" defer></script>
 <!-- EI2-ASSISTENTE-IA -->
@@ -2120,9 +2144,9 @@ document.addEventListener('DOMContentLoaded', () => {
   <div id="ei-ai-scroll"><div id="ei-ai-log" role="log" aria-live="polite"><p data-role="assistant">Olá! 👋 Eu sou o Eazy, seu assistente de carreira. Estou aqui para ajudar você a melhorar seu perfil, preparar entrevistas e encontrar novas oportunidades.</p></div>
   <div id="ei-ai-suggestions"><button type="button">Como melhorar meu Match?</button><button type="button">Como melhorar meu currículo?</button><button type="button">Como me preparar para entrevistas?</button></div></div>
   <form id="ei-ai-form"><label for="ei-ai-input">Sua pergunta</label><div><input id="ei-ai-input" maxlength="1000" placeholder="Digite sua pergunta..." required><button type="submit" id="ei-ai-send" aria-label="Enviar pergunta"><i class="bi bi-send" aria-hidden="true"></i></button></div></form>
-  <small id="ei-ai-status" role="status">Integração com o servidor de IA pendente.</small>
+  <small id="ei-ai-status" role="status">Respostas de IA podem conter erros.</small>
 </aside>
 <button type="button" id="ei-ai-launch" aria-label="Abrir Eazy, assistente de carreira" aria-controls="ei-ai-panel" aria-expanded="false"><img class="eazy-avatar" src="/static/img/eazy-mascote-3d.png?v=2" alt="" width="64" height="64"></button>
-<script src="/static/js/easyintern2-assistente-ia.js?v=eazy-mobile-2" defer></script>
+<script src="/static/js/easyintern2-assistente-ia.js?v=20261202-gabriel-final4" defer></script>
 </body>
 </html>

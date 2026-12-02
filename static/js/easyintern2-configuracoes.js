@@ -312,7 +312,7 @@
                 '/api/social/meu-perfil/visibilidade'
             );
 
-            publico.checked = dados.perfil_publico;
+            publico.value = String(Boolean(dados.perfil_publico));
 
             $('privacidade-feedback').textContent = '';
 
@@ -333,7 +333,7 @@
             await api('/api/social/meu-perfil/visibilidade', {
                 method: 'PATCH',
                 body: JSON.stringify({
-                    perfil_publico: publico.checked
+                    perfil_publico: publico.value === "true"
                 })
             });
 
@@ -359,4 +359,64 @@
     document.querySelector('[data-es-tab="privacidade"]')
         ?.addEventListener('click', carregarPrivacidade);
 
+})();
+
+
+// GABRIEL - EXTRA-G03
+(() => {
+    const campo = document.getElementById('ei-perfil-visibilidade');
+    const status = document.getElementById('ei-perfil-visibilidade-status');
+    if (!campo || !status) return;
+
+    const url = '/api/social/meu-perfil/visibilidade';
+
+    async function carregar() {
+        campo.disabled = true;
+
+        try {
+            const dados = await apiFetch(url);
+            campo.value = String(dados.perfil_publico);
+            campo.disabled = false;
+        } catch {
+            status.textContent = 'Visibilidade indisponivel.';
+        }
+    }
+
+    campo.addEventListener('change', async () => {
+        campo.disabled = true;
+        status.textContent = 'Salvando...';
+
+        try {
+            const dados = await apiFetch(
+                url,
+                {perfil_publico: campo.value === 'true'},
+                'PATCH'
+            );
+
+            campo.value = String(dados.perfil_publico);
+
+            const configuracao =
+                document.getElementById('privacidade-publico');
+
+            if (configuracao) configuracao.value = campo.value;
+
+            document.dispatchEvent(
+                new Event('easyintern:privacidade-alterada')
+            );
+
+            status.textContent = 'Visibilidade salva.';
+        } catch {
+            status.textContent = 'Falha ao salvar.';
+            await carregar();
+        } finally {
+            campo.disabled = false;
+        }
+    });
+
+    document.addEventListener(
+        'easyintern:privacidade-alterada',
+        carregar
+    );
+
+    carregar();
 })();

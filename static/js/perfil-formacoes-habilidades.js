@@ -15,6 +15,8 @@
   function status(text, error = false) {
     const el = $('ei-perfil-educacao-status');
     if (!el) return;
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
     el.textContent = text;
     el.style.color = error ? 'var(--danger, #c92a2a)' : '';
   }
@@ -50,18 +52,68 @@
     busy = true;
     status('Salvando...');
     try {
-      await fn();
-      await reload();
-      status('Alterações salvas.');
+      const resultado = await fn();
+      const mensagem = resultado?.mensagem || 'Alteracoes salvas com sucesso.';
+      try {
+        await reload();
+        status(mensagem);
+      } catch (error) {
+        status(mensagem + ' Atualize a pagina para visualizar os dados.');
+      }
     } catch (error) {
       status(error.message || 'Não foi possível salvar.', true);
     } finally {
       busy = false;
     }
   }
+  function agruparHabilidades(items) {
+    const grupos = new Map();
+    for (const item of items) {
+      const categoria = String(item.categoria || 'Outras').trim();
+      const normalizada = categoria.toLowerCase();
+
+      let grupo = categoria;
+
+      if (/idioma|language/.test(normalizada)) {
+        grupo = 'Language';
+      }
+
+      if (/soft|comportamental|interpessoal/.test(normalizada)) {
+        grupo = 'Soft Skills';
+      } else if (/hard|tecnic|t.cnica/.test(normalizada)) {
+        grupo = 'Hard Skills';
+      }
+
+      if (!grupos.has(grupo)) grupos.set(grupo, []);
+      grupos.get(grupo).push(item);
+    }
+    return grupos;
+  }
+
   function renderSkills(items) {
     const host = $('ei-lista-habilidades');
     host.replaceChildren();
+
+    if (!items.length) {
+      host.append(row('Nenhuma habilidade cadastrada.'));
+      return;
+    }
+
+    for (const [grupo, habilidades] of agruparHabilidades(items)) {
+      const titulo = el('h5', grupo);
+      titulo.style.margin = '16px 0 8px';
+      host.append(titulo);
+
+      const secao = el('div');
+      secao.setAttribute('role', 'group');
+      secao.setAttribute('aria-label', grupo);
+      host.append(secao);
+
+      renderSkillsGroup(habilidades, secao);
+    }
+  }
+
+  function renderSkillsGroup(items, host) {
     if (!items.length) host.append(row('Você ainda não cadastrou habilidades.'));
     for (const item of items) {
       const r = row('');
@@ -145,11 +197,43 @@
     placeholder.disabled = true;
     placeholder.selected = true;
     formationSelect.append(placeholder);
-    for (const s of skillsCatalog) {
-      const opt = el('option', `${s.nome} (${s.categoria})`);
-      opt.value = s.id_tag;
-      skillSelect.append(opt);
+    const categoriaSelect = $('ei-categoria-habilidade');
+
+    function filtrarCatalogo() {
+      skillSelect.replaceChildren();
+
+      $('ei-habilidade-label').textContent =
+        categoriaSelect.value === 'Language'
+          ? 'Idioma' : 'Habilidade';
+
+      const grupos = agruparHabilidades(skillsCatalog);
+      const itens = grupos.get(categoriaSelect.value) || [];
+
+      const inicial = el('option', 'Selecione uma opcao');
+      inicial.value = '';
+      inicial.disabled = true;
+      inicial.selected = true;
+      skillSelect.append(inicial);
+
+      for (const habilidade of itens) {
+        const opt = el('option', habilidade.nome);
+        opt.value = habilidade.id_tag;
+        skillSelect.append(opt);
+      }
     }
+
+    const gruposExtras = agruparHabilidades(skillsCatalog);
+
+    for (const grupo of gruposExtras.keys()) {
+      if (!Array.from(categoriaSelect.options).some(o => o.value === grupo)) {
+        const opt = el('option', grupo);
+        opt.value = grupo;
+        categoriaSelect.append(opt);
+      }
+    }
+
+    categoriaSelect.onchange = filtrarCatalogo;
+    filtrarCatalogo();
     for (const f of formationsCatalog) {
       const opt = el('option', `${f.nome_curso} — ${f.tipo}`);
       opt.value = f.id_formacao;

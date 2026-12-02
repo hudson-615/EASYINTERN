@@ -17,3 +17,6 @@ VERIFICAR_*.py
 
 .pytest_cache/
 .env.docker
+
+# Evidencias locais de homologacao
+homologacao_gabriel/

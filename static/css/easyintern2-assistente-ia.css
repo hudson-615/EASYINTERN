@@ -126,3 +126,88 @@
 #ei-ai-panel #ei-ai-status{padding:7px 12px 10px;}
 #ei-ai-launch{width:60px;height:60px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));}
 }
+
+
+/* GABRIEL - BUG-044 */
+
+html[data-ei-contrast] #ei-ai-panel,
+html[data-ei-contrast] #ei-ai-panel header,
+html[data-ei-contrast] #ei-ai-log p,
+html[data-ei-contrast] .ei-ai-analysis {
+    background: #080808 !important;
+    color: #fff !important;
+    border-color: #fff !important;
+    box-shadow: none !important;
+}
+
+html[data-ei-contrast] #ei-ai-launch,
+html[data-ei-contrast] #ei-ai-send {
+    background: #111 !important;
+    color: #fff !important;
+    border: 2px solid #facc15 !important;
+}
+
+html[data-ei-motion] #ei-ai-panel,
+html[data-ei-motion] #ei-ai-launch {
+    animation: none !important;
+    transition: none !important;
+}
+
+html[data-ei-size="110"] #ei-ai-panel {
+    max-width: calc(90vw - 24px);
+    max-height: calc(90dvh - 110px);
+}
+
+html[data-ei-size="125"] #ei-ai-panel {
+    max-width: calc(80vw - 24px);
+    max-height: calc(80dvh - 110px);
+}
+
+#ei-ai-log p,
+.ei-ai-analysis {
+    overflow-wrap: anywhere;
+}
+
+#ei-ai-panel :focus-visible,
+.ei-ai-analysis :focus-visible {
+    outline: 3px solid var(--ei-highlight, #a78bfa);
+    outline-offset: 3px;
+}
+
+
+/* GABRIEL - CORRECAO FINAL DO EAZY */
+
+#ei-ai-panel:not([hidden]) #ei-ai-close {
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    flex: 0 0 38px;
+    min-width: 38px;
+    min-height: 38px;
+    position: relative;
+    z-index: 5;
+}
+
+#ei-ai-panel header {
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+#ei-ai-panel header > div {
+    min-width: 0;
+}
+
+#ei-ai-panel #ei-ai-scroll {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+#ei-ai-close:hover {
+    background: #ffffff35;
+}
+
+#ei-ai-close:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}

@@ -48,7 +48,7 @@ def montar_perfil_candidato(id_candidato: int) -> str:
                 return ""
 
             cursor.execute(
-                """SELECT t.nome AS habilidade, ct.nivel
+                """SELECT t.nome AS habilidade, ct.nivel, t.categoria
                    FROM candidato_tags AS ct
                    JOIN tags_conhecimento AS t ON t.id_tag = ct.id_tag
                    WHERE ct.id_candidato = %s ORDER BY t.nome""",
@@ -57,7 +57,7 @@ def montar_perfil_candidato(id_candidato: int) -> str:
             habilidades = cursor.fetchall()
 
     habilidades_txt = ", ".join(
-        f"{_texto(h['habilidade'])} ({_texto(h['nivel'])})" for h in habilidades
+        f"{_texto(h['habilidade'])} ({_texto(h['nivel'])}; {_texto(h.get('categoria'))})" for h in habilidades
     ) or "Nenhuma cadastrada"
     return (
         "=== PERFIL DO CANDIDATO ===\n"

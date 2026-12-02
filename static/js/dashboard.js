@@ -1415,7 +1415,21 @@ function renderCandidaturas(filtro = 'todos') {
             ${match.veredicto ? `<strong>Compatibilidade com a vaga</strong><p>${escHtml(match.veredicto)}</p>` : ''}
             <small>Análise estimada pela IA, não representa uma decisão ou justificativa oficial da empresa.</small>
             <button type="button" class="ei-ai-action" data-ai-candidatura="${Number(candidatura.id)}">Conversar com a IA</button>
-          </details>` : `<p class="ei-ai-pending">Avaliação da IA ainda indisponível.</p>`}
+            <button type="button" class="ei-ai-action"
+              data-ai-feedback="${Number(candidatura.id)}">
+              Gerar feedback personalizado
+            </button>
+          </details>` : `<p class="ei-ai-pending">Avalia&ccedil;&atilde;o ainda indispon&iacute;vel.</p>
+          <button type="button"
+            class="ei-ai-action"
+            data-ai-candidatura="${Number(candidatura.id)}">
+            Conversar com Eazy
+          </button>
+          <button type="button"
+            class="ei-ai-action"
+            data-ai-feedback="${Number(candidatura.id)}">
+            Gerar feedback personalizado
+          </button>`}
 
       </div>
     `;
