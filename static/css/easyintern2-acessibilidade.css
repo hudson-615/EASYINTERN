@@ -55,3 +55,115 @@ html[data-ei-motion] body *,html[data-ei-motion] body *::before,html[data-ei-mot
 html[data-ei-contrast] .ei-a11y-panel input[role="switch"]:checked {background:#facc15!important;}
 html[data-ei-contrast] .ei-a11y-panel input[role="switch"]:checked::after {background:#000;}
 @media(max-width:760px){.ei-a11y-panel .a11y-grid {grid-template-columns:1fr;}.ei-a11y-panel .ei-a11y-check {padding:12px;}.ei-a11y-panel .a11y-icon {flex-basis:34px;width:34px;height:34px;}}
+
+
+/* GABRIEL - ACESSIBILIDADE E NAVEGACAO */
+
+html[data-ei-size="110"] .dash-sidebar {
+    height: calc(100dvh / 1.1);
+    max-height: calc(100dvh / 1.1);
+}
+
+html[data-ei-size="125"] .dash-sidebar {
+    height: calc(100dvh / 1.25);
+    max-height: calc(100dvh / 1.25);
+}
+
+html[data-ei-size="110"] .dash-sidebar,
+html[data-ei-size="125"] .dash-sidebar {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.dash-sidebar .sidebar-nav {
+    min-height: 0;
+    overflow-y: auto;
+    flex: 1 1 auto;
+}
+
+.dash-sidebar .sidebar-footer {
+    flex-shrink: 0;
+}
+
+.dash-sidebar #btn-logout {
+    flex-shrink: 0;
+    min-height: 40px;
+}
+
+
+/* GABRIEL - LOGOUT ACESSIVEL FINAL */
+
+html[data-ei-size="110"] #dash-sidebar,
+html[data-ei-size="125"] #dash-sidebar {
+    box-sizing: border-box;
+    top: 0 !important;
+    bottom: auto !important;
+    overflow-y: auto !important;
+}
+
+html[data-ei-size="110"] #dash-sidebar {
+    height: calc(100dvh / 1.1) !important;
+    max-height: calc(100dvh / 1.1) !important;
+}
+
+html[data-ei-size="125"] #dash-sidebar {
+    height: calc(100dvh / 1.25) !important;
+    max-height: calc(100dvh / 1.25) !important;
+}
+
+html[data-ei-size] #dash-sidebar .sidebar-footer {
+    position: relative !important;
+    bottom: auto !important;
+    flex: 0 0 auto !important;
+}
+
+html[data-ei-size] #dash-sidebar .sidebar-nav {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+}
+
+#ei2-logout-dialog {
+    max-width: min(440px, 85vw);
+    max-height: 80dvh;
+    overflow-y: auto;
+}
+
+
+/* GABRIEL - CORRECAO MIN HEIGHT SIDEBAR */
+
+html[data-ei-size="110"] body #dash-sidebar {
+    min-height: 0 !important;
+    height: calc(100dvh / 1.1) !important;
+    max-height: calc(100dvh / 1.1) !important;
+}
+
+html[data-ei-size="125"] body #dash-sidebar {
+    min-height: 0 !important;
+    height: calc(100dvh / 1.25) !important;
+    max-height: calc(100dvh / 1.25) !important;
+}
+
+html[data-ei-size="110"] body #dash-sidebar,
+html[data-ei-size="125"] body #dash-sidebar {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+}
+
+html[data-ei-size] #dash-sidebar .sidebar-brand {
+    flex-shrink: 0;
+}
+
+html[data-ei-size] #dash-sidebar .sidebar-nav {
+    min-height: 0 !important;
+    flex: 1 1 0 !important;
+    overflow-y: auto !important;
+}
+
+html[data-ei-size] #dash-sidebar .sidebar-footer {
+    flex-shrink: 0 !important;
+}

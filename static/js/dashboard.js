@@ -659,7 +659,9 @@ function initLogout() {
 
   if (!botao) return;
 
-  botao.addEventListener('click', () => {
+  botao.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
     const existente = document.getElementById('ei2-logout-dialog');
     if (existente) return;
     const dialog = document.createElement('dialog');
@@ -689,7 +691,7 @@ function initLogout() {
       }
     }, { once: true });
     dialog.showModal();
-  });
+  }, true);
 }
 
 // ============================================================
