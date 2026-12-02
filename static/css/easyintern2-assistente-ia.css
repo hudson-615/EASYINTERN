@@ -173,3 +173,41 @@ html[data-ei-size="125"] #ei-ai-panel {
     outline: 3px solid var(--ei-highlight, #a78bfa);
     outline-offset: 3px;
 }
+
+
+/* GABRIEL - CORRECAO FINAL DO EAZY */
+
+#ei-ai-panel:not([hidden]) #ei-ai-close {
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    flex: 0 0 38px;
+    min-width: 38px;
+    min-height: 38px;
+    position: relative;
+    z-index: 5;
+}
+
+#ei-ai-panel header {
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+#ei-ai-panel header > div {
+    min-width: 0;
+}
+
+#ei-ai-panel #ei-ai-scroll {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+#ei-ai-close:hover {
+    background: #ffffff35;
+}
+
+#ei-ai-close:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}

@@ -74,6 +74,10 @@
 
       let grupo = categoria;
 
+      if (/idioma|language/.test(normalizada)) {
+        grupo = 'Language';
+      }
+
       if (/soft|comportamental|interpessoal/.test(normalizada)) {
         grupo = 'Soft Skills';
       } else if (/hard|tecnic|t.cnica/.test(normalizada)) {
@@ -193,18 +197,43 @@
     placeholder.disabled = true;
     placeholder.selected = true;
     formationSelect.append(placeholder);
-    for (const [grupo, habilidades] of agruparHabilidades(skillsCatalog)) {
-      const optgroup = document.createElement('optgroup');
-      optgroup.label = grupo;
+    const categoriaSelect = $('ei-categoria-habilidade');
 
-      for (const habilidade of habilidades) {
+    function filtrarCatalogo() {
+      skillSelect.replaceChildren();
+
+      $('ei-habilidade-label').textContent =
+        categoriaSelect.value === 'Language'
+          ? 'Idioma' : 'Habilidade';
+
+      const grupos = agruparHabilidades(skillsCatalog);
+      const itens = grupos.get(categoriaSelect.value) || [];
+
+      const inicial = el('option', 'Selecione uma opcao');
+      inicial.value = '';
+      inicial.disabled = true;
+      inicial.selected = true;
+      skillSelect.append(inicial);
+
+      for (const habilidade of itens) {
         const opt = el('option', habilidade.nome);
         opt.value = habilidade.id_tag;
-        optgroup.append(opt);
+        skillSelect.append(opt);
       }
-
-      skillSelect.append(optgroup);
     }
+
+    const gruposExtras = agruparHabilidades(skillsCatalog);
+
+    for (const grupo of gruposExtras.keys()) {
+      if (!Array.from(categoriaSelect.options).some(o => o.value === grupo)) {
+        const opt = el('option', grupo);
+        opt.value = grupo;
+        categoriaSelect.append(opt);
+      }
+    }
+
+    categoriaSelect.onchange = filtrarCatalogo;
+    filtrarCatalogo();
     for (const f of formationsCatalog) {
       const opt = el('option', `${f.nome_curso} — ${f.tipo}`);
       opt.value = f.id_formacao;
