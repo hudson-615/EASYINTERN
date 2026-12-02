@@ -8,6 +8,8 @@ from pydantic import BaseModel, Field, field_validator
 
 
 from database.connection import conectar
+from seguranca.municipios import validar_municipio
+from seguranca.validacoes import validar_cidade, normalizar_espacos
 from usuarios.routes import obter_usuario_autenticado
 
 from datetime import date
@@ -38,7 +40,7 @@ class HabilidadeVaga(BaseModel):
     @field_validator("nome")
     @classmethod
     def validar_nome(cls, valor: str):
-        valor = valor.strip()
+        valor = normalizar_espacos(valor)
         if not valor:
             raise ValueError("Habilidade vazia.")
         return valor
@@ -55,7 +57,7 @@ def preparar_habilidades(dados: "NovaVaga") -> list[dict]:
     else:
         itens = []
         for nome in (dados.tags or "").split(","):
-            nome = nome.strip()
+            nome = normalizar_espacos(nome)
             if not nome:
                 continue
             if len(nome) > 50:
@@ -83,6 +85,19 @@ UFS_VALIDAS = frozenset(
 
 
 class NovaVaga(BaseModel):
+    @model_validator(mode="after")
+    def validar_municipio_uf(self):
+        if self.cidade and self.estado:
+            self.cidade = validar_municipio(
+                self.cidade, self.estado
+            )
+        return self
+
+    @field_validator("cidade", mode="before")
+    @classmethod
+    def validar_cidade_schema(cls, valor):
+        return validar_cidade(valor)
+
     titulo: str = Field(min_length=3, max_length=150)
     descricao: str = Field(min_length=10, max_length=5000)
     nivel: Literal["estagiario", "junior"]
@@ -99,7 +114,7 @@ class NovaVaga(BaseModel):
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
 
-    @field_validator("cidade", "requisitos", "beneficios", mode="before")
+    @field_validator("requisitos", "beneficios", mode="before")
     @classmethod
     def normalizar_opcionais(cls, valor):
         if isinstance(valor, str):
@@ -126,6 +141,11 @@ class NovaVaga(BaseModel):
         return self
 
     prazo_encerramento: date
+
+    @field_validator("titulo", mode="before")
+    @classmethod
+    def normalizar_titulo(cls, valor):
+        return normalizar_espacos(valor)
 
     @field_validator("titulo", "descricao", mode="before")
     @classmethod
@@ -162,6 +182,19 @@ class AtualizarStatusCandidatura(BaseModel):
 
 # MARCO_P2_PERFIL_EMPRESA_V1
 class EdicaoPerfilEmpresa(BaseModel):
+    @model_validator(mode="after")
+    def validar_municipio_uf(self):
+        if self.cidade and self.uf:
+            self.cidade = validar_municipio(
+                self.cidade, self.uf
+            )
+        return self
+
+    @field_validator("cidade", mode="before")
+    @classmethod
+    def validar_cidade_schema(cls, valor):
+        return validar_cidade(valor)
+
     nome_fantasia: str = Field(min_length=2, max_length=150)
     setor: str | None = Field(default=None, max_length=100)
     cidade: str | None = Field(default=None, max_length=100)
@@ -191,9 +224,26 @@ class EdicaoPerfilEmpresa(BaseModel):
     @field_validator("logradouro", "numero", "bairro", "complemento")
     @classmethod
     def normalizar_endereco(cls, valor):
-        return valor.strip() or None if valor else None
+        return normalizar_espacos(valor) or None if valor else None
 
-    @field_validator("nome_fantasia", "setor", "cidade", "uf", "descricao")
+    @field_validator("nome_fantasia", mode="before")
+    @classmethod
+    def validar_nome_fantasia(cls, valor):
+        if not isinstance(valor, str):
+            raise ValueError("Informe o nome da empresa.")
+        valor = normalizar_espacos(valor)
+        if len(valor) < 2:
+            raise ValueError("Informe um nome valido.")
+        return valor
+
+    @field_validator("setor", mode="before")
+    @classmethod
+    def normalizar_setor(cls, valor):
+        if isinstance(valor, str):
+            return normalizar_espacos(valor) or None
+        return valor
+
+    @field_validator("setor", "uf", "descricao")
     @classmethod
     def normalizar(cls, valor):
         if valor is None:
@@ -842,7 +892,7 @@ def publicar_vaga_empresa(
 
         if dados.tags:
             for nome in dados.tags.split(","):
-                nome = nome.strip()
+                nome = normalizar_espacos(nome)
 
                 if not nome:
                     continue
@@ -1269,7 +1319,7 @@ def editar_vaga_empresa(
 
         if dados.tags:
             for nome in dados.tags.split(","):
-                nome = nome.strip()
+                nome = normalizar_espacos(nome)
 
                 if not nome:
                     continue

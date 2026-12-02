@@ -48,7 +48,7 @@ def test_e05_normaliza_campos():
     vaga = NovaVaga(**dados)
 
     assert vaga.estado == "SP"
-    assert vaga.cidade == "Sao Paulo"
+    assert vaga.cidade == "S\u00e3o Paulo"
     assert vaga.requisitos == "Python"
     assert vaga.beneficios is None
 

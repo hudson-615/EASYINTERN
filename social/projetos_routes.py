@@ -6,6 +6,7 @@ from mysql.connector import Error
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 
 from database.connection import conectar
+from seguranca.validacoes import normalizar_espacos
 from usuarios.routes import obter_usuario_autenticado
 
 
@@ -26,6 +27,11 @@ class ProjetoDados(BaseModel):
     descricao: str = Field(min_length=1, max_length=10000)
     tecnologias: str = Field(default="", max_length=500)
     url: str = Field(default="", max_length=2048)
+
+    @field_validator("titulo", "categoria", "tecnologias", mode="before")
+    @classmethod
+    def normalizar_campos_curtos(cls, valor):
+        return normalizar_espacos(valor)
 
     @field_validator("url")
     @classmethod

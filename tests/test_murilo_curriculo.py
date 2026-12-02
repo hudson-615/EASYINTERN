@@ -208,3 +208,34 @@ def test_substituicao_remove_curriculo_anterior(monkeypatch, tmp_path):
     assert not antigo.exists()
     assert (tmp_path / novo_nome).exists()
     assert conn.commits == 1
+
+
+@pytest.mark.parametrize("nome,tipo", [
+    ("curriculo.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+    ("foto.png", "image/png"),
+    ("foto.jpg", "image/jpeg"),
+    ("arquivo.txt", "text/plain"),
+    ("curriculo.pdf", "image/png"),
+    ("curriculo.pdf", "application/octet-stream"),
+])
+def test_bug019_rejeita_formatos_incompativeis(
+    monkeypatch, tmp_path, nome, tipo
+):
+    anterior = "c" * 32 + ".pdf"
+    conteudo = gerar_pdf()
+    caminho = tmp_path / anterior
+    caminho.write_bytes(conteudo)
+
+    conn, cursor = setup(monkeypatch, tmp_path, anterior)
+
+    with pytest.raises(HTTPException) as erro:
+        asyncio.run(modulo.enviar_curriculo(
+            pdf(b"arquivo invalido", nome=nome, tipo=tipo),
+            {"sub": "42"}
+        ))
+
+    assert erro.value.status_code == 422
+    assert conn.commits == 0
+    assert cursor.sql == []
+    assert caminho.read_bytes() == conteudo
+    assert list(tmp_path.iterdir()) == [caminho]

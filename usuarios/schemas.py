@@ -1,9 +1,16 @@
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 import re
 
 from seguranca.cnpj import validar_cnpj
+from seguranca.municipios import validar_municipio
+from seguranca.validacoes import (
+    normalizar_espacos,
+    validar_cidade,
+    validar_telefone,
+    validar_link_plataforma,
+)
 
 
 class LoginRequest(BaseModel):
@@ -22,7 +29,7 @@ class CandidatoCadastro(BaseModel):
     @field_validator("nome_completo")
     @classmethod
     def validar_nome(cls, valor: str) -> str:
-        valor = valor.strip()
+        valor = normalizar_espacos(valor)
 
         if len(valor) < 3:
             raise ValueError("Informe seu nome completo.")
@@ -75,7 +82,7 @@ class EmpresaCadastro(BaseModel):
     @field_validator("razao_social")
     @classmethod
     def validar_razao_social(cls, valor: str) -> str:
-        valor = valor.strip()
+        valor = normalizar_espacos(valor)
 
         if len(valor) < 2:
             raise ValueError("Informe a razão social da empresa.")
@@ -86,7 +93,7 @@ class EmpresaCadastro(BaseModel):
     @classmethod
     def tratar_nome_fantasia(cls, valor):
         if isinstance(valor, str):
-            valor = valor.strip()
+            valor = normalizar_espacos(valor)
             return valor or None
 
         return valor
@@ -130,6 +137,12 @@ class EmpresaCadastro(BaseModel):
         return valor
 
 class CandidatoPerfilAtualizacao(BaseModel):
+    @model_validator(mode="after")
+    def validar_municipio_uf(self):
+        if self.cidade and self.uf:
+            self.cidade = validar_municipio(self.cidade, self.uf)
+        return self
+
     nome_completo: str | None = Field(
         default=None, max_length=150
     )
@@ -161,7 +174,7 @@ class CandidatoPerfilAtualizacao(BaseModel):
                 "O nome completo não pode ser nulo."
             )
 
-        valor = valor.strip()
+        valor = normalizar_espacos(valor)
 
         if len(valor) < 3:
             raise ValueError(
@@ -191,47 +204,33 @@ class CandidatoPerfilAtualizacao(BaseModel):
 
         return valor
 
-    @field_validator("linkedin_url", "github_url")
+    @field_validator("linkedin_url")
     @classmethod
-    def validar_links(cls, valor):
-        if valor is None:
-            return None
+    def validar_linkedin(cls, valor):
+        return validar_link_plataforma(valor, "linkedin")
 
-        valor = valor.strip()
+    @field_validator("github_url")
+    @classmethod
+    def validar_github(cls, valor):
+        return validar_link_plataforma(valor, "github")
 
-        if not valor:
-            return None
+    @field_validator("cidade", mode="before")
+    @classmethod
+    def validar_cidade_perfil(cls, valor):
+        return validar_cidade(valor)
 
-        from urllib.parse import urlsplit
+    @field_validator("telefone", mode="before")
+    @classmethod
+    def validar_telefone_perfil(cls, valor):
+        return validar_telefone(valor)
 
-        try:
-            partes = urlsplit(valor)
-            host = partes.hostname
-        except ValueError:
-            raise ValueError("URL inválida.")
-
-        if (
-            partes.scheme not in ("http", "https")
-            or not host
-            or partes.username is not None
-            or partes.password is not None
-        ):
-            raise ValueError(
-                "Informe uma URL HTTP ou HTTPS válida."
-            )
-
-        if host in ("localhost", "127.0.0.1"):
-            raise ValueError("URL não permitida.")
-
-        return valor
-
-    @field_validator("telefone", "cidade", "biografia")
+    @field_validator("biografia")
     @classmethod
     def normalizar_texto(cls, valor):
         if valor is None:
             return None
-
         return valor.strip() or None
+
 
 class CandidatoHabilidadeCadastro(BaseModel):
     id_tag: int = Field(gt=0)

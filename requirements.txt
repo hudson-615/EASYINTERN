@@ -8,3 +8,5 @@ PyJWT[crypto]
 jinja2
 pypdf==7.1.1
 Pillow==13.0.0
+google-auth
+requests

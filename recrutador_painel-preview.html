@@ -10,6 +10,8 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="./static/css/easyintern.css" />
   <link rel="stylesheet" href="./static/css/dashboard.css?v=6" />
+<link rel="stylesheet" href="/static/css/marco-municipios.css?v=3">
+<link rel="stylesheet" href="/static/css/marco-acessibilidade.css?v=1">
 </head>
 <body class="dash-body" data-panel="empresa">
 
@@ -268,7 +270,7 @@
             <label class="field-label" for="vaga-cidade">
               <i class="bi bi-building"></i> Cidade
             </label>
-            <input type="text" class="field-input" id="vaga-cidade" placeholder="São Paulo" />
+            <input type="text" class="field-input" id="vaga-cidade" maxlength="100" placeholder="São Paulo" />
           </div>
           <div class="field-group">
             <label class="field-label" for="vaga-estado">
@@ -291,7 +293,7 @@
           </button>
         </div>
 
-        <div class="form-feedback" id="form-vaga-feedback" hidden></div>
+        <div class="form-feedback" id="form-vaga-feedback" hidden role="status" aria-live="polite" aria-atomic="true"></div>
       </form>
     </div>
   </section>

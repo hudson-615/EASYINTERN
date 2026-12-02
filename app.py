@@ -11,6 +11,7 @@ from fastapi.templating import Jinja2Templates
 
 from database.connection import conectar
 from usuarios.routes import router as usuarios_router
+from usuarios.google_routes import router as google_router
 from usuarios.recuperacao_routes import router as recuperacao_router
 from dados.routes import router as dados_router
 from dashboard.routes import router as dashboard_router
@@ -95,6 +96,7 @@ templates = Jinja2Templates(
 
 # Rotas da API
 app.include_router(usuarios_router)
+app.include_router(google_router)
 app.include_router(recuperacao_router)
 app.include_router(dados_router)
 app.include_router(dashboard_router)
