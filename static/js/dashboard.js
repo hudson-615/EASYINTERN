@@ -284,8 +284,16 @@ function showToast(
   const toast = document.createElement('div');
   toast.className = `toast ${tipo}`;
 
+  toast.setAttribute(
+    'role',
+    tipo === 'error' ? 'alert' : 'status'
+  );
+
+  toast.setAttribute('aria-atomic', 'true');
+
+
   toast.innerHTML = `
-    <i class="bi ${icones[tipo] || icones.info}"></i>
+    <i class="bi ${icones[tipo] || icones.info}" aria-hidden="true"></i>
     <span>${escHtml(mensagem)}</span>
   `;
 
@@ -2247,7 +2255,11 @@ function initEdicaoPerfilEmpresa() {
   form.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     const valor = id => document.getElementById(id)?.value.trim() || '';
-    const nome = valor('emp-nome');
+    if (!marcoValidarCampo('emp-cidade', () => marcoValidarMunicipioCampo('emp-cidade'))) {
+      return;
+    }
+
+    const nome = marcoNormalizarEspacos(valor('emp-nome'));
     const uf = valor('emp-uf').toUpperCase();
     if (nome.length < 2 || (uf && !/^[A-Z]{2}$/.test(uf))) {
       feedback.hidden = false;
@@ -2260,7 +2272,7 @@ function initEdicaoPerfilEmpresa() {
       await apiFetch('/dashboard/api/empresa/perfil', {
         nome_fantasia: nome,
         setor: valor('emp-setor') || null,
-        cidade: valor('emp-cidade') || null,
+        cidade: marcoNormalizarEspacos(valor('emp-cidade')) || null,
         uf: uf || null,
         descricao: valor('emp-descricao') || null
       }, 'PATCH');
@@ -3722,6 +3734,11 @@ function initFormNovaVaga() {
     const valor = id =>
       document.getElementById(id)?.value?.trim() || '';
 
+    if (!marcoValidarCampo('vaga-cidade', () => marcoValidarMunicipioCampo('vaga-cidade'))) {
+      if (botao) botao.disabled = false;
+      return;
+    }
+
     const bolsa = valor('vaga-salario-min');
     const prazo = valor('vaga-prazo');
     const agora = new Date();
@@ -3793,7 +3810,7 @@ function initFormNovaVaga() {
       modalidade: valor('vaga-modalidade'),
       latitude,
       longitude,
-      cidade: valor('vaga-cidade') || null,
+      cidade: marcoNormalizarEspacos(valor('vaga-cidade')) || null,
       estado:
         valor('vaga-estado').toUpperCase() || null,
       salario_min:
@@ -4710,7 +4727,22 @@ function feedbackPerfil(mensagem, erro = false) {
 
   if (!feedback) return;
 
-  feedback.textContent = mensagem;
+  feedback.setAttribute(
+    'role',
+    erro ? 'alert' : 'status'
+  );
+
+  feedback.setAttribute(
+    'aria-live',
+    erro ? 'assertive' : 'polite'
+  );
+
+  feedback.setAttribute('aria-atomic', 'true');
+
+  feedback.textContent = mensagem
+    ? `${erro ? 'Erro: ' : ''}${mensagem}`
+    : '';
+
   feedback.style.color = erro
     ? '#ef6464'
     : '#20b479';
@@ -4922,7 +4954,22 @@ function coletarDadosPerfil() {
   const valor = (id) =>
     campoPerfil(id)?.value.trim() ?? '';
 
-  const nome = valor('edit-nome');
+  const validadores = [
+    ['edit-cidade', () => marcoValidarMunicipioCampo('edit-cidade')],
+    ['edit-telefone', marcoValidarTelefone],
+    ['edit-github', v => marcoValidarLink(v, 'github')],
+    ['edit-linkedin', v => marcoValidarLink(v, 'linkedin')]
+  ];
+
+  for (const [id, validar] of validadores) {
+    const erro = validar(valor(id));
+
+    if (erro) {
+      throw new Error(erro);
+    }
+  }
+
+  const nome = marcoNormalizarEspacos(valor('edit-nome'));
   const nivel = valor('edit-nivel');
 
   if (nome.length < 3) {
@@ -4940,7 +4987,7 @@ function coletarDadosPerfil() {
   const dados = {
     nome_completo: nome,
     telefone: valor('edit-telefone') || null,
-    cidade: valor('edit-cidade') || null,
+    cidade: marcoNormalizarEspacos(valor('edit-cidade')) || null,
     uf: uf || null,
     nivel_carreira: nivel || null,
     linkedin_url: valor('edit-linkedin') || null,
@@ -5227,4 +5274,443 @@ async function ei2AtualizarEntrevistas() {
     } catch {
         elemento.textContent = '\u2014';
     }
+}
+
+
+// MARCO - Validacoes finais: BUG-021, 022, 023, 024 e 026.
+function marcoNormalizarEspacos(valor) {
+  return valor.trim().replace(/\s+/g, ' ');
+}
+
+// BUG-021: catalogo oficial de municipios.
+let marcoCatalogoIBGE = null;
+
+function marcoChaveMunicipio(valor) {
+  return marcoNormalizarEspacos(valor)
+    .toLowerCase()
+    .replace(/\u2019/g, "'")
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '');
+}
+
+async function marcoCarregarMunicipios() {
+  try {
+    const resposta = await fetch(
+      '/static/data/municipios_ibge.json'
+    );
+
+    if (!resposta.ok) {
+      throw new Error('Catalogo indisponivel');
+    }
+
+    marcoCatalogoIBGE = await resposta.json();
+
+    marcoPrepararSugestoes();
+  } catch (erro) {
+    console.error('Erro ao carregar municipios:', erro);
+  }
+}
+
+const marcoCamposMunicipios = {
+  'edit-cidade': 'edit-uf',
+  'emp-cidade': 'emp-uf',
+  'vaga-cidade': 'vaga-estado'
+};
+
+function marcoValidarMunicipioCampo(id) {
+  const campo = document.getElementById(id);
+
+  if (!campo || !campo.value.trim()) return '';
+
+  const erroFormato = marcoValidarCidade(campo.value);
+
+  if (erroFormato) return erroFormato;
+
+  if (!marcoCatalogoIBGE) {
+    return 'Catalogo de municipios indisponivel. Tente novamente.';
+  }
+
+  const uf = document
+    .getElementById(marcoCamposMunicipios[id])
+    ?.value.trim().toUpperCase() || '';
+
+  if (uf && !marcoCatalogoIBGE[uf]) {
+    return 'Informe uma UF brasileira valida.';
+  }
+
+  const municipios = uf
+    ? marcoCatalogoIBGE[uf]
+    : Object.values(marcoCatalogoIBGE).flat();
+
+  const chave = marcoChaveMunicipio(campo.value);
+
+  const encontrado = municipios.find(
+    cidade => marcoChaveMunicipio(cidade) === chave
+  );
+
+  if (!encontrado) {
+    return uf
+      ? 'Municipio nao encontrado na UF informada.'
+      : 'Municipio nao encontrado no catalogo do IBGE.';
+  }
+
+  campo.value = encontrado;
+
+  return '';
+}
+
+function marcoPrepararSugestoes() {
+  Object.entries(marcoCamposMunicipios).forEach(
+    ([idCidade, idUf]) => {
+      const cidade = document.getElementById(idCidade);
+      const uf = document.getElementById(idUf);
+
+      if (!cidade || cidade.dataset.ibgePreparado) return;
+
+      cidade.dataset.ibgePreparado = 'true';
+      cidade.removeAttribute('list');
+      cidade.setAttribute('autocomplete', 'off');
+      cidade.setAttribute('role', 'combobox');
+      cidade.setAttribute('aria-autocomplete', 'list');
+      cidade.setAttribute('aria-expanded', 'false');
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'marco-ibge-wrapper';
+
+      cidade.before(wrapper);
+      wrapper.append(cidade);
+
+      const lista = document.createElement('div');
+
+      lista.id = `ibge-${idCidade}`;
+      lista.className = 'marco-ibge-lista';
+      lista.setAttribute('role', 'listbox');
+      lista.setAttribute('aria-label', 'Sugestoes de municipios');
+      lista.hidden = true;
+
+      cidade.setAttribute('aria-controls', lista.id);
+
+      wrapper.append(lista);
+
+      let sugestoes = [];
+      let ativo = -1;
+
+      function fechar() {
+        lista.hidden = true;
+        ativo = -1;
+
+        cidade.setAttribute('aria-expanded', 'false');
+        cidade.removeAttribute('aria-activedescendant');
+      }
+
+      function selecionar(nome) {
+        cidade.value = nome;
+        cidade.setCustomValidity('');
+        cidade.removeAttribute('aria-invalid');
+
+        cidade.dispatchEvent(
+          new Event('change', { bubbles: true })
+        );
+
+        fechar();
+        cidade.focus();
+        fechar();
+      }
+
+      function atualizarAtivo() {
+        [...lista.children].forEach((item, i) => {
+          item.classList.toggle('ativo', i === ativo);
+          item.setAttribute(
+            'aria-selected', String(i === ativo)
+          );
+        });
+
+        if (ativo >= 0 && lista.children[ativo]) {
+          cidade.setAttribute(
+            'aria-activedescendant',
+            lista.children[ativo].id
+          );
+
+          lista.children[ativo].scrollIntoView({
+            block: 'nearest'
+          });
+        }
+      }
+
+      function atualizarSugestoes() {
+        const estado = uf?.value.trim().toUpperCase() || '';
+
+        const municipios = estado
+          ? (marcoCatalogoIBGE[estado] || [])
+          : Object.values(marcoCatalogoIBGE).flat();
+
+        const busca = marcoChaveMunicipio(cidade.value);
+
+        sugestoes = [...new Set(municipios)]
+          .filter(nome =>
+            marcoChaveMunicipio(nome).includes(busca)
+          )
+          .sort((a, b) => {
+            const prioridadeA = Number(
+              marcoChaveMunicipio(a).startsWith(busca)
+            );
+
+            const prioridadeB = Number(
+              marcoChaveMunicipio(b).startsWith(busca)
+            );
+
+            return prioridadeB - prioridadeA ||
+              a.localeCompare(b, 'pt-BR');
+          })
+          .slice(0, 50);
+
+        lista.replaceChildren();
+        ativo = -1;
+        cidade.removeAttribute('aria-activedescendant');
+
+        sugestoes.forEach((nome, i) => {
+          const opcao = document.createElement('div');
+
+          opcao.id = `${lista.id}-opcao-${i}`;
+          opcao.className = 'marco-ibge-opcao';
+          opcao.setAttribute('role', 'option');
+          opcao.setAttribute('aria-selected', 'false');
+          opcao.textContent = nome;
+
+          opcao.addEventListener('pointerdown', evento => {
+            evento.preventDefault();
+          });
+
+          opcao.addEventListener('click', () => {
+            selecionar(nome);
+          });
+
+          lista.append(opcao);
+        });
+
+        lista.hidden = sugestoes.length === 0;
+
+        cidade.setAttribute(
+          'aria-expanded',
+          String(!lista.hidden)
+        );
+      }
+
+      cidade.addEventListener('input', atualizarSugestoes);
+      cidade.addEventListener('focus', atualizarSugestoes);
+
+      cidade.addEventListener('keydown', evento => {
+        if (evento.key === 'Escape') {
+          fechar();
+          return;
+        }
+
+        if (evento.key === 'Tab') {
+          fechar();
+          return;
+        }
+
+        if (['ArrowDown', 'ArrowUp'].includes(evento.key)) {
+          evento.preventDefault();
+
+          if (lista.hidden) atualizarSugestoes();
+          if (!sugestoes.length) return;
+
+          if (evento.key === 'ArrowDown') {
+            ativo = Math.min(ativo + 1, sugestoes.length - 1);
+          } else {
+            ativo = ativo < 0
+              ? sugestoes.length - 1
+              : Math.max(ativo - 1, 0);
+          }
+
+          atualizarAtivo();
+        }
+
+        if (
+          evento.key === 'Enter' &&
+          !lista.hidden &&
+          ativo >= 0
+        ) {
+          evento.preventDefault();
+          selecionar(sugestoes[ativo]);
+        }
+      });
+
+      uf?.addEventListener('input', () => {
+        cidade.setCustomValidity('');
+        cidade.removeAttribute('aria-invalid');
+        fechar();
+      });
+
+      cidade.addEventListener('blur', fechar);
+
+      document.addEventListener('pointerdown', evento => {
+        if (!wrapper.contains(evento.target)) fechar();
+      });
+    }
+  );
+}
+
+function marcoValidarCidade(valor) {
+  const cidade = marcoNormalizarEspacos(valor).normalize('NFC');
+
+  if (!cidade) return '';
+
+  if ([...cidade].length > 100) {
+    return 'A cidade deve ter no maximo 100 caracteres.';
+  }
+
+  if (!/^\p{L}+(?:[ '\u2019-]\p{L}+)*$/u.test(cidade)) {
+    return 'Informe uma cidade sem numeros ou caracteres invalidos.';
+  }
+
+  return '';
+}
+
+function marcoValidarTelefone(valor) {
+  if (!valor.trim()) return '';
+
+  if (!/^\+?[0-9() .-]+$/.test(valor.trim())) {
+    return 'O telefone nao pode conter letras.';
+  }
+
+  const digitos = valor.replace(/[^0-9]/g, '');
+
+  if (digitos.length < 8 || digitos.length > 15) {
+    return 'Informe um telefone com 8 a 15 digitos.';
+  }
+
+  return '';
+}
+
+function marcoValidarLink(valor, plataforma) {
+  valor = valor.trim();
+
+  if (!valor) return '';
+
+  try {
+    if (/[\s\\\x00-\x1f]/.test(valor)) {
+      throw new Error('URL invalida');
+    }
+
+    const url = new URL(valor);
+
+    const dominios = {
+      github: ['github.com', 'www.github.com'],
+      linkedin: ['linkedin.com', 'www.linkedin.com']
+    };
+
+    if (
+      !['http:', 'https:'].includes(url.protocol) ||
+      !dominios[plataforma].includes(url.hostname) ||
+      url.username || url.password || url.port ||
+      !url.pathname.replace(/\//g, '')
+    ) {
+      throw new Error('URL invalida');
+    }
+
+    return '';
+  } catch {
+    const nome = plataforma === 'github' ? 'GitHub' : 'LinkedIn';
+    return `Informe um link valido do ${nome}.`;
+  }
+}
+
+function marcoValidarCampo(id, validador) {
+  const campo = document.getElementById(id);
+
+  if (!campo) return true;
+
+  const erro = validador(campo.value);
+
+  campo.setCustomValidity(erro);
+
+  if (erro) {
+    campo.setAttribute('aria-invalid', 'true');
+    campo.reportValidity();
+    return false;
+  }
+
+  campo.removeAttribute('aria-invalid');
+  return true;
+}
+
+function marcoIniciarValidacoes() {
+  marcoCarregarMunicipios();
+  const cidades = ['edit-cidade', 'emp-cidade', 'vaga-cidade'];
+
+  cidades.forEach(id => {
+    const campo = document.getElementById(id);
+    if (!campo) return;
+
+    campo.maxLength = 100;
+
+    campo.addEventListener('input', () => {
+      campo.setCustomValidity('');
+      campo.removeAttribute('aria-invalid');
+    });
+
+    campo.addEventListener('blur', () => {
+      campo.value = marcoNormalizarEspacos(campo.value);
+      marcoValidarCampo(id, () => marcoValidarMunicipioCampo(id));
+    });
+  });
+
+  const telefone = document.getElementById('edit-telefone');
+
+  if (telefone) {
+    telefone.maxLength = 20;
+    telefone.setAttribute('inputmode', 'tel');
+
+    telefone.addEventListener('input', () => {
+      telefone.value = telefone.value
+        .replace(/[^0-9+() .-]/g, '')
+        .replace(/(?!^)\+/g, '');
+
+      telefone.setCustomValidity('');
+      telefone.removeAttribute('aria-invalid');
+    });
+
+    telefone.addEventListener('blur', () => {
+      marcoValidarCampo('edit-telefone', marcoValidarTelefone);
+    });
+  }
+
+  [
+    ['edit-github', 'github'],
+    ['edit-linkedin', 'linkedin']
+  ].forEach(([id, plataforma]) => {
+    const campo = document.getElementById(id);
+    if (!campo) return;
+
+    campo.addEventListener('input', () => {
+      campo.setCustomValidity('');
+      campo.removeAttribute('aria-invalid');
+    });
+
+    campo.addEventListener('blur', () => {
+      marcoValidarCampo(
+        id,
+        valor => marcoValidarLink(valor, plataforma)
+      );
+    });
+  });
+
+  ['edit-nome', 'emp-nome'].forEach(id => {
+    const campo = document.getElementById(id);
+
+    campo?.addEventListener('blur', () => {
+      campo.value = marcoNormalizarEspacos(campo.value);
+    });
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener(
+    'DOMContentLoaded',
+    marcoIniciarValidacoes
+  );
+} else {
+  marcoIniciarValidacoes();
 }

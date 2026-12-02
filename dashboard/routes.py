@@ -1290,9 +1290,10 @@ def atualizar_perfil_candidato(
         # Confirma a existência do perfil.
         cursor.execute(
             """
-            SELECT id_candidato
+            SELECT id_candidato, cidade, uf
             FROM candidatos
             WHERE id_usuario = %s
+            FOR UPDATE
             """,
             (id_usuario,)
         )
@@ -1307,6 +1308,31 @@ def atualizar_perfil_candidato(
 
         # Considera somente os campos enviados.
         alteracoes = dados.model_dump(exclude_unset=True)
+
+        # BUG-021: validar cidade e UF em atualizacoes parciais.
+        if "cidade" in alteracoes or "uf" in alteracoes:
+            from seguranca.municipios import validar_municipio
+
+            cidade = alteracoes.get(
+                "cidade", candidato.get("cidade")
+            )
+
+            uf = alteracoes.get(
+                "uf", candidato.get("uf")
+            )
+
+            try:
+                municipio = validar_municipio(cidade, uf)
+
+                if "cidade" in alteracoes:
+                    alteracoes["cidade"] = municipio
+
+            except ValueError as erro:
+                raise HTTPException(
+                    status_code=422,
+                    detail=str(erro)
+                ) from erro
+
 
         if not alteracoes:
             raise HTTPException(

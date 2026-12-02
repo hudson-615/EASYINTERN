@@ -371,12 +371,31 @@ html[data-auth-initial] #auth-section {
 
       <!-- Separador -->
 
-      <div class="auth-divider"><span>ou</span></div>
+
+      <div id="google-vinculo-aviso"
+           role="status"
+           aria-live="polite"
+           hidden
+           style="padding:14px;
+                  margin:12px 0;
+                  border:1px solid currentColor;
+                  border-radius:10px;">
+        <strong>Vincular conta Google</strong>
+        <p>
+          Confirme seu e-mail e sua senha do EasyIntern
+          e clique em Entrar para autorizar o vinculo.
+          Nos proximos acessos, voce podera entrar
+          diretamente pelo Google.
+        </p>
+      </div>
+
+<div class="auth-divider"><span>ou</span></div>
 
       <button type="button"
               class="ei2-google-button"
+              id="btn-google-login"
               disabled
-              title="Integracao com Google pendente">
+              title="Entrar com Google">
         <span class="ei2-google-icon">G</span>
         Entrar com Google
       </button>

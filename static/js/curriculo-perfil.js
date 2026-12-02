@@ -34,8 +34,49 @@
     atualizarArquivo();
   }
 
+  // BUG-019: validar o arquivo antes de permitir o envio.
+  function validarArquivo(arquivo) {
+    if (!arquivo) {
+      return 'Selecione um arquivo PDF.';
+    }
+
+    const extensaoValida = arquivo.name.toLowerCase().endsWith('.pdf');
+    const tipoValido = ['application/pdf', 'application/x-pdf']
+      .includes(arquivo.type);
+
+    if (!extensaoValida || !tipoValido) {
+      return 'Formato inv\u00e1lido. Envie apenas arquivos PDF (.pdf).';
+    }
+
+    if (arquivo.size === 0) {
+      return 'O arquivo est\u00e1 vazio. Selecione um PDF v\u00e1lido.';
+    }
+
+    if (arquivo.size > MAX_BYTES) {
+      return 'O arquivo deve ter no m\u00e1ximo 5 MB.';
+    }
+
+    return '';
+  }
+
   function atualizarArquivo() {
-    const arquivo = el('curriculo-arquivo').files[0];
+    const input = el('curriculo-arquivo');
+    const arquivo = input.files[0];
+
+    if (arquivo) {
+      const erro = validarArquivo(arquivo);
+
+      if (erro) {
+        input.value = '';
+        el('curriculo-nome-arquivo').textContent = '';
+        el('curriculo-enviar').hidden = true;
+        mensagem(erro, 'erro');
+        return;
+      }
+
+      mensagem('');
+    }
+
     el('curriculo-nome-arquivo').textContent = arquivo ? arquivo.name : '';
     el('curriculo-enviar').hidden = !arquivo;
   }
@@ -105,11 +146,12 @@
     if (ocupado || carregando) return;
     const input = el('curriculo-arquivo');
     const arquivo = input?.files?.[0];
-    if (!arquivo) return mensagem('Selecione um PDF antes de enviar.', 'erro');
-    if (!arquivo.name.toLowerCase().endsWith('.pdf') || arquivo.type !== 'application/pdf') {
-      return mensagem('Escolha um arquivo PDF válido.', 'erro');
+    const erroValidacao = validarArquivo(arquivo);
+
+    if (erroValidacao) {
+      return mensagem(erroValidacao, 'erro');
     }
-    if (arquivo.size > MAX_BYTES) return mensagem('O arquivo deve ter até 5 MB.', 'erro');
+
     bloqueio(true);
     mensagem('Enviando currículo...');
     try {

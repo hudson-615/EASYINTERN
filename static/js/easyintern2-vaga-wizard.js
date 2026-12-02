@@ -214,6 +214,27 @@
     }
 
     function validarEtapa(n) {
+        // BUG-021: impedir avancar com municipio invalido.
+        if (n === 2) {
+            const cidade = document.getElementById('vaga-cidade');
+
+            const erro = marcoValidarMunicipioCampo('vaga-cidade');
+
+            if (cidade) {
+                cidade.setCustomValidity(erro);
+
+                if (erro) {
+                    mostrar(2);
+                    cidade.setAttribute('aria-invalid', 'true');
+                    cidade.focus();
+                    cidade.reportValidity();
+                    return false;
+                }
+
+                cidade.removeAttribute('aria-invalid');
+            }
+        }
+
         const inputs = paineis[n].querySelectorAll(
             'input,select,textarea'
         );

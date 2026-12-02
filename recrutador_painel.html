@@ -22,6 +22,8 @@
 <link rel="stylesheet" href="/static/css/easyintern2-configuracoes.css?v=2">
 <link rel="stylesheet" href="/static/css/easyintern2-empresa-configuracoes.css?v=3">
 
+<link rel="stylesheet" href="/static/css/marco-municipios.css?v=3">
+<link rel="stylesheet" href="/static/css/marco-acessibilidade.css?v=1">
 </head>
 <body class="dash-body" data-panel="empresa">
 
@@ -388,7 +390,7 @@
             <label class="field-label" for="vaga-cidade">
               <i class="bi bi-building"></i> Cidade
             </label>
-            <input type="text" class="field-input" id="vaga-cidade" placeholder="São Paulo" />
+            <input type="text" class="field-input" id="vaga-cidade" maxlength="100" placeholder="São Paulo" />
           </div>
           <div class="field-group">
             <label class="field-label" for="vaga-estado">
@@ -448,7 +450,7 @@
           </button>
         </div>
 
-        <div class="form-feedback" id="form-vaga-feedback" hidden></div>
+        <div class="form-feedback" id="form-vaga-feedback" hidden role="status" aria-live="polite" aria-atomic="true"></div>
       </form>
     </div>
   </section>
@@ -971,10 +973,10 @@
 
 <!-- Maxwell Barvian's NumberFlow custom element -->
 <script type="module" src="https://esm.sh/number-flow"></script>
-<script src="/static/js/dashboard.js?v=20261128-17"></script>
+<script src="/static/js/dashboard.js?v=20261202-acessibilidade"></script>
 <script defer src="/static/js/chat.js?v=4"></script>
 <script src="/static/js/easyintern2-empresa.js?v=9"></script>
-<script src="/static/js/easyintern2-vaga-wizard.js?v=2"></script>
+<script src="/static/js/easyintern2-vaga-wizard.js?v=20261202-ibge"></script>
 <script src="/static/js/easyintern2-ranking.js?v=2"></script>
 <script src="/static/js/easyintern2-processos.js?v=4"></script>
 <script src="/static/js/easyintern2-perfil-recrutador.js?v=1"></script>

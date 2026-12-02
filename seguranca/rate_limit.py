@@ -67,3 +67,11 @@ def limitar_login(request: Request):
 
 def limitar_recuperacao(request: Request):
     recuperacao_limitador.verificar(obter_ip(request))
+
+
+
+google_oauth_limitador = Limitador(15, 60)
+
+
+def limitar_google_oauth(request: Request):
+    google_oauth_limitador.verificar(obter_ip(request))

@@ -156,8 +156,35 @@
   document.documentElement.removeAttribute('data-auth-initial');
 
 
+  // BUG-007: limpar a senha ao sair ou retornar ao login.
+  function limparSenhaLogin() {
+    const input = document.getElementById('login-password');
+    if (!input) return;
+
+    input.value = '';
+    input.type = 'password';
+
+    setFieldState(input, null);
+
+    const botao = document.querySelector(
+      '[data-target="login-password"]'
+    );
+
+    const icone = botao?.querySelector('.bi');
+
+    if (icone) {
+      icone.className = 'bi bi-eye';
+    }
+  }
+
+  window.addEventListener('pageshow', limparSenhaLogin);
+
   function switchPanel(name) {
     if (!panels[name] || name === activePanel) return;
+
+    if (activePanel === 'login' || name === 'login') {
+      limparSenhaLogin();
+    }
 
     const current = panels[activePanel];
 
@@ -284,8 +311,42 @@
     group.classList.remove('is-valid', 'is-invalid');
     if (state) group.classList.add(state);
 
+    const invalido = state === 'is-invalid';
+
+    input.setAttribute(
+      'aria-invalid',
+      String(invalido)
+    );
+
     const errEl = group.querySelector('.field-error');
-    if (errEl) errEl.textContent = message;
+
+    if (errEl) {
+      if (!errEl.id && input.id) {
+        errEl.id = `${input.id}-accessible-error`;
+      }
+
+      if (errEl.id) {
+        const referencias = new Set(
+          (input.getAttribute('aria-describedby') || '')
+            .split(/\s+/)
+            .filter(Boolean)
+        );
+
+        referencias.add(errEl.id);
+
+        input.setAttribute(
+          'aria-describedby',
+          [...referencias].join(' ')
+        );
+      }
+
+      errEl.setAttribute('role', 'alert');
+      errEl.setAttribute('aria-atomic', 'true');
+
+      if (errEl.textContent !== message) {
+        errEl.textContent = message;
+      }
+    }
   }
 
   function showFieldError(input, errorElement, message) {
@@ -1188,6 +1249,27 @@
     setLoading(btnLogin, true);
 
     try {
+      if (googleVinculoPendente) {
+        try {
+          await concluirSessaoGoogle(data);
+        } catch (erro) {
+          googleVinculoPendente = false;
+
+          const aviso = document.getElementById(
+            'google-vinculo-aviso'
+          );
+
+          if (aviso) aviso.hidden = true;
+
+          throw new Error(
+            erro.message +
+            ' Reinicie o login pelo Google para tentar novamente.'
+          );
+        }
+
+        return;
+      }
+
       const res = await apiFetch(API.login, data);
 
       if (!res.access_token || !res.tipo_usuario) {
@@ -1240,6 +1322,140 @@
       setLoading(btnLogin, false);
     }
   });
+
+
+  // GOOGLE OAUTH - MARCO
+
+  let googleVinculoPendente = false;
+
+  function finalizarSessaoGoogle(res) {
+    if (
+      !res.access_token ||
+      !['candidato', 'empresa'].includes(res.tipo_usuario)
+    ) {
+      throw new Error('Resposta de autenticacao invalida.');
+    }
+
+    store.setToken(res.access_token);
+
+    store.setUser({
+      nome: res.nome,
+      tipo: res.tipo_usuario,
+    });
+
+    window.location.replace(
+      res.tipo_usuario === 'candidato'
+        ? '/dashboard/candidato'
+        : '/dashboard/empresa'
+    );
+  }
+
+  async function concluirSessaoGoogle(dados = null) {
+    const resposta = await fetch(
+      '/api/auth/google/concluir',
+      {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: dados === null
+          ? undefined
+          : JSON.stringify(dados),
+      }
+    );
+
+    const resultado = await resposta.json();
+
+    if (
+      resposta.status === 409 &&
+      resultado.vinculo_necessario
+    ) {
+      googleVinculoPendente = true;
+
+      document.getElementById('tab-login')?.click();
+
+      const aviso = document.getElementById(
+        'google-vinculo-aviso'
+      );
+
+      if (aviso) aviso.hidden = false;
+
+      const senha = document.getElementById(
+        'login-password'
+      );
+
+      if (senha) senha.value = '';
+
+      document.getElementById('login-email')?.focus();
+
+      return;
+    }
+
+    if (!resposta.ok) {
+      throw new Error(
+        typeof resultado.detail === 'string'
+          ? resultado.detail
+          : 'Falha na autenticacao Google.'
+      );
+    }
+
+    finalizarSessaoGoogle(resultado);
+  }
+
+  async function iniciarGoogleEasyIntern() {
+    const botao = document.getElementById(
+      'btn-google-login'
+    );
+
+    if (!botao) return;
+
+    botao.addEventListener('click', () => {
+      window.location.assign(
+        '/api/auth/google/iniciar'
+      );
+    });
+
+    try {
+      const resposta = await fetch(
+        '/api/auth/google/status',
+        { cache: 'no-store' }
+      );
+
+      const dados = await resposta.json();
+
+      botao.disabled = !(
+        resposta.ok && dados.habilitado === true
+      );
+
+      const parametros = new URLSearchParams(
+        window.location.search
+      );
+
+      if (parametros.get('google') === 'continuar') {
+        parametros.delete('google');
+
+        const query = parametros.toString();
+
+        window.history.replaceState(
+          {},
+          '',
+          window.location.pathname +
+            (query ? '?' + query : '')
+        );
+
+        await concluirSessaoGoogle();
+      }
+
+    } catch (erro) {
+      showToast(erro.message, 'error');
+    }
+  }
+
+  iniciarGoogleEasyIntern();
+
 
   // Cadastro de candidato
   const formCandidato = document.getElementById(
