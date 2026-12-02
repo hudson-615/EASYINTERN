@@ -1400,8 +1400,11 @@ document.addEventListener('DOMContentLoaded', () => {
             <p>Permita que outros candidatos encontrem seu perfil.</p>
         </div>
 
-        <input type="checkbox" id="privacidade-publico"
-               aria-label="Perfil publico" disabled>
+        <select id="privacidade-publico"
+    aria-label="Visibilidade do perfil" disabled>
+    <option value="true">P&uacute;blico</option>
+    <option value="false">Privado</option>
+</select>
     </div>
 
     <button type="button" class="es-button"

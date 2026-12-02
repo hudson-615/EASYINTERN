@@ -66,9 +66,50 @@
       busy = false;
     }
   }
+  function agruparHabilidades(items) {
+    const grupos = new Map();
+    for (const item of items) {
+      const categoria = String(item.categoria || 'Outras').trim();
+      const normalizada = categoria.toLowerCase();
+
+      let grupo = categoria;
+
+      if (/soft|comportamental|interpessoal/.test(normalizada)) {
+        grupo = 'Soft Skills';
+      } else if (/hard|tecnic|t.cnica/.test(normalizada)) {
+        grupo = 'Hard Skills';
+      }
+
+      if (!grupos.has(grupo)) grupos.set(grupo, []);
+      grupos.get(grupo).push(item);
+    }
+    return grupos;
+  }
+
   function renderSkills(items) {
     const host = $('ei-lista-habilidades');
     host.replaceChildren();
+
+    if (!items.length) {
+      host.append(row('Nenhuma habilidade cadastrada.'));
+      return;
+    }
+
+    for (const [grupo, habilidades] of agruparHabilidades(items)) {
+      const titulo = el('h5', grupo);
+      titulo.style.margin = '16px 0 8px';
+      host.append(titulo);
+
+      const secao = el('div');
+      secao.setAttribute('role', 'group');
+      secao.setAttribute('aria-label', grupo);
+      host.append(secao);
+
+      renderSkillsGroup(habilidades, secao);
+    }
+  }
+
+  function renderSkillsGroup(items, host) {
     if (!items.length) host.append(row('Você ainda não cadastrou habilidades.'));
     for (const item of items) {
       const r = row('');
@@ -152,10 +193,17 @@
     placeholder.disabled = true;
     placeholder.selected = true;
     formationSelect.append(placeholder);
-    for (const s of skillsCatalog) {
-      const opt = el('option', `${s.nome} (${s.categoria})`);
-      opt.value = s.id_tag;
-      skillSelect.append(opt);
+    for (const [grupo, habilidades] of agruparHabilidades(skillsCatalog)) {
+      const optgroup = document.createElement('optgroup');
+      optgroup.label = grupo;
+
+      for (const habilidade of habilidades) {
+        const opt = el('option', habilidade.nome);
+        opt.value = habilidade.id_tag;
+        optgroup.append(opt);
+      }
+
+      skillSelect.append(optgroup);
     }
     for (const f of formationsCatalog) {
       const opt = el('option', `${f.nome_curso} — ${f.tipo}`);

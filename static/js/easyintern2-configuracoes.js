@@ -312,7 +312,7 @@
                 '/api/social/meu-perfil/visibilidade'
             );
 
-            publico.checked = dados.perfil_publico;
+            publico.value = String(Boolean(dados.perfil_publico));
 
             $('privacidade-feedback').textContent = '';
 
@@ -333,7 +333,7 @@
             await api('/api/social/meu-perfil/visibilidade', {
                 method: 'PATCH',
                 body: JSON.stringify({
-                    perfil_publico: publico.checked
+                    perfil_publico: publico.value === "true"
                 })
             });
 
