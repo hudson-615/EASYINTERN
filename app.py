@@ -189,3 +189,7 @@ app.include_router(assistente_router)
 
 from seguranca.limites_http import LimiteCorpoHTTP
 app.add_middleware(LimiteCorpoHTTP)
+
+
+from dashboard.acessibilidade_routes import router as acessibilidade_router
+app.include_router(acessibilidade_router)

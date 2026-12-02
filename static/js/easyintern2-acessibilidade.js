@@ -60,18 +60,46 @@
         const button=section.querySelector('[data-es-tab="acessibilidade"]');
         if(!button || button.disabled) return;
         observer.disconnect();
-        requestAnimationFrame(()=>{ if(section.classList.contains('active')) {button.click(); message('Preferências salvas neste navegador.');} });
+        requestAnimationFrame(()=>{ if(section.classList.contains('active')) {button.click(); message('Preferências aplicadas neste navegador.');} });
       }
       observer.observe(section,{attributes:true,attributeFilter:['class']});
       setTimeout(()=>observer.disconnect(),15000);
       reopen();
     }
-    function save(){apply(); try{localStorage.setItem(key,JSON.stringify(prefs)); message('Preferências salvas neste navegador.');}catch(e){message('Preferências aplicadas apenas nesta página.');} }
-    sync(); loadLibras(); restorePanel();
+    let revision=0;
+    let queue=Promise.resolve();
+    const endpoint='/dashboard/api/acessibilidade';
+    function cache(){try{localStorage.setItem(key,JSON.stringify(prefs));}catch(e){}}
+    function save(){
+      apply(); cache(); revision++;
+      const snapshot={...prefs};
+      message('Salvando preferencias...');
+      queue=queue.catch(()=>{}).then(async()=>{
+        if(typeof apiFetch!=='function') throw new Error('API indisponivel');
+        await apiFetch(endpoint,snapshot,'PUT');
+        message('Preferencias salvas na conta.');
+      }).catch(()=>{message('Preferencias locais aplicadas; sincronizacao indisponivel.');});
+      return queue;
+    }
+    async function restoreAccount(){
+      const initial=revision;
+      try{
+        if(typeof apiFetch!=='function') return;
+        const data=await apiFetch(endpoint);
+        if(revision!==initial || !data || !('preferencias' in data)) return;
+        if(data.preferencias){
+          const wasLibras=prefs.libras;
+          prefs={...defaults,...data.preferencias}; cache(); apply(); sync(); loadLibras();
+          if(wasLibras && !prefs.libras && document.getElementById('ei-vlibras-script')) reloadKeepingPanel();
+          else message('Preferencias sincronizadas com a conta.');
+        }else{await save();}
+      }catch(e){message('Preferencias locais aplicadas; sincronizacao indisponivel.');}
+    }
+    sync(); loadLibras(); restorePanel(); restoreAccount();
     for(const k of ['size','colors','contrast','motion','libras']) $(k).addEventListener('change',()=>{
-      const el=$(k); prefs[k]=el.type==='checkbox'?el.checked:el.value; save();
-      if(k==='libras'){if(prefs.libras) loadLibras(); else if(document.getElementById('ei-vlibras-script')) reloadKeepingPanel();}
+      const el=$(k); prefs[k]=el.type==='checkbox'?el.checked:el.value; const pending=save();
+      if(k==='libras'){if(prefs.libras) loadLibras(); else if(document.getElementById('ei-vlibras-script')) pending.then(reloadKeepingPanel);}
     });
-    $('reset').addEventListener('click',()=>{const reload=!!document.getElementById('ei-vlibras-script'); prefs={...defaults}; sync(); save(); if(reload) reloadKeepingPanel();});
+    $('reset').addEventListener('click',()=>{const reload=!!document.getElementById('ei-vlibras-script'); prefs={...defaults}; sync(); const pending=save(); if(reload) pending.then(reloadKeepingPanel);});
   });
 })();
