@@ -1,5 +1,6 @@
 
 import json
+from fastapi.responses import StreamingResponse
 from ia import protecao_ia
 from typing import Literal
 from contextlib import closing
@@ -50,6 +51,10 @@ def conversar(
     dados: PerguntaIA,
     token: dict = Depends(obter_usuario_autenticado),
 ):
+    return _conversar(dados, token)
+
+
+def _conversar(dados, token, streaming=False):
     pergunta = dados.mensagem.strip()
 
     if not pergunta:
@@ -226,6 +231,74 @@ def conversar(
         default=str,
     )
 
+    if streaming:
+        def gerar():
+            try:
+                with protecao_ia.controle_ia.reservar(token["sub"]), protecao_ia.reservar_ollama_global():
+                    cliente = ollama.Client(timeout=120.0)
+                    fluxo = cliente.chat(
+                        model=MODELO_IA,
+                        keep_alive="30m",
+                        stream=True,
+                        messages=[
+                            {"role": "system", "content": sistema},
+                            {"role": "user", "content": entrada},
+                        ],
+                        options={
+                            "temperature": 0.1,
+                            "num_predict": 350 if dados.id_candidatura is not None else 180,
+                            "num_thread": 6,
+                        },
+                    )
+                    try:
+                        recebeu_texto = False
+                        for parte in fluxo:
+                            texto = parte["message"]["content"]
+                            if texto:
+                                recebeu_texto = True
+                                yield json.dumps(
+                                    {"texto": texto},
+                                    ensure_ascii=False
+                                ) + "\n"
+
+                        if not recebeu_texto:
+                            raise ValueError("Resposta vazia.")
+
+                        yield json.dumps({
+                            "fim": True,
+                            "match_score": contexto.get("match_score"),
+                            "requisitos_atendidos": contexto.get(
+                                "requisitos_atendidos", []
+                            ),
+                            "requisitos_nao_identificados": contexto.get(
+                                "requisitos_nao_identificados", []
+                            ),
+                            "feedback_recrutador": contexto.get(
+                                "candidatura", {}
+                            ).get("feedback_recrutador"),
+                        }, ensure_ascii=False) + "\n"
+                    finally:
+                        fechar = getattr(fluxo, "close", None)
+                        if fechar:
+                            fechar()
+
+            except LimiteIA as exc:
+                yield json.dumps(
+                    {"erro": str(exc), "status": 429},
+                    ensure_ascii=False
+                ) + "\n"
+            except Exception:
+                yield json.dumps({
+                    "erro": "Assistente temporariamente indisponivel.",
+                    "status": 503
+                }) + "\n"
+
+        return StreamingResponse(
+            gerar(),
+            media_type="application/x-ndjson",
+            headers={"Cache-Control": "no-store"}
+        )
+
     try:
         resposta = inferir(
             ollama.Client(timeout=120.0),
@@ -281,6 +354,11 @@ def feedback_personalizado(
     id_candidatura: int,
     token: dict = Depends(obter_usuario_autenticado),
 ):
+    resultado = _feedback(id_candidatura, token)
+    return resultado
+
+
+def _feedback(id_candidatura, token, streaming=False):
     if id_candidatura <= 0:
         raise HTTPException(422, "Candidatura invalida.")
 
@@ -296,13 +374,17 @@ def feedback_personalizado(
         "Nao invente qualificacoes ou experiencias."
     )
 
-    resultado = conversar(
+    resultado = _conversar(
         PerguntaIA(
             mensagem=pergunta,
             id_candidatura=id_candidatura,
         ),
         token,
+        streaming=streaming,
     )
+
+    if streaming:
+        return resultado
 
     atendidos = resultado["requisitos_atendidos"]
     lacunas = resultado["requisitos_nao_identificados"]
@@ -327,3 +409,19 @@ def feedback_personalizado(
     )
 
     return resultado
+
+
+@router.post("/chat/stream")
+def conversar_stream(
+    dados: PerguntaIA,
+    token: dict = Depends(obter_usuario_autenticado),
+):
+    return _conversar(dados, token, streaming=True)
+
+
+@router.post("/feedback/{id_candidatura}/stream")
+def feedback_stream(
+    id_candidatura: int,
+    token: dict = Depends(obter_usuario_autenticado),
+):
+    return _feedback(id_candidatura, token, streaming=True)

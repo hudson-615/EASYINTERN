@@ -1,0 +1,205 @@
+import json
+
+import pytest
+
+from unittest.mock import MagicMock, patch
+from fastapi import HTTPException
+from fastapi.responses import StreamingResponse
+
+from ia import protecao_ia
+from ia.assistente_routes import PerguntaIA, conversar_stream
+
+BASE = "ia.assistente_routes"
+TOKEN = {"sub": "18"}
+
+
+@pytest.fixture
+def ambiente(monkeypatch):
+    controle = protecao_ia.ControleIA()
+
+    monkeypatch.setattr(
+        protecao_ia, "controle_ia", controle
+    )
+
+    conn = MagicMock()
+    conn.cursor.return_value.fetchall.return_value = []
+
+    with (
+        patch(BASE + ".conectar", return_value=conn),
+        patch(BASE + "._candidato_autorizado", return_value=7),
+        patch(BASE + ".montar_perfil_candidato", return_value="Python"),
+        patch(BASE + ".ollama.Client") as cliente,
+    ):
+        yield controle, cliente
+
+
+def consumir(resposta):
+    import asyncio
+
+    async def executar():
+        partes = []
+
+        async for parte in resposta.body_iterator:
+            partes.append(parte)
+
+        return [
+            json.loads(linha)
+            for linha in "".join(partes).splitlines()
+            if linha.strip()
+        ]
+
+    return asyncio.run(executar())
+
+
+def test_saudacao_sem_ollama(ambiente):
+    _, cliente = ambiente
+
+    resposta = conversar_stream(
+        PerguntaIA(mensagem="Olá"),
+        TOKEN
+    )
+
+    assert resposta["origem"] == "local"
+    cliente.assert_not_called()
+
+
+def test_streaming_completo(ambiente):
+    controle, cliente = ambiente
+
+    cliente.return_value.chat.return_value = iter([
+        {"message": {"content": "Estude "}},
+        {"message": {"content": "Python."}},
+    ])
+
+    resposta = conversar_stream(
+        PerguntaIA(mensagem="Como melhorar meu perfil?"),
+        TOKEN
+    )
+
+    assert isinstance(resposta, StreamingResponse)
+
+    partes = consumir(resposta)
+
+    assert partes == [
+        {"texto": "Estude "},
+        {"texto": "Python."},
+        {
+            "fim": True,
+            "match_score": None,
+            "requisitos_atendidos": [],
+            "requisitos_nao_identificados": [],
+            "feedback_recrutador": None,
+        }
+    ]
+
+    assert cliente.return_value.chat.call_args.kwargs["stream"]
+
+    with controle.reservar():
+        pass
+
+
+def test_streaming_erro_libera_recurso(ambiente):
+    controle, cliente = ambiente
+
+    def fluxo():
+        yield {"message": {"content": "Inicio"}}
+        raise RuntimeError("Offline")
+
+    cliente.return_value.chat.return_value = fluxo()
+
+    resposta = conversar_stream(
+        PerguntaIA(mensagem="Como melhorar meu perfil?"),
+        TOKEN
+    )
+
+    partes = consumir(resposta)
+
+    assert partes[-1]["status"] == 503
+
+    with controle.reservar():
+        pass
+
+
+def test_streaming_respeita_rate_limit(ambiente):
+    controle, cliente = ambiente
+
+    for _ in range(5):
+        controle.registrar("18")
+
+    resposta = conversar_stream(
+        PerguntaIA(mensagem="Como melhorar meu perfil?"),
+        TOKEN
+    )
+
+    partes = consumir(resposta)
+
+    assert partes[-1]["status"] == 429
+    cliente.assert_not_called()
+
+
+def test_streaming_respeita_concorrencia(ambiente):
+    controle, cliente = ambiente
+
+    with controle.reservar():
+        resposta = conversar_stream(
+            PerguntaIA(mensagem="Como melhorar meu perfil?"),
+            TOKEN
+        )
+
+        partes = consumir(resposta)
+
+    assert partes[-1]["status"] == 429
+    cliente.assert_not_called()
+
+
+def test_streaming_bloqueia_candidatura_alheia(ambiente):
+    with patch(BASE + ".conectar") as conectar:
+        conectar.return_value.cursor.return_value.fetchone.return_value = None
+
+        with pytest.raises(HTTPException) as erro:
+            conversar_stream(
+                PerguntaIA(
+                    mensagem="Analise esta vaga",
+                    id_candidatura=999
+                ),
+                TOKEN
+            )
+
+        assert erro.value.status_code == 404
+
+
+def test_feedback_streaming(ambiente):
+    from ia.assistente_routes import feedback_stream
+
+    controle, cliente = ambiente
+
+    cliente.return_value.chat.return_value = iter([
+        {"message": {"content": "Pontos fortes: Python."}},
+        {"message": {"content": " Sugestao: estude Git."}},
+    ])
+
+    with (
+        patch(BASE + ".conectar") as conectar,
+        patch(BASE + ".montar_perfil_vaga", return_value="Python"),
+        patch(
+            BASE + ".obter_habilidades_para_score",
+            return_value=({1}, [{"id_tag": 1, "nome": "Python"}])
+        ),
+        patch(BASE + ".calcular_score_ponderado", return_value=100),
+    ):
+        cur = conectar.return_value.cursor.return_value
+        cur.fetchall.return_value = []
+        cur.fetchone.return_value = {
+            "id_vaga": 1,
+            "status": "Pendente",
+            "feedback_recrutador": None,
+        }
+
+        partes = consumir(feedback_stream(6, TOKEN))
+
+    assert partes[-1]["fim"] is True
+    assert partes[-1]["match_score"] == 100
+    assert partes[-1]["requisitos_atendidos"] == ["Python"]
+
+    with controle.reservar():
+        pass
