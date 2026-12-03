@@ -81,9 +81,53 @@ class ControleIA:
 controle_ia = ControleIA()
 
 
+
+@contextmanager
+def reservar_ollama_global():
+    """Coordena inferencias interativas com o worker Match."""
+
+    if os.getenv(
+        "IA_BLOQUEIO_GLOBAL", "false"
+    ).strip().lower() != "true":
+        yield
+        return
+
+    from database.connection import conectar
+    from contextlib import closing
+
+    chave = "easyintern:avaliacao:global"
+
+    with closing(conectar()) as conn:
+        with closing(conn.cursor(dictionary=True)) as cursor:
+            cursor.execute(
+                "SELECT GET_LOCK(%s, 0) AS adquirido",
+                (chave,)
+            )
+
+            registro = cursor.fetchone()
+
+            if not registro or registro["adquirido"] != 1:
+                raise LimiteIA(
+                    "IA ocupada. Tente novamente em instantes."
+                )
+
+            try:
+                yield
+            finally:
+                cursor.execute(
+                    "SELECT RELEASE_LOCK(%s) AS liberado",
+                    (chave,)
+                )
+                cursor.fetchone()
+
+
 def inferir(cliente, usuario=None, **kwargs):
     with controle_ia.reservar(usuario):
-        return cliente.chat(**kwargs)
+        if usuario is None:
+            return cliente.chat(**kwargs)
+
+        with reservar_ollama_global():
+            return cliente.chat(**kwargs)
 
 
 def minimizar_texto(valor, limite=2000):

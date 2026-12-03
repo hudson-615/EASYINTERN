@@ -25,11 +25,119 @@ document.getElementById('ei-ai-close').addEventListener('click',()=>toggle(false
 panel.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false);});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-candidatura]');if(!b||send.disabled)return;mudarContexto(Number(b.dataset.aiCandidatura));input.value='Como posso melhorar minha compatibilidade com esta vaga?';toggle(true);});
 document.querySelectorAll('#ei-ai-suggestions button').forEach(b=>b.addEventListener('click',()=>{input.value=b.textContent;input.focus();}));
+
+async function consultarStream(body, atualizar, url=endpoint+'/stream') {
+    const token = getToken();
+
+    const resposta = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json',
+            'Accept': 'application/x-ndjson, application/json'
+        },
+        body: JSON.stringify(body)
+    });
+
+    if (!resposta.ok) {
+        throw new Error('Consulta indisponível.');
+    }
+
+    const tipo = resposta.headers.get('content-type') || '';
+
+    if (tipo.includes('application/json')) {
+        const data = await resposta.json();
+        if (typeof data.resposta !== 'string') {
+            throw new Error('Resposta inválida.');
+        }
+        atualizar(data.resposta);
+        return data;
+    }
+
+    if (!resposta.body) {
+        throw new Error('Streaming indisponível.');
+    }
+
+    const reader = resposta.body.getReader();
+    const decoder = new TextDecoder();
+
+    let buffer = '';
+    let texto = '';
+    let terminou = false;
+    let metadados = {};
+
+    function processar(linha) {
+        if (!linha.trim()) return;
+
+        const parte = JSON.parse(linha);
+
+        if (parte.erro) throw new Error(parte.erro);
+
+        if (typeof parte.texto === 'string') {
+            texto += parte.texto;
+            atualizar(texto);
+        }
+
+        if (parte.fim) { terminou = true; metadados = parte; }
+    }
+
+    try {
+        while (true) {
+            const resultado = await reader.read();
+
+            if (resultado.done) break;
+
+            buffer += decoder.decode(
+                resultado.value,
+                {stream: true}
+            );
+
+            const linhas = buffer.split('\n');
+            buffer = linhas.pop();
+
+            for (const linha of linhas) {
+                processar(linha);
+            }
+        }
+
+        buffer += decoder.decode();
+        if (buffer.trim()) processar(buffer);
+
+        if (!terminou || !texto.trim()) {
+            throw new Error('Resposta incompleta.');
+        }
+
+        return {...metadados, resposta: texto};
+
+    } finally {
+        await reader.cancel().catch(() => {});
+        reader.releaseLock();
+    }
+}
+
 send.disabled=!endpoint;
 document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.preventDefault();if(!endpoint||send.disabled)return;const pergunta=input.value.trim();if(!pergunta)return;send.disabled=true;
     append(pergunta,'user');
     status.textContent='Eazy está preparando sua resposta...';
-    try{const data=await apiFetch(endpoint,{mensagem:pergunta,id_candidatura:candidaturaId,historico},'POST');if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');append(data.resposta,'assistant');
+    try{const balao=document.createElement('p');
+    balao.dataset.role='assistant';
+    balao.textContent='Preparando resposta...';
+    log.append(balao);
+    let data;
+    try {
+        data=await consultarStream(
+            {mensagem:pergunta,id_candidatura:candidaturaId,historico},
+            texto=>{
+                balao.textContent=texto;
+                const scroll=document.getElementById('ei-ai-scroll');
+                scroll.scrollTop=scroll.scrollHeight;
+                status.textContent='Eazy está respondendo...';
+            }
+        );
+    } catch (erro) {
+        balao.textContent='Resposta interrompida. Tente novamente.';
+        throw erro;
+    }if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');balao.textContent=data.resposta;
     registrarHistorico('user',pergunta);
     registrarHistorico('assistant',data.resposta);if(input.value.trim()===pergunta)input.value='';status.textContent='Respostas de IA podem conter erros.';}catch{status.textContent='Não foi possível consultar a IA. Tente novamente.';}finally{send.disabled=false;}});
 
@@ -47,31 +155,39 @@ document.addEventListener('click', async e => {
     status.textContent = 'Gerando feedback personalizado...';
 
     try {
-        const data = await apiFetch(
-            '/dashboard/api/candidato/ia/feedback/' + id,
-            {},
-            'POST'
-        );
-
-        if (typeof data?.resposta !== 'string') {
-            throw new Error('Resposta invalida');
-        }
-
         append('Feedback personalizado da IA', 'user');
-        const resumo = data.resumo_objetivo;
 
-        if (resumo) {
-            append([
-                'RESULTADO OBJETIVO',
-                'Match: ' + (resumo.match ?? 'Indisponivel'),
-                'Atendidos: ' + (resumo.atendidos.join(', ') || 'Nenhum'),
-                'Lacunas: ' + (resumo.lacunas.join(', ') || 'Nenhuma'),
-                resumo.mensagem
-            ].join('\n'), 'assistant');
+        const balao = document.createElement('p');
+        balao.dataset.role = 'assistant';
+        balao.textContent = 'Preparando análise...';
+        log.append(balao);
+
+        let data;
+
+        try {
+            data = await consultarStream(
+                {},
+                texto => {
+                    balao.textContent = texto;
+                    status.textContent = 'Gerando feedback...';
+                    const scroll = document.getElementById('ei-ai-scroll');
+                    scroll.scrollTop = scroll.scrollHeight;
+                },
+                '/dashboard/api/candidato/ia/feedback/' + id + '/stream'
+            );
+        } catch (erro) {
+            balao.textContent = 'Feedback interrompido. Tente novamente.';
+            throw erro;
         }
 
-        append('ORIENTACOES DA IA:', 'assistant');
-        append(data.resposta, 'assistant');
+        balao.textContent = data.resposta;
+
+        append([
+            'RESULTADO OBJETIVO',
+            'Match: ' + (data.match_score ?? 'Indisponível'),
+            'Atendidos: ' + ((data.requisitos_atendidos || []).join(', ') || 'Nenhum'),
+            'Lacunas: ' + ((data.requisitos_nao_identificados || []).join(', ') || 'Nenhuma')
+        ].join('\n'), 'assistant');
 
         if (data.feedback_recrutador) {
             append(
@@ -82,7 +198,7 @@ document.addEventListener('click', async e => {
         }
 
         status.textContent = data.aviso ||
-            'Analise orientativa da IA.';
+            'Análise orientativa da IA. Não representa justificativa oficial do recrutador.';
     } catch {
         status.textContent = 'Nao foi possivel gerar o feedback.';
     } finally {
