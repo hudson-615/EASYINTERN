@@ -1,5 +1,6 @@
 
 import json
+from ia import protecao_ia
 from typing import Literal
 from contextlib import closing
 
@@ -60,6 +61,58 @@ def conversar(
         with closing(conectar()) as conn:
             with closing(conn.cursor(dictionary=True)) as cur:
                 candidato = _candidato_autorizado(cur, token)
+
+                saudacao = " ".join(
+                    pergunta.casefold().strip(" !?.,").split()
+                )
+
+                respostas_locais = {
+                    chave: (
+                        "Olá! Sou o Eazy, seu assistente profissional. "
+                        "Posso ajudar com currículos, vagas, habilidades "
+                        "e entrevistas. Como posso ajudar?"
+                    )
+                    for chave in (
+                        "oi", "ola", "olá", "opa", "e ai", "e aí",
+                        "bom dia", "boa tarde", "boa noite"
+                    )
+                }
+
+                for chave in (
+                    "quem e voce", "quem é você",
+                    "qual sua funcao", "qual sua função",
+                    "qual é a sua função", "o que voce faz",
+                    "o que você faz"
+                ):
+                    respostas_locais[chave] = (
+                        "Sou o Eazy, assistente profissional do EasyIntern. "
+                        "Ajudo você a melhorar seu perfil, currículo, "
+                        "compatibilidade com vagas e preparação "
+                        "para entrevistas."
+                    )
+
+                if (
+                    dados.id_candidatura is None
+                    and saudacao in respostas_locais
+                ):
+                    try:
+                        with protecao_ia.controle_ia.reservar(
+                            token["sub"]
+                        ):
+                            return {
+                                "resposta": respostas_locais[saudacao],
+                                "origem": "local",
+                                "match_score": None,
+                                "requisitos_atendidos": [],
+                                "requisitos_nao_identificados": [],
+                                "feedback_recrutador": None,
+                            }
+                    except LimiteIA as exc:
+                        raise HTTPException(
+                            429,
+                            str(exc),
+                            headers={"Retry-After": "60"},
+                        ) from exc
 
                 if dados.id_candidatura is not None:
                     cur.execute(
@@ -131,7 +184,7 @@ def conversar(
         "Voce e Eazy, assistente profissional do EasyIntern. "
         "Responda em portugues brasileiro. "
         "Seja direto e evite repeticoes. "
-        "Para perguntas simples, responda brevemente. "
+        "Para perguntas simples, responda em uma a tres frases. "
         "Em feedbacks personalizados, preserve todas as secoes solicitadas. "
         "Use frases curtas e no maximo 180 palavras. "
         "Ajude com vagas, curriculo, habilidades e entrevistas. "
@@ -162,11 +215,14 @@ def conversar(
             "historico": [
                 {
                     "papel": m.papel,
-                    "texto": minimizar_texto(m.texto),
+                    "texto": minimizar_texto(
+                        m.texto, 1000
+                    ),
                 } for m in dados.historico
             ],
         },
         ensure_ascii=False,
+        separators=(",", ":"),
         default=str,
     )
 
@@ -182,7 +238,7 @@ def conversar(
             ],
             options={
                 "temperature": 0.1,
-                "num_predict": 350,
+                "num_predict": 350 if dados.id_candidatura is not None else 180,
                 "num_thread": 6,
             },
         )

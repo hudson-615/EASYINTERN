@@ -76,6 +76,6 @@ def test_chat_ollama_indisponivel():
         cliente.return_value.chat.side_effect = RuntimeError("Offline")
 
         with pytest.raises(HTTPException) as erro:
-            conversar(PerguntaIA(mensagem="Ola"), TOKEN)
+            conversar(PerguntaIA(mensagem="Como melhorar meu curriculo?"), TOKEN)
 
     assert erro.value.status_code == 503

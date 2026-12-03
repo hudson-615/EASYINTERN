@@ -26,10 +26,12 @@ panel.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false);});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-candidatura]');if(!b||send.disabled)return;mudarContexto(Number(b.dataset.aiCandidatura));input.value='Como posso melhorar minha compatibilidade com esta vaga?';toggle(true);});
 document.querySelectorAll('#ei-ai-suggestions button').forEach(b=>b.addEventListener('click',()=>{input.value=b.textContent;input.focus();}));
 send.disabled=!endpoint;
-document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.preventDefault();if(!endpoint||send.disabled)return;const pergunta=input.value.trim();if(!pergunta)return;send.disabled=true;status.textContent='Consultando a IA...';try{const data=await apiFetch(endpoint,{mensagem:pergunta,id_candidatura:candidaturaId,historico},'POST');if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');append(pergunta,'user');
-    append(data.resposta,'assistant');
+document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.preventDefault();if(!endpoint||send.disabled)return;const pergunta=input.value.trim();if(!pergunta)return;send.disabled=true;
+    append(pergunta,'user');
+    status.textContent='Eazy está preparando sua resposta...';
+    try{const data=await apiFetch(endpoint,{mensagem:pergunta,id_candidatura:candidaturaId,historico},'POST');if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');append(data.resposta,'assistant');
     registrarHistorico('user',pergunta);
-    registrarHistorico('assistant',data.resposta);input.value='';status.textContent='Respostas de IA podem conter erros.';}catch{status.textContent='Não foi possível consultar a IA. Tente novamente.';}finally{send.disabled=false;}});
+    registrarHistorico('assistant',data.resposta);if(input.value.trim()===pergunta)input.value='';status.textContent='Respostas de IA podem conter erros.';}catch{status.textContent='Não foi possível consultar a IA. Tente novamente.';}finally{send.disabled=false;}});
 
 document.addEventListener('click', async e => {
     const button = e.target.closest('[data-ai-feedback]');
