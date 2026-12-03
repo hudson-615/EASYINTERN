@@ -131,6 +131,8 @@ def conversar(
         "Voce e Eazy, assistente profissional do EasyIntern. "
         "Responda em portugues brasileiro. "
         "Seja direto e evite repeticoes. "
+        "Para perguntas simples, responda brevemente. "
+        "Em feedbacks personalizados, preserve todas as secoes solicitadas. "
         "Use frases curtas e no maximo 180 palavras. "
         "Ajude com vagas, curriculo, habilidades e entrevistas. "
         "Use somente os dados profissionais disponiveis. "
@@ -173,7 +175,7 @@ def conversar(
             ollama.Client(timeout=120.0),
             usuario=token["sub"],
             model=MODELO_IA,
-            keep_alive="5m",
+            keep_alive="30m",
             messages=[
                 {"role": "system", "content": sistema},
                 {"role": "user", "content": entrada},
@@ -181,6 +183,7 @@ def conversar(
             options={
                 "temperature": 0.1,
                 "num_predict": 350,
+                "num_thread": 6,
             },
         )
 
