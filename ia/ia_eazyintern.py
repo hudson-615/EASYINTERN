@@ -291,7 +291,8 @@ O veredito deve ser uma análise neutra, não "Aprovado" ou "Reprovado".
             ],
             "additionalProperties": False
         },
-        options={"temperature": 0.1},
+        keep_alive="30m",
+        options={"temperature": 0.1, "num_thread": 6},
     )
     return resposta["message"]["content"]
 
