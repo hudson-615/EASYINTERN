@@ -5131,19 +5131,19 @@ async function init() {
       <form method="dialog">
         <div class="ei2-logout-icon" aria-hidden="true"><i class="bi bi-box-arrow-left"></i></div>
         <h2 id="ei2-leave-title">Deseja sair do painel?</h2>
-        <p id="ei2-leave-description">Sua conta continuará conectada. Você poderá retornar ao EasyIntern quando quiser.</p>
+        <p id="ei2-leave-description">Sua sessão será encerrada e você precisará entrar novamente para acessar sua conta.</p>
         <div class="ei2-logout-actions">
           <button type="submit" value="cancel" autofocus>Permanecer</button>
           <button type="submit" value="logout">Sair do painel</button>
         </div>
       </form>`;
     document.body.appendChild(dialog);
-    dialog.addEventListener('close', () => {
+    dialog.addEventListener('close', async () => {
       const sair = dialog.returnValue === 'logout';
       dialog.remove();
 
       if (sair) {
-        location.replace('/');
+        await encerrarSessaoSegura();
       } else {
         focoAnterior?.focus();
       }

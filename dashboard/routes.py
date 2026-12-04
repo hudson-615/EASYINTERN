@@ -725,7 +725,12 @@ def _consultar_vagas_candidato(
         if uf:
             condicoes.append("v.uf = %s")
             parametros.append(uf.strip().upper())
-        if modalidades_selecionadas:
+        if len(modalidades_selecionadas) == 1:
+            condicoes.append("v.modalidade = %s")
+            parametros.append(
+                modalidades[modalidades_selecionadas[0]]
+            )
+        elif modalidades_selecionadas:
             placeholders = ", ".join(["%s"] * len(modalidades_selecionadas))
             condicoes.append(f"v.modalidade IN ({placeholders})")
             parametros.extend(
