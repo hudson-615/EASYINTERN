@@ -1886,6 +1886,12 @@ function renderVagasRec(filtro = 'todos') {
           color:var(--text-muted);
           line-height:1.6;
           margin:8px 0;
+          display:-webkit-box;
+          -webkit-box-orient:vertical;
+          -webkit-line-clamp:3;
+          overflow:hidden;
+          overflow-wrap:anywhere;
+          text-overflow:ellipsis;
         ">
           ${escHtml(vaga.descricao)}
         </p>
