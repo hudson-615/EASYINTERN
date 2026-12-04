@@ -1,0 +1,366 @@
+
+/* EasyIntern - Redesign das candidaturas */
+
+#candidaturas-grid .cand-card {
+    gap: 14px;
+}
+
+#candidaturas-grid .murilo-processo,
+#candidaturas-grid .murilo-analise {
+    background: var(--ei-card, var(--ei-surface));
+    border: 1px solid var(--ei-border);
+    border-radius: 16px;
+    padding: 16px;
+    min-width: 0;
+    box-shadow: 0 3px 12px #00000005;
+}
+
+#candidaturas-grid :is(.murilo-processo,.murilo-analise) summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    list-style: none;
+    font-size: .875rem;
+    font-weight: 700;
+    color: var(--ei-text);
+}
+
+#candidaturas-grid summary::-webkit-details-marker {
+    display: none;
+}
+
+#candidaturas-grid :is(.murilo-processo,.murilo-analise) summary > i {
+    color: var(--ei-highlight, #8644df);
+    font-size: 1.1rem;
+}
+
+#candidaturas-grid :is(.murilo-processo,.murilo-analise) summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+
+#candidaturas-grid details[open] summary::after {
+    transform: rotate(225deg);
+}
+
+#candidaturas-grid .murilo-match-resumo {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+}
+
+#candidaturas-grid .murilo-match-circulo {
+    width: 106px;
+    height: 106px;
+    flex: 0 0 106px;
+    border-radius: 50%;
+    padding: 7px;
+    background: conic-gradient(
+        #9144e8 var(--match-progress),
+        var(--ei-border) 0
+    );
+}
+
+#candidaturas-grid .murilo-match-centro {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ei-card, var(--ei-surface));
+}
+
+#candidaturas-grid .murilo-match-centro strong {
+    color: var(--ei-highlight, #7938cb);
+    font-size: 1.65rem;
+    margin: 0;
+    line-height: 1.15;
+}
+
+#candidaturas-grid .murilo-match-centro small {
+    font-size: .6rem;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+#candidaturas-grid .murilo-match-texto {
+    flex: 1;
+    min-width: 0;
+}
+
+#candidaturas-grid .murilo-match-texto strong {
+    color: var(--ei-highlight, #7938cb);
+    font-size: 1rem;
+}
+
+#candidaturas-grid .murilo-match-texto p,
+#candidaturas-grid .murilo-match-detalhe p {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 6px 0 0;
+    color: var(--ei-muted);
+    font-size: .8rem;
+    line-height: 1.6;
+}
+
+#candidaturas-grid .murilo-match-detalhe {
+    padding: 12px 0;
+    border-top: 1px solid var(--ei-border);
+}
+
+#candidaturas-grid .murilo-match-pendente {
+    margin: 14px 0;
+    background: transparent;
+    border: 0;
+    color: var(--ei-muted);
+}
+
+#candidaturas-grid .murilo-ai-acoes {
+    display: grid;
+    gap: 9px;
+    padding-top: 15px;
+}
+
+#candidaturas-grid .murilo-ai-acoes .ei-ai-action {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 12px;
+    min-height: 42px;
+    width: 100%;
+    border-radius: 10px;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+#candidaturas-grid .murilo-ai-acoes .murilo-ai-primario {
+    background: linear-gradient(120deg,#8541df,#6928c0);
+    color: white;
+    border: 1px solid transparent;
+}
+
+#candidaturas-grid .murilo-ai-acoes .murilo-ai-secundario {
+    background: transparent;
+    color: var(--ei-highlight,#7938cb);
+    border: 1px solid var(--ei-border);
+    box-shadow: none;
+}
+
+#candidaturas-grid .murilo-ai-aviso {
+    display: flex;
+    gap: 7px;
+    align-items: flex-start;
+    margin-top: 14px;
+    color: var(--ei-muted);
+    font-size: .7rem;
+    line-height: 1.5;
+}
+
+#candidaturas-grid .murilo-processo-conteudo {
+    margin-top: 16px;
+    font-size: .8rem;
+    line-height: 1.6;
+}
+
+#candidaturas-grid .murilo-processo-conteudo ol,
+#candidaturas-grid .murilo-processo-conteudo ul {
+    list-style: none;
+    padding-left: 12px;
+    margin: 12px 0;
+}
+
+#candidaturas-grid .murilo-processo-conteudo li {
+    position: relative;
+    padding: 4px 0 14px 18px;
+    border-left: 2px solid var(--ei-border);
+}
+
+#candidaturas-grid .murilo-processo-conteudo li::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 9px;
+    width: 10px;
+    height: 10px;
+    background: #9144e8;
+    border-radius: 50%;
+}
+
+#candidaturas-grid .murilo-processo-conteudo li:last-child {
+    border-left-color: transparent;
+}
+
+@media (max-width: 480px) {
+    #candidaturas-grid .murilo-match-resumo {
+        gap: 12px;
+    }
+
+    #candidaturas-grid .murilo-match-circulo {
+        width: 88px;
+        height: 88px;
+        flex-basis: 88px;
+    }
+
+    #candidaturas-grid .murilo-match-centro strong {
+        font-size: 1.35rem;
+    }
+}
+
+
+/* MURILO - Acabamento dos cards */
+
+#candidaturas-grid {
+    align-items: start !important;
+}
+
+#candidaturas-grid .cand-card {
+    align-self: start;
+    height: auto !important;
+}
+
+#candidaturas-grid .cand-card > [data-match-candidato] {
+    background: transparent;
+    border: 1px solid var(--ei-border);
+    color: var(--ei-highlight);
+    font-size: .8rem;
+    font-weight: 600;
+    box-shadow: none;
+    min-height: 38px;
+}
+
+#candidaturas-grid .murilo-match-detalhe {
+    padding: 12px 0;
+}
+
+#candidaturas-grid .murilo-match-resumo {
+    padding: 16px 0;
+}
+
+#candidaturas-grid .murilo-ai-acoes {
+    padding-top: 10px;
+}
+
+#candidaturas-grid .murilo-ai-aviso {
+    font-size: .75rem;
+}
+
+
+/* MURILO - Timeline final */
+
+#candidaturas-grid .murilo-processo-conteudo ol,
+#candidaturas-grid .murilo-processo-conteudo ul {
+    padding: 0 0 0 8px;
+    margin: 16px 0;
+}
+
+#candidaturas-grid .murilo-processo-conteudo li {
+    position: relative;
+    padding: 2px 0 18px 24px !important;
+    margin: 0;
+    border-left: 2px solid var(--ei-border);
+    line-height: 1.6;
+}
+
+#candidaturas-grid .murilo-processo-conteudo li::before {
+    left: -6px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    box-shadow: 0 0 0 4px var(--ei-card);
+}
+
+#candidaturas-grid .murilo-processo-conteudo li:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0 !important;
+}
+
+#candidaturas-grid .murilo-processo-conteudo > p:first-child {
+    background: var(--ei-surface);
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-weight: 600;
+}
+
+#candidaturas-grid .murilo-match-resumo {
+    gap: 20px;
+    padding: 20px 0;
+}
+
+#candidaturas-grid .murilo-match-circulo {
+    box-sizing: border-box;
+}
+
+#candidaturas-grid .murilo-ai-acoes button:hover {
+    filter: brightness(1.08);
+}
+
+
+
+/* MURILO - Header search refinement */
+
+#ei2-home-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 7px 5px 12px;
+    border: 1px solid var(--ei-border);
+    border-radius: 10px;
+    background: var(--ei-card);
+    box-sizing: border-box;
+}
+
+#ei2-home-search:focus-within {
+    border-color: var(--ei-highlight, #9144e8);
+    box-shadow: 0 0 0 3px #9144e818;
+}
+
+#ei2-home-search #ei2-home-query,
+#ei2-home-search #ei2-home-query:focus,
+#ei2-home-search #ei2-home-query:focus-visible {
+    flex: 1;
+    min-width: 0;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent;
+    border-radius: 0;
+    margin: 0;
+    padding: 6px 0;
+    color: var(--ei-text);
+}
+
+#ei2-home-search > i {
+    flex-shrink: 0;
+    color: var(--ei-muted);
+    font-size: 1rem;
+}
+
+#ei2-home-search > button {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 7px 15px;
+    border-radius: 7px;
+    font-weight: 600;
+}
+
+#ei2-home-search > button:focus-visible {
+    outline: 2px solid var(--ei-highlight);
+    outline-offset: 3px;
+}
+
+html[data-ei-contrast] #ei2-home-search:focus-within {
+    outline: 2px solid var(--ei-text);
+    outline-offset: 2px;
+}

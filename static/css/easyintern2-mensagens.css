@@ -997,7 +997,7 @@ body[data-theme="dark"] #section-chat {
     padding: 25px 8px;
 }
 
-#section-chat #ec-notifications {
+#section-notificacoes #ec-notifications {
     background: var(--ec-card);
     border: 1px solid var(--ec-border);
     border-radius: 10px;
@@ -1435,7 +1435,7 @@ body[data-theme="dark"] #section-chat {
     display: none !important;
 }
 
-#section-chat #ec-notifications {
+#section-notificacoes #ec-notifications {
     max-width: 1150px;
     width: 100%;
     margin: 16px auto 0 !important;
@@ -1510,7 +1510,7 @@ body[data-theme="dark"] #section-chat {
 }
 
 @media (max-width: 600px) {
-    #section-chat #ec-notifications {
+    #section-notificacoes #ec-notifications {
         padding: 16px !important;
         margin-top: 16px !important;
     }
@@ -1528,3 +1528,67 @@ body[data-theme="dark"] #section-chat {
 #section-chat #chat-form[hidden],
 #section-chat .em-composer[hidden] { display: none !important; }
 #section-chat:has(#ec-notifications[hidden]) .ec-main-tabs { display: none; }
+
+
+/* MURILO - Independent notifications section */
+
+#section-chat .ec-main-tabs {
+    display: none !important;
+}
+
+#section-notificacoes #ec-notifications {
+    width: 100%;
+    max-width: 100%;
+    margin: 24px auto 0;
+    box-sizing: border-box;
+}
+
+#ei2-notification-panel[hidden] {
+    display: none !important;
+}
+
+
+
+/* MURILO - Notifications layout refinement */
+
+#section-notificacoes {
+    width: 100%;
+    max-width: 1440px;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 24px clamp(16px, 3vw, 32px);
+    box-sizing: border-box;
+}
+
+#section-notificacoes .em-heading {
+    margin: 0 0 28px;
+}
+
+#section-notificacoes #ec-notifications {
+    width: 100%;
+    max-width: 1160px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 24px;
+    box-sizing: border-box;
+    border-radius: 16px;
+}
+
+#section-notificacoes #ec-notifications > .es-row {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#section-notificacoes .ei2-notif-empty {
+    padding: 48px 16px;
+}
+
+@media (max-width: 600px) {
+    #section-notificacoes {
+        padding: 16px;
+    }
+
+    #section-notificacoes #ec-notifications {
+        padding: 16px;
+    }
+}

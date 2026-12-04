@@ -940,6 +940,7 @@ function navigateTo(secao, modoHistorico = 'push') {
     overview: 'Início',
     candidaturas: 'Minhas Candidaturas',
     chat: 'Mensagens',
+    notificacoes: 'Notifica\u00e7\u00f5es',
     recomendadas: 'Vagas Recomendadas',
     perfil:
       dashPanel === 'empresa'
@@ -1515,15 +1516,19 @@ function renderCandidaturas(filtro = 'todos') {
           ${scoreValido(match) ? 'Recalcular Match' : 'Calcular Match'}
         </button>
 
-        <details class="ei-ai-analysis"
+        <details class="ei-ai-analysis murilo-processo"
           data-historico-candidatura="${Number(candidatura.id)}">
 
-          <summary>Acompanhar etapas do processo</summary>
+          <summary>
+            <i class="bi bi-diagram-3" aria-hidden="true"></i>
+            Etapas do processo seletivo
+          </summary>
 
-          <div data-etapas-processo
+          <div class="murilo-processo-conteudo"
+               data-etapas-processo
                role="status"
                aria-live="polite">
-            Abra para consultar o historico.
+            Abra para consultar o histórico.
           </div>
 
         </details>
@@ -1537,29 +1542,78 @@ function renderCandidaturas(filtro = 'todos') {
           </div>
         ` : ''}
 
-        ${match.avaliado || match.veredicto ? `
-          <details class="ei-ai-analysis">
-            <summary><i class="bi bi-stars" aria-hidden="true"></i> Análise da IA</summary>
-            ${match.pontos_fortes ? `<strong>Pontos fortes</strong><p>${escHtml(match.pontos_fortes)}</p>` : ''}
-            ${match.pontos_atencao ? `<strong>O que melhorar</strong><p>${escHtml(match.pontos_atencao)}</p>` : ''}
-            ${match.veredicto ? `<strong>Compatibilidade com a vaga</strong><p>${escHtml(match.veredicto)}</p>` : ''}
-            <small>Análise estimada pela IA, não representa uma decisão ou justificativa oficial da empresa.</small>
-            <button type="button" class="ei-ai-action" data-ai-candidatura="${Number(candidatura.id)}">Conversar com a IA</button>
-            <button type="button" class="ei-ai-action"
+        <details class="ei-ai-analysis murilo-analise">
+          <summary>
+            <i class="bi bi-stars" aria-hidden="true"></i>
+            Análise de compatibilidade
+          </summary>
+
+          ${(() => {
+            const percentual = Number(match.score ?? match.pontuacao ?? match.percentual);
+            const valido = scoreValido(match) && Number.isFinite(percentual)
+              && percentual >= 0 && percentual <= 100;
+
+            return valido ? `
+              <div class="murilo-match-resumo">
+                <div class="murilo-match-circulo"
+                     style="--match-progress:${percentual}%">
+                  <div class="murilo-match-centro">
+                    <strong>${Math.round(percentual)}%</strong>
+                    <small>MATCH</small>
+                  </div>
+                </div>
+
+                <div class="murilo-match-texto">
+                  <strong>${percentual >= 80
+                    ? 'Alta compatibilidade'
+                    : percentual >= 50
+                    ? 'Compatibilidade moderada'
+                    : 'Compatibilidade baixa'}</strong>
+                  <p>Alinhamento do seu perfil com os requisitos da vaga.</p>
+                </div>
+              </div>
+            ` : `<p class="murilo-match-pendente">Consulte ou calcule a compatibilidade com esta oportunidade.</p>`;
+          })()}
+
+          ${match.pontos_fortes ? `
+            <div class="murilo-match-detalhe">
+              <strong><i class="bi bi-check-circle"></i> Pontos fortes</strong>
+              <p>${escHtml(match.pontos_fortes)}</p>
+            </div>` : ''}
+
+          ${match.pontos_atencao ? `
+            <div class="murilo-match-detalhe">
+              <strong><i class="bi bi-lightbulb"></i> O que melhorar</strong>
+              <p>${escHtml(match.pontos_atencao)}</p>
+            </div>` : ''}
+
+          ${match.veredicto ? `
+            <div class="murilo-match-detalhe">
+              <strong>Resumo da avaliação</strong>
+              <p>${escHtml(match.veredicto)}</p>
+            </div>` : ''}
+
+          <div class="murilo-ai-acoes">
+            <button type="button"
+              class="ei-ai-action murilo-ai-primario"
               data-ai-feedback="${Number(candidatura.id)}">
+              <i class="bi bi-stars" aria-hidden="true"></i>
               Gerar feedback personalizado
             </button>
-          </details>` : `<p class="ei-ai-pending">Avalia&ccedil;&atilde;o ainda indispon&iacute;vel.</p>
-          <button type="button"
-            class="ei-ai-action"
-            data-ai-candidatura="${Number(candidatura.id)}">
-            Conversar com Eazy
-          </button>
-          <button type="button"
-            class="ei-ai-action"
-            data-ai-feedback="${Number(candidatura.id)}">
-            Gerar feedback personalizado
-          </button>`}
+
+            <button type="button"
+              class="ei-ai-action murilo-ai-secundario"
+              data-ai-candidatura="${Number(candidatura.id)}">
+              <i class="bi bi-chat-dots" aria-hidden="true"></i>
+              Conversar com Eazy
+            </button>
+          </div>
+
+          <small class="murilo-ai-aviso">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            A compatibilidade é informativa e não determina a aprovação no processo seletivo.
+          </small>
+        </details>
 
       </div>
     `;
@@ -1752,8 +1806,18 @@ function recSetupLocalizacao(form) {
 }
 
 function recModalidade() {
-  const atual = document.querySelector('.filter-btn[data-rec-filter].active');
-  return atual?.dataset.recFilter === 'todos' ? '' : (atual?.dataset.recFilter || '');
+  return Array.from(
+    document.querySelectorAll('.filter-btn[data-rec-filter].active')
+  )
+    .map(botao => botao.dataset.recFilter)
+    .filter(valor => valor !== 'todos')
+    .join(',');
+}
+
+function recSincronizarModalidades() {
+  document.querySelectorAll('.filter-btn[data-rec-filter]').forEach(botao => {
+    botao.setAttribute('aria-pressed', String(botao.classList.contains('active')));
+  });
 }
 function recSetupBusca() {
   if (recSearchState.iniciado) return;
@@ -1776,6 +1840,7 @@ function recSetupBusca() {
     form.reset();
     recLimparLocalizacao();
     document.querySelectorAll('.filter-btn[data-rec-filter]').forEach(btn => btn.classList.toggle('active', btn.dataset.recFilter === 'todos'));
+    recSincronizarModalidades();
     recSearchState.pagina = 1; loadVagasRecomendadas();
   });
   document.getElementById('rec-anterior')?.addEventListener('click', () => {
@@ -4320,18 +4385,36 @@ function initFilters() {
     .querySelectorAll('.filter-btn[data-rec-filter]')
     .forEach(botao => {
       botao.addEventListener('click', () => {
-        document
-          .querySelectorAll('.filter-btn[data-rec-filter]')
-          .forEach(item => {
-            item.classList.remove('active');
-          });
+        const botoes = Array.from(
+          document.querySelectorAll('.filter-btn[data-rec-filter]')
+        );
 
-        botao.classList.add('active');
+        const todos = botoes.find(item => item.dataset.recFilter === 'todos');
 
+        if (botao.dataset.recFilter === 'todos') {
+          botoes.forEach(item => item.classList.remove('active'));
+          todos.classList.add('active');
+        } else {
+          todos.classList.remove('active');
+          botao.classList.toggle('active');
+
+          const selecionados = botoes.filter(item =>
+            item.dataset.recFilter !== 'todos' &&
+            item.classList.contains('active')
+          );
+
+          if (!selecionados.length) {
+            todos.classList.add('active');
+          }
+        }
+
+        recSincronizarModalidades();
         recSearchState.pagina = 1;
         loadVagasRecomendadas();
       });
     });
+
+  recSincronizarModalidades();
 
   document
     .querySelectorAll('.filter-btn[data-vaga-filter]')
@@ -5058,19 +5141,19 @@ async function init() {
       <form method="dialog">
         <div class="ei2-logout-icon" aria-hidden="true"><i class="bi bi-box-arrow-left"></i></div>
         <h2 id="ei2-leave-title">Deseja sair do painel?</h2>
-        <p id="ei2-leave-description">Sua conta continuará conectada. Você poderá retornar ao EasyIntern quando quiser.</p>
+        <p id="ei2-leave-description">Sua sessão será encerrada e você precisará entrar novamente para acessar sua conta.</p>
         <div class="ei2-logout-actions">
           <button type="submit" value="cancel" autofocus>Permanecer</button>
           <button type="submit" value="logout">Sair do painel</button>
         </div>
       </form>`;
     document.body.appendChild(dialog);
-    dialog.addEventListener('close', () => {
+    dialog.addEventListener('close', async () => {
       const sair = dialog.returnValue === 'logout';
       dialog.remove();
 
       if (sair) {
-        location.replace('/');
+        await encerrarSessaoSegura();
       } else {
         focoAnterior?.focus();
       }

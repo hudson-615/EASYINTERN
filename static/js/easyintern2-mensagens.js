@@ -102,30 +102,23 @@
     const tipos = secao.querySelector('.em-tabs');
 
     function alternarNotificacoes(ativo) {
-        if (!temAbas) return;
-        chat.classList.toggle('active', !ativo);
-        notificacoes.classList.toggle('active', ativo);
+        if (!temAbas || ativo) return;
 
-        chat.setAttribute('aria-pressed', String(!ativo));
-        notificacoes.setAttribute('aria-pressed', String(ativo));
+        chat.classList.add('active');
+        chat.setAttribute('aria-pressed', 'true');
+        notificacoes.classList.remove('active');
+        notificacoes.setAttribute('aria-pressed', 'false');
 
-        tipos.hidden = ativo;
-        painelNotificacoes.hidden = !ativo;
+        tipos.hidden = false;
 
-        if (ativo) {
-            painelRecrutadores.hidden = true;
-            painelRede.hidden = true;
+        if (rede.getAttribute('aria-pressed') === 'true') {
+            rede.click();
         } else {
-            if (rede.getAttribute('aria-pressed') === 'true') {
-                rede.click();
-            } else {
-                recrutadores.click();
-            }
+            recrutadores.click();
         }
     }
 
     chat?.addEventListener('click', () => alternarNotificacoes(false));
-    notificacoes?.addEventListener('click', () => alternarNotificacoes(true));
 
     function normalizar(texto) {
         return texto.toLowerCase()
@@ -468,9 +461,8 @@
     }
 
     function abrirCentral() {
-        $('nav-chat')?.click();
-        aba.click();
         fecharSino();
+        navigateTo('notificacoes');
     }
 
     async function abrirDestino(item) {
@@ -764,7 +756,30 @@
         }
     });
 
-    aba.addEventListener('click', () => carregarCentral(true));
+    const central = $('section-notificacoes');
+
+    if (central) {
+        let estavaAtiva = false;
+
+        function atualizarCentralVisivel() {
+            const ativa = central.classList.contains('active');
+
+            if (ativa && !estavaAtiva) {
+                carregarCentral(true);
+            }
+
+            estavaAtiva = ativa;
+        }
+
+        const observador = new MutationObserver(atualizarCentralVisivel);
+
+        observador.observe(central, {
+            attributes: true,
+            attributeFilter: ['class']
+        });
+
+        atualizarCentralVisivel();
+    }
 
     mais.addEventListener('click', () => {
         if (temProxima) carregarCentral(false);
