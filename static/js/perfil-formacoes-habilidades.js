@@ -57,10 +57,17 @@
       try {
         await reload();
         status(mensagem);
+        if (typeof showToast === 'function') {
+          showToast(mensagem, 'success');
+        }
       } catch (error) {
         status(mensagem + ' Atualize a pagina para visualizar os dados.');
       }
     } catch (error) {
+      if (typeof showToast === 'function') {
+        showToast(error.message || 'Falha ao salvar.', 'error');
+      }
+
       status(error.message || 'Não foi possível salvar.', true);
     } finally {
       busy = false;
@@ -117,7 +124,14 @@
     if (!items.length) host.append(row('Você ainda não cadastrou habilidades.'));
     for (const item of items) {
       const r = row('');
-      const name = el('span', `${item.nome} (${item.categoria})`);
+      const idioma = /idioma|language/i.test(item.categoria || '');
+      const nome = idioma
+        ? item.nome.replace(/\s+(?:b[a\u00e1]sico|intermedi[a\u00e1]rio|avan[c\u00e7]ado|fluente)$/i, '')
+        : item.nome;
+      const name = el('span', idioma ? nome : `${nome} (${item.categoria})`);
+      if (idioma) {
+        name.title = item.nome;
+      }
       const level = select(levels.map(v => [v, v]), item.nivel);
       level.setAttribute('aria-label', `Nível de ${item.nome}`);
       level.addEventListener('change', () => mutate(() => request(`/candidato/habilidades/${item.id_tag}`, { nivel: level.value }, 'PATCH')));
