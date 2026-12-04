@@ -1,0 +1,489 @@
+
+/* EASYINTERN 2.0 - REFINAMENTO FINAL GABRIEL */
+
+/* 01. Navegacao lateral */
+
+body #dash-sidebar {
+    box-sizing: border-box !important;
+    min-height: 0 !important;
+    max-height: 100dvh;
+}
+
+body #dash-sidebar .sidebar-brand {
+    flex-shrink: 0 !important;
+}
+
+body #dash-sidebar .sidebar-nav {
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+}
+
+body #dash-sidebar .sidebar-footer {
+    position: relative !important;
+    flex-shrink: 0 !important;
+    margin-top: auto !important;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+body #dash-sidebar #btn-logout {
+    min-height: 44px !important;
+    width: 100%;
+    flex-shrink: 0 !important;
+}
+
+html:not([data-ei-contrast]) body
+#dash-sidebar .nav-item.active {
+    color: #fff !important;
+    background: linear-gradient(115deg,#6522c6,#7c3aed) !important;
+}
+
+html:not([data-ei-contrast]) body
+#dash-sidebar .nav-item.active span:not(.nav-badge),
+html:not([data-ei-contrast]) body
+#dash-sidebar .nav-item.active > i {
+    color: #fff !important;
+}
+
+
+/* 02. Indicadores visiveis */
+
+#section-overview .ei2-final-metrics {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 14px;
+    align-items: stretch;
+}
+
+#section-overview .ei2-final-metric {
+    min-width: 0;
+    min-height: 104px;
+    padding: 18px;
+    border-radius: 14px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+#section-overview .ei2-final-metric strong {
+    font-size: clamp(1.45rem,3vw,2rem);
+    font-variant-numeric: tabular-nums;
+}
+
+body[data-panel="empresa"] #stats-grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 14px;
+}
+
+body[data-panel="empresa"] #stats-grid .stat-card {
+    min-width: 0;
+    min-height: 108px;
+}
+
+
+/* 03. Cartoes de vagas */
+
+#vagas-recomendadas-grid > .vaga-card {
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+    border-radius: 14px;
+}
+
+#vagas-recomendadas-grid .vaga-card-header {
+    align-items: flex-start;
+    gap: 12px;
+}
+
+#vagas-recomendadas-grid .vaga-card-header > div:first-child {
+    min-width: 0;
+}
+
+#vagas-recomendadas-grid .vaga-titulo {
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
+#vagas-recomendadas-grid .ei-layout-vaga-descricao {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-height: 1.6;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+#vagas-recomendadas-grid .match-badge {
+    flex-shrink: 0;
+    min-width: 92px;
+}
+
+#vagas-recomendadas-grid .vaga-meta {
+    flex-wrap: wrap;
+}
+
+#section-overview .ei2-recommended-job {
+    min-width: 0;
+    gap: 14px;
+    border-radius: 12px;
+    align-items: center;
+}
+
+#section-overview .ei2-job-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#section-overview .ei2-job-match {
+    flex-shrink: 0;
+    white-space: normal;
+    text-align: center;
+    max-width: 135px;
+    border-radius: 10px;
+}
+
+#section-overview .ei2-job-details-btn {
+    min-height: 38px;
+    flex-shrink: 0;
+}
+
+.ei-layout-match-explanation {
+    margin: 12px 0 0;
+    font-size: .78rem;
+    line-height: 1.6;
+}
+
+
+/* 04. Painel empresarial */
+
+body[data-panel="empresa"] .ep-insights-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 16px;
+}
+
+.ei-layout-quick-card,
+.ei-layout-chart-card {
+    min-width: 0;
+    width: 100%;
+}
+
+.ei-layout-quick-card .ep-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 10px;
+}
+
+.ei-layout-quick-card .ep-quick-actions button {
+    min-width: 0;
+    min-height: 76px;
+    text-align: left;
+}
+
+.ei-layout-quick-card .ep-quick-actions button > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#ep-chart-vagas .ep-chart-row {
+    border-radius: 8px;
+    transition: background-color .15s;
+}
+
+#ep-chart-vagas .ep-chart-row:not(:disabled):hover {
+    background: rgba(124,58,237,.08) !important;
+}
+
+#ep-chart-vagas .ep-chart-label {
+    gap: 12px;
+    overflow-wrap: anywhere;
+}
+
+
+/* 05. Conversas */
+
+#section-chat .ei-chat-principal,
+#section-chat .ei-chat-sidebar {
+    min-width: 0;
+}
+
+#section-chat .ei-chat-header {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#section-chat #chat-mensagens {
+    min-height: 230px;
+    height: clamp(260px,46dvh,480px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px;
+}
+
+#section-chat .ei-chat-mensagem {
+    max-width: min(78%,680px);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+#section-chat #chat-form {
+    min-width: 0;
+    padding-bottom: 12px;
+}
+
+#section-chat #chat-conteudo {
+    min-width: 0;
+    min-height: 44px;
+    max-height: 150px;
+    resize: vertical;
+}
+
+#section-chat #chat-enviar {
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+}
+
+#section-chat .ei-chat-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+
+/* 06. Modais */
+
+#ei2-job-dialog {
+    box-sizing: border-box;
+    width: min(720px,calc(100% - 24px));
+    max-width: calc(100% - 24px);
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 16px;
+}
+
+#ei2-job-dialog .ei2-detail-header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--ei-card,var(--bg-card,#181824));
+}
+
+#ei2-job-dialog .ei2-detail-header button {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+#ei2-job-dialog .ei2-detail-description {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+#ei2-job-dialog .ei2-detail-match-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+
+/* 07. Foto e capa */
+
+#section-perfil .ei2-profile-cover,
+#section-perfil .cep-banner {
+    position: relative;
+    min-width: 0;
+    min-height: 130px;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+}
+
+#section-perfil .ei2-profile-cover img,
+#section-perfil .cep-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+#section-perfil .perfil-avatar-lg img,
+#section-perfil .cep-avatar img {
+    object-fit: cover;
+    object-position: center;
+}
+
+
+/* 08. Habilidades e formacoes */
+
+#ei-perfil-educacao .ei-inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+#ei-perfil-educacao .ei-inline-form > label {
+    min-width: min(150px,100%);
+    flex: 1 1 150px;
+}
+
+#ei-perfil-educacao .ei-inline-form select,
+#ei-perfil-educacao .ei-inline-form input {
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#ei-perfil-educacao [hidden] {
+    display: none !important;
+}
+
+#ei-perfil-educacao .ei-inline-form button {
+    min-height: 40px;
+}
+
+#ei-lista-habilidades,
+#ei-lista-formacoes {
+    overflow-wrap: anywhere;
+}
+
+
+/* 09. Login e senha */
+
+.ei-layout-password-hint {
+    margin: 7px 0 0;
+    font-size: .75rem;
+    line-height: 1.5;
+    color: var(--ei-muted,var(--text-muted,inherit));
+}
+
+.password-strength .strength-bar {
+    min-height: 5px;
+    border-radius: 999px;
+}
+
+.password-strength .strength-label {
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.password-strength .strength-fill[data-level="0"] {
+    width: 0;
+}
+
+
+/* 10. Navegacao por teclado */
+
+:where(button,a,input,select,textarea):focus-visible {
+    outline: 2px solid #8b5cf6;
+    outline-offset: 3px;
+}
+
+html[data-ei-contrast]
+:where(button,a,input,select,textarea):focus-visible {
+    outline-color: #facc15;
+}
+
+
+/* 11. Responsividade */
+
+@media(max-width: 1050px) {
+
+    body[data-panel="empresa"] #stats-grid,
+    .ei-layout-quick-card .ep-quick-actions {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width: 650px) {
+
+    body #dash-sidebar {
+        max-height: 100vh;
+        max-height: 100dvh;
+    }
+
+    #section-overview .ei2-final-metrics {
+        grid-template-columns: minmax(0,1fr);
+    }
+
+    #section-overview .ei2-final-metric {
+        min-height: 82px;
+        padding: 14px;
+    }
+
+    #section-overview .ei2-recommended-job {
+        flex-wrap: wrap;
+        padding: 12px;
+    }
+
+    #section-overview .ei2-job-info {
+        flex: 1 1 160px;
+    }
+
+    #section-overview .ei2-job-match {
+        margin-right: auto;
+    }
+
+    #vagas-recomendadas-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+
+    #vagas-recomendadas-grid .vaga-card-header {
+        flex-wrap: wrap;
+    }
+
+    #section-chat .ei-chat-layout {
+        grid-template-columns: minmax(0,1fr);
+    }
+
+    #section-chat #chat-conversas {
+        max-height: 180px;
+        overflow-y: auto;
+    }
+
+    #section-chat #chat-mensagens {
+        min-height: 230px;
+        height: 36dvh;
+        padding: 12px;
+    }
+
+    #section-chat .ei-chat-mensagem {
+        max-width: 90%;
+    }
+
+    #section-chat #chat-form {
+        padding-bottom: max(12px,env(safe-area-inset-bottom));
+    }
+
+    #ei2-job-dialog {
+        width: calc(100% - 16px);
+        max-width: calc(100% - 16px);
+        max-height: calc(100dvh - 20px);
+    }
+
+    #section-perfil .ei2-profile-cover,
+    #section-perfil .cep-banner {
+        min-height: 120px;
+    }
+
+    #ei-perfil-educacao .ei-inline-form > label {
+        flex-basis: 100%;
+    }
+}
+
+@media(max-width: 400px) {
+
+    body[data-panel="empresa"] #stats-grid,
+    .ei-layout-quick-card .ep-quick-actions {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+
+    #ep-chart-vagas .ep-chart-row {
+        transition: none;
+    }
+}

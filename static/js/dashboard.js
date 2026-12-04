@@ -2019,7 +2019,7 @@ function renderVagasRec(filtro = 'todos') {
 
     const descricao = vaga.descricao
       ? `
-        <p style="
+        <p class="ei-layout-vaga-descricao" style="
           font-size:.8125rem;
           color:var(--text-muted);
           line-height:1.6;
@@ -2086,9 +2086,7 @@ function renderVagasRec(filtro = 'todos') {
             </div>
           </div>
 
-          <span class="meta-pill">
-        Avalia&ccedil;&atilde;o ap&oacute;s candidatura
-      </span>
+          ${matchBadgeHtml(vaga.match)}
 
         </div>
 
@@ -2321,6 +2319,18 @@ function renderTopVagas(resultados) {
         </div>
 
 
+
+        <div class="ei2-job-match"
+          data-score-level="${
+            !scoreValido(vaga.match) ? 'neutral' :
+            obterScore(vaga.match) >= 80 ? 'high' :
+            obterScore(vaga.match) >= 60 ? 'medium' :
+            obterScore(vaga.match) >= 40 ? 'partial' : 'neutral'
+          }">
+          ${scoreValido(vaga.match)
+            ? escHtml(scoreTexto(vaga.match)) + ' match estimado'
+            : 'N&atilde;o avaliado'}
+        </div>
 
         <button type="button"
           class="ei2-job-details-btn"
@@ -5644,10 +5654,20 @@ function ei2AbrirDetalhesVaga(vaga, origem) {
 
 
       <div class="ei2-detail-match">
-        <strong>Compatibilidade profissional</strong>
-        <p style="margin:8px 0 0;">
-          O Match definitivo estar&aacute; dispon&iacute;vel
-          ap&oacute;s a candidatura e a avalia&ccedil;&atilde;o.
+        <div class="ei2-detail-match-title">
+          <strong>Compatibilidade estimada</strong>
+          <strong>${scoreTexto(vaga.match)}</strong>
+        </div>
+
+        ${scoreValido(vaga.match) ? `
+          <div class="ei2-detail-track">
+            <div style="width:${obterScore(vaga.match)}%"></div>
+          </div>
+        ` : ''}
+
+        <p class="ei-layout-match-explanation">
+          Estimativa baseada nas habilidades cadastradas.
+          O Match definitivo pode ser calculado ap&oacute;s a candidatura.
         </p>
       </div>
 

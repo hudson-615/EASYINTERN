@@ -26,6 +26,7 @@ html[data-auth-initial] #auth-section {
 <link rel="stylesheet" href="/static/css/easyintern2-tokens.css?v=20261127-20">
 <link rel="stylesheet" href="/static/css/easyintern2-components.css?v=1">
 <link rel="stylesheet" href="/static/css/easyintern2-auth.css?v=20261202-1">
+<link rel="stylesheet" href="/static/css/gabriel-layout-final.css?v=20261204-layout62">
 {% endblock %}
 
 {% block content %}
@@ -635,7 +636,7 @@ html[data-auth-initial] #auth-section {
             placeholder="Mín. 8 chars, 1 maiúscula, 1 número"
             required
             aria-required="true"
-            aria-describedby="c-password-err c-password-strength"
+            aria-describedby="c-password-err c-password-strength c-password-hint"
           />
           <button
             type="button"
@@ -651,8 +652,13 @@ html[data-auth-initial] #auth-section {
           <div class="strength-bar">
             <div class="strength-fill" id="c-strength-fill"></div>
           </div>
-          <span class="strength-label" id="c-strength-label"></span>
+          <span class="strength-label" id="c-strength-label" aria-live="polite"></span>
         </div>
+        <p class="ei-layout-password-hint"
+           id="c-password-hint">
+          Use pelo menos 8 caracteres, uma letra mai&uacute;scula
+          e um n&uacute;mero. Prefira uma senha longa e exclusiva.
+        </p>
         <span class="field-error" id="c-password-err" role="alert"></span>
       </div>
 
@@ -849,7 +855,7 @@ html[data-auth-initial] #auth-section {
             placeholder="Mín. 8 chars, 1 maiúscula, 1 número"
             required
             aria-required="true"
-            aria-describedby="e-password-err e-password-strength"
+            aria-describedby="e-password-err e-password-strength e-password-hint"
           />
           <button
             type="button"
@@ -865,8 +871,13 @@ html[data-auth-initial] #auth-section {
           <div class="strength-bar">
             <div class="strength-fill" id="e-strength-fill"></div>
           </div>
-          <span class="strength-label" id="e-strength-label"></span>
+          <span class="strength-label" id="e-strength-label" aria-live="polite"></span>
         </div>
+        <p class="ei-layout-password-hint"
+           id="e-password-hint">
+          Use pelo menos 8 caracteres, uma letra mai&uacute;scula
+          e um n&uacute;mero. Prefira uma senha longa e exclusiva.
+        </p>
         <span class="field-error" id="e-password-err" role="alert"></span>
       </div>
 
