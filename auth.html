@@ -696,7 +696,7 @@ html[data-auth-initial] #auth-section {
         </span>
       </button>
 
-      <div class="auth-divider"><span>já tem conta?</span></div>
+      <div class="auth-divider"><span>Já tem conta?</span></div>
       <button type="button" class="auth-link-btn" data-goto="login">
         <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
         Fazer Login
@@ -910,7 +910,7 @@ html[data-auth-initial] #auth-section {
         </span>
       </button>
 
-      <div class="auth-divider"><span>já tem conta?</span></div>
+      <div class="auth-divider"><span>Já tem conta?</span></div>
       <button type="button" class="auth-link-btn" data-goto="login">
         <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
         Fazer Login
@@ -922,11 +922,9 @@ html[data-auth-initial] #auth-section {
   <footer class="auth-footer">
     <p>
       <i class="bi bi-shield-lock" aria-hidden="true"></i>
-      Conexão segura · OWASP A07 ·
-      <a href="/api/docs" target="_blank" rel="noopener" class="footer-link">API Docs</a> ·
-      <button type="button" class="btn-mobile-access" id="btn-mobile-modal" title="Abrir no celular / QR Code">
-        <i class="bi bi-phone"></i> Acesso Mobile
-      </button>
+      Conexão segura · OWASP A07
+
+      <button type="button" id="btn-mobile-modal" hidden style="display:none!important" tabindex="-1" aria-hidden="true"></button>
     </p>
   </footer>
 
@@ -944,7 +942,7 @@ html[data-auth-initial] #auth-section {
 
         <!-- QR Code Container -->
         <div style="background: white; padding: 12px; border-radius: 12px; display: inline-flex; box-shadow: 0 4px 20px rgba(0,0,0,0.4);">
-          <img id="qr-code-img" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=http://192.168.100.201:8000" alt="QR Code Acesso Mobile" width="180" height="180" style="display: block;" />
+          <img id="qr-code-img" alt="QR Code Acesso Mobile" width="180" height="180" style="display: block;" />
         </div>
 
         <div style="width: 100%; text-align: left; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px 16px;">

@@ -20,7 +20,7 @@ function mudarContexto(id){
 }
 function toggle(open){panel.hidden=!open;launch.hidden=false;launch.style.display='';launch.setAttribute('aria-expanded',String(open));if(open){if(matchMedia('(max-width:600px)').matches)document.getElementById('ei-ai-close').focus({preventScroll:true});else input.focus({preventScroll:true});}else launch.focus({preventScroll:true});}
 function append(text,role='assistant'){const p=document.createElement('p');p.dataset.role=role;p.textContent=text;log.append(p);document.getElementById('ei-ai-scroll').scrollTop=document.getElementById('ei-ai-scroll').scrollHeight;}
-launch.addEventListener('click',()=>{if(!panel.hidden){toggle(false);return;} if(send.disabled)return;mudarContexto(null);toggle(true);});
+launch.addEventListener('click',()=>{if(!panel.hidden){toggle(false);return;} if(!send.disabled)mudarContexto(null);toggle(true);});
 document.getElementById('ei-ai-close').addEventListener('click',()=>toggle(false));
 panel.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false);});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-candidatura]');if(!b||send.disabled)return;mudarContexto(Number(b.dataset.aiCandidatura));input.value='Como posso melhorar minha compatibilidade com esta vaga?';toggle(true);});
@@ -155,6 +155,42 @@ document.addEventListener('click', async e => {
     status.textContent = 'Gerando feedback personalizado...';
 
     try {
+        status.textContent = 'Calculando compatibilidade...';
+
+        try {
+            const match = await apiFetch(
+                '/dashboard/api/candidato/ia/match/' + id,
+                {},
+                'POST'
+            );
+
+            append(
+                'Match registrado: ' + match.match_score + '%',
+                'assistant'
+            );
+
+            if (typeof loadCandidaturas === 'function') {
+                loadCandidaturas(
+                    candState.pagina,
+                    candState.filtro
+                ).catch(() => {});
+            }
+
+        } catch (erro) {
+            if (erro.status !== 409) {
+                status.textContent =
+                    erro.message || 'Nao foi possivel salvar o Match.';
+                return;
+            }
+
+            append(
+                'Match indisponivel. O feedback continuara sem pontuacao registrada.',
+                'assistant'
+            );
+        }
+
+        status.textContent = 'Gerando feedback personalizado...';
+
         append('Feedback personalizado da IA', 'user');
 
         const balao = document.createElement('p');

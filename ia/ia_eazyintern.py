@@ -425,6 +425,45 @@ def avaliar_candidatura(id_candidatura: int) -> dict:
     return dados
 
 
+
+
+def avaliar_match_objetivo(id_candidatura: int) -> dict:
+    """Calcula compatibilidade sem depender de inferencia."""
+
+    candidatura = obter_candidatura(id_candidatura)
+
+    if not candidatura:
+        raise ValueError("Candidatura indisponivel.")
+
+    candidato_id = candidatura["id_candidato"]
+    vaga_id = candidatura["id_vaga"]
+
+    tags, requisitos = obter_habilidades_para_score(
+        candidato_id, vaga_id
+    )
+
+    score = calcular_score_ponderado(tags, requisitos)
+
+    if score is None:
+        raise ValueError(
+            "Vaga sem requisitos estruturados."
+        )
+
+    perfil = montar_perfil_candidato(candidato_id)
+
+    return {
+        "match_score": score,
+        **_parecer_objetivo(
+            tags, requisitos, perfil or "", score
+        ),
+        "id_candidatura": id_candidatura,
+        "id_candidato": candidato_id,
+        "id_vaga": vaga_id,
+        "versao_avaliacao": candidatura["versao_avaliacao"],
+        "modelo": "match-objetivo-v1",
+    }
+
+
 def salvar_avaliacao_no_banco(id_candidatura: int, avaliacao: dict | str) -> None:
     """Grava apenas uma avaliação validada para uma candidatura existente.
 
@@ -480,7 +519,10 @@ def salvar_avaliacao_no_banco(id_candidatura: int, avaliacao: dict | str) -> Non
                 existe = cursor.fetchone()
                 valores = (
                     dados["match_score"], dados["pontos_fortes"],
-                    dados["pontos_atencao"], dados["veredito"], MODELO_IA,
+                    dados["pontos_atencao"], dados["veredito"],
+                    avaliacao.get("modelo", MODELO_IA)
+                    if isinstance(avaliacao, dict)
+                    else MODELO_IA,
                 )
                 if existe:
                     cursor.execute(

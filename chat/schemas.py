@@ -1,3 +1,4 @@
+from seguranca.moderacao import validar_conteudo_profissional
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -21,4 +22,4 @@ class EnviarMensagem(BaseModel):
         if not valor:
             raise ValueError("Mensagem vazia.")
 
-        return valor
+        return validar_conteudo_profissional(valor)

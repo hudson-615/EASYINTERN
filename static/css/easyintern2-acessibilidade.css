@@ -167,3 +167,32 @@ html[data-ei-size] #dash-sidebar .sidebar-nav {
 html[data-ei-size] #dash-sidebar .sidebar-footer {
     flex-shrink: 0 !important;
 }
+
+
+/* GABRIEL SIDEBAR FINAL DEZEMBRO */
+
+body #dash-sidebar {
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+    overflow-y: auto !important;
+}
+
+body #dash-sidebar .sidebar-nav {
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    flex: 1 1 auto !important;
+}
+
+body #dash-sidebar .sidebar-footer {
+    position: relative !important;
+    flex-shrink: 0 !important;
+    margin-top: auto !important;
+    bottom: auto !important;
+}
+
+body #dash-sidebar #btn-logout {
+    min-height: 44px !important;
+    flex-shrink: 0 !important;
+    visibility: visible !important;
+    margin-bottom: 8px;
+}

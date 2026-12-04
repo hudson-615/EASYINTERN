@@ -38,6 +38,35 @@ Os pareceres gerados pela IA ainda precisam de revisao de precisao.
 
     python -m pytest tests/ -q
 
+### Robô de homologação local
+
+Com o ambiente virtual ativado, instale as dependências de desenvolvimento:
+
+```sh
+python -m pip install -r requirements-dev.txt
+python robo_homologacao.py --junit homologacao-seguranca.xml
+python robo_homologacao.py --suite completa --junit homologacao-completa.xml
+```
+
+A primeira execução cobre autenticação, sessão, autorização, currículos, limites
+HTTP, WebSocket e controles da IA. A suíte completa inclui os demais testes Python
+e os testes JavaScript existentes e requer Node.js. O XML contém os resultados
+Python. O resultado JavaScript aparece no terminal. O processo retorna um código
+diferente de zero quando há falha.
+
+Os testes usam a aplicação em memória, dados simulados ou arquivos temporários.
+A variável `EASYINTERN_DIAGNOSTICOS` vem desativada por padrão. Em desenvolvimento
+local, use `EASYINTERN_DIAGNOSTICOS=true` antes de iniciar a aplicação para habilitar
+`/api/docs`, `/openapi.json` e `/teste-banco`. Use `/api/health` para verificar a
+disponibilidade HTTP da aplicação.
+
+A homologação em navegador continua em `homologacao_gabriel.py` com
+`requirements-homologacao.txt`, Chromium do Playwright e uma instância local
+com banco de testes. O script cria um candidato fictício no banco configurado.
+O Match automático, as respostas reais do Ollama e o fluxo em navegador exigem
+essa infraestrutura. A configuração do proxy HTTPS e o desempenho da hospedagem
+exigem validação no ambiente correspondente.
+
 ### Avaliacoes automaticas da IA
 
 Aplique a migration 003 antes de habilitar a automacao.

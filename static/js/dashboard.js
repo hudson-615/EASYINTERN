@@ -191,11 +191,74 @@ function getToken() {
 }
 
 function limparSessao() {
+  sessionStorage.removeItem('easyintern_token');
+  sessionStorage.removeItem('ag_token');
+  sessionStorage.removeItem('easyintern_user');
+  sessionStorage.removeItem('ag_user');
+
   localStorage.removeItem('easyintern_token');
   localStorage.removeItem('ag_token');
   localStorage.removeItem('easyintern_user');
   localStorage.removeItem('ag_user');
 }
+
+async function encerrarSessaoSegura() {
+  const token = getToken();
+
+  if (token) {
+    try {
+      const resposta = await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        signal: AbortSignal.timeout(10000)
+      });
+
+      if (!resposta.ok && resposta.status !== 401) {
+        throw new Error('Revogacao nao confirmada.');
+      }
+
+    } catch (erro) {
+      alert(
+        'Nao foi possivel confirmar o encerramento da sessao. ' +
+        'Tente novamente antes de sair.'
+      );
+
+      return false;
+    }
+  }
+
+  limparSessao();
+
+  window.location.replace('/');
+
+  return true;
+}
+
+
+function protegerSessaoRestaurada() {
+  if (!location.pathname.startsWith('/dashboard/')) return;
+
+  if (!getToken()) {
+    limparSessao();
+    location.replace('/');
+  }
+}
+
+
+window.addEventListener('pageshow', protegerSessaoRestaurada);
+
+window.addEventListener('storage', evento => {
+  if (
+    evento.key === null ||
+    evento.key === 'easyintern_token' ||
+    evento.key === 'ag_token'
+  ) {
+    protegerSessaoRestaurada();
+  }
+});
+
 
 async function apiFetch(url, body = null, method = 'GET') {
   const token = getToken();
@@ -680,12 +743,11 @@ function initLogout() {
         </div>
       </form>`;
     document.body.appendChild(dialog);
-    dialog.addEventListener('close', () => {
+    dialog.addEventListener('close', async () => {
       const sair = dialog.returnValue === 'logout';
       dialog.remove();
       if (sair) {
-        limparSessao();
-        window.location.replace('/auth');
+        await encerrarSessaoSegura();
       } else {
         botao.focus();
       }
@@ -1400,6 +1462,19 @@ function renderCandidaturas(filtro = 'todos') {
           Conversar com empresa
         </button>
 
+        <details class="ei-ai-analysis"
+          data-historico-candidatura="${Number(candidatura.id)}">
+
+          <summary>Acompanhar etapas do processo</summary>
+
+          <div data-etapas-processo
+               role="status"
+               aria-live="polite">
+            Abra para consultar o historico.
+          </div>
+
+        </details>
+
         ${candidatura.feedback ? `
           <div style="padding:12px;border:1px solid var(--border-color,#8884);border-radius:8px">
             <strong>Feedback da empresa</strong>
@@ -1873,7 +1948,9 @@ function renderVagasRec(filtro = 'todos') {
             </div>
           </div>
 
-          ${matchBadgeHtml(vaga.match)}
+          <span class="meta-pill">
+        Avalia&ccedil;&atilde;o ap&oacute;s candidatura
+      </span>
 
         </div>
 
@@ -1930,7 +2007,7 @@ function renderVagasRec(filtro = 'todos') {
 
         ${descricao}
 
-        ${veredicto}
+
 
         <div class="vaga-card-footer">
           <button type="button"
@@ -2106,17 +2183,7 @@ function renderTopVagas(resultados) {
 
         </div>
 
-        <div class="ei2-job-match"
-             data-score-level="${
-               !avaliado ? 'neutral' :
-               obterScore(vaga.match) >= 80 ? 'high' :
-               obterScore(vaga.match) >= 60 ? 'medium' :
-               obterScore(vaga.match) >= 40 ? 'partial' : 'neutral'
-             }">
-          ${avaliado
-            ? escHtml(scoreTexto(vaga.match)) + ' match'
-            : 'N&atilde;o avaliado'}
-        </div>
+
 
       </article>
     `;
@@ -3079,6 +3146,28 @@ async function loadCandidatosVaga(
                 obterScore(candidato.match),
                 obterCorScore(candidato.match)
               )}
+
+              <button type="button"
+                class="btn btn-primary"
+                data-calcular-match="${Number(candidato.candidatura_id)}"
+                style="margin-top:8px;">
+                ${candidato.match && candidato.match.score != null
+                  ? 'Recalcular Match'
+                  : 'Calcular Match'}
+              </button>
+              <button type="button"
+                class="btn btn-outline"
+                data-analisar-ia="${Number(candidato.candidatura_id)}"
+                style="margin-top:8px;">
+                Analisar com Eazy
+              </button>
+
+              <p data-resultado-ia
+                 role="status"
+                 aria-live="polite"
+                 style="white-space:pre-wrap;text-align:left;"
+                 hidden></p>
+
             </div>
           </div>
         `
@@ -3087,6 +3176,90 @@ async function loadCandidatosVaga(
       ranking
         .querySelectorAll('[data-candidato-indice]')
         .forEach(card => {
+          card.querySelector('[data-calcular-match]')
+            ?.addEventListener('click', async event => {
+              event.stopPropagation();
+
+              const botao = event.currentTarget;
+              const id = Number(botao.dataset.calcularMatch);
+              const original = botao.textContent;
+
+              if (!Number.isSafeInteger(id) || id <= 0) return;
+
+              botao.disabled = true;
+              botao.textContent = 'Calculando...';
+
+              try {
+                await apiFetch(
+                  `/dashboard/api/empresa/candidaturas/${id}/match`,
+                  {},
+                  'POST'
+                );
+
+                showToast(
+                  'Match calculado com sucesso.',
+                  'success'
+                );
+
+                if (String(currentVagaIdCandidatos) === String(vagaId)) {
+                  await loadCandidatosVaga(vagaId, titulo);
+                }
+
+              } catch (erro) {
+                showToast(erro.message, 'error');
+
+              } finally {
+                botao.disabled = false;
+                botao.textContent = original;
+              }
+            });
+
+          const resultadoIA = card.querySelector(
+            '[data-resultado-ia]'
+          );
+
+          resultadoIA?.addEventListener('click', evento => {
+            evento.stopPropagation();
+          });
+
+          card.querySelector('[data-analisar-ia]')
+            ?.addEventListener('click', async evento => {
+
+              evento.stopPropagation();
+
+              const botao = evento.currentTarget;
+              const id = Number(botao.dataset.analisarIa);
+
+              if (!Number.isSafeInteger(id) || id <= 0) return;
+
+              botao.disabled = true;
+              botao.textContent = 'Analisando...';
+
+              resultadoIA.hidden = false;
+              resultadoIA.textContent =
+                'Eazy esta preparando a analise profissional...';
+
+              try {
+                const dados = await apiFetch(
+                  `/dashboard/api/empresa/candidaturas/${id}/analise-ia`,
+                  {},
+                  'POST'
+                );
+
+                resultadoIA.textContent =
+                  'Match: ' + dados.match_score + '%\\n\\n' +
+                  dados.resposta + '\\n\\n' +
+                  dados.aviso;
+
+              } catch (erro) {
+                resultadoIA.textContent = erro.message;
+
+              } finally {
+                botao.disabled = false;
+                botao.textContent = 'Analisar com Eazy';
+              }
+            });
+
           card.addEventListener('click', () => {
             const indice = Number(
               card.dataset.candidatoIndice
@@ -5279,19 +5452,13 @@ function ei2AbrirDetalhesVaga(vaga, origem) {
         <span>${escHtml(formatarMoeda(vaga.salario_min))}</span>
       </div>
 
-      <div class="ei2-detail-match">
-        <div class="ei2-detail-match-title">
-          <strong>${vaga.match?.estimado
-            ? 'Compatibilidade estimada'
-            : 'Compatibilidade IA'}</strong>
-          <strong>${scoreTexto(vaga.match)}</strong>
-        </div>
 
-        ${score !== null ? `
-          <div class="ei2-detail-track">
-            <div style="width:${Math.max(0, Math.min(100, score))}%"></div>
-          </div>
-        ` : ''}
+      <div class="ei2-detail-match">
+        <strong>Compatibilidade profissional</strong>
+        <p style="margin:8px 0 0;">
+          O Match definitivo estar&aacute; dispon&iacute;vel
+          ap&oacute;s a candidatura e a avalia&ccedil;&atilde;o.
+        </p>
       </div>
 
       <h3>Sobre a oportunidade</h3>
@@ -5308,10 +5475,7 @@ function ei2AbrirDetalhesVaga(vaga, origem) {
         </div>
       ` : ''}
 
-      ${vaga.match?.veredicto ? `
-        <h3>Análise de compatibilidade</h3>
-        <p>${escHtml(vaga.match.veredicto)}</p>
-      ` : ''}
+
     </div>
 
     <div class="ei2-detail-footer">
@@ -5819,3 +5983,83 @@ if (document.readyState === 'loading') {
 } else {
   marcoIniciarValidacoes();
 }
+
+
+
+async function carregarHistoricoSeletivo(painel) {
+
+  if (!painel.open || painel.dataset.carregando === 'true') {
+    return;
+  }
+
+  const id = Number(painel.dataset.historicoCandidatura);
+  const destino = painel.querySelector('[data-etapas-processo]');
+
+  if (!destino || !Number.isSafeInteger(id) || id <= 0) {
+    return;
+  }
+
+  painel.dataset.carregando = 'true';
+
+  destino.textContent = 'Carregando etapas...';
+
+  try {
+
+    const dados = await apiFetch(
+      `/dashboard/api/candidato/candidaturas/${id}/historico`
+    );
+
+    destino.replaceChildren();
+
+    const atual = document.createElement('p');
+
+    atual.textContent = 'Etapa atual: ' + dados.status_atual;
+    atual.style.fontWeight = '700';
+
+    destino.append(atual);
+
+    const lista = document.createElement('ol');
+
+    lista.style.paddingLeft = '22px';
+
+    for (const etapa of dados.etapas || []) {
+
+      const item = document.createElement('li');
+
+      item.style.padding = '6px 0';
+
+      item.textContent = etapa.status +
+        (etapa.data ? ' - ' + formatDate(etapa.data) : '');
+
+      lista.append(item);
+    }
+
+    destino.append(lista);
+
+    const aviso = document.createElement('small');
+
+    aviso.textContent =
+      'Exibindo somente etapas registradas no sistema.';
+
+    destino.append(aviso);
+
+  } catch (erro) {
+
+    destino.textContent =
+      'Historico indisponivel. Feche e abra para tentar novamente.';
+
+  } finally {
+
+    painel.dataset.carregando = 'false';
+  }
+}
+
+document.addEventListener('toggle', evento => {
+
+  const painel = evento.target;
+
+  if (painel.matches?.('[data-historico-candidatura]')) {
+    carregarHistoricoSeletivo(painel);
+  }
+
+}, true);

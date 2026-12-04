@@ -31,6 +31,9 @@ class FormacaoCadastro(BaseModel):
     def validar_campos(self):
         if self.status == "Concluído" and self.ano_conclusao is None:
             raise ValueError("Informe o ano de conclusão para formações concluídas.")
+        if self.status != "Conclu\u00eddo" and self.ano_conclusao is not None:
+            raise ValueError("Ano permitido somente para formacoes concluidas.")
+
         return self
 
 
@@ -186,6 +189,15 @@ def atualizar_formacao(
             raise HTTPException(404, "Formação não cadastrada no seu perfil.")
         alteracoes = dados.model_dump(exclude_unset=True)
         estado = {**atual, **alteracoes}
+
+        if estado["status"] != "Conclu\u00eddo":
+            if alteracoes.get("ano_conclusao") is not None:
+                raise HTTPException(422, "Formacao ainda nao concluida.")
+
+            if estado["ano_conclusao"] is not None:
+                alteracoes["ano_conclusao"] = None
+                estado["ano_conclusao"] = None
+
         if estado["status"] == "Concluído" and estado["ano_conclusao"] is None:
             raise HTTPException(422, "Informe o ano de conclusão.")
         colunas = ", ".join(f"{campo} = %s" for campo in alteracoes)
