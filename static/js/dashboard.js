@@ -1462,6 +1462,12 @@ function renderCandidaturas(filtro = 'todos') {
           Conversar com empresa
         </button>
 
+        <button type="button"
+          class="ei-ai-action"
+          data-match-candidato="${Number(candidatura.id)}">
+          ${scoreValido(match) ? 'Recalcular Match' : 'Calcular Match'}
+        </button>
+
         <details class="ei-ai-analysis"
           data-historico-candidatura="${Number(candidatura.id)}">
 
@@ -6083,3 +6089,70 @@ document.addEventListener('toggle', evento => {
   }
 
 }, true);
+
+
+// EI2-MATCH-CANDIDATO-HOTFIX
+
+(() => {
+
+    const processando = new Set();
+
+    document.addEventListener('click', async evento => {
+
+        const botao = evento.target.closest(
+            '[data-match-candidato]'
+        );
+
+        if (!botao || botao.disabled) return;
+
+        const id = Number(botao.dataset.matchCandidato);
+
+        if (!Number.isSafeInteger(id) || id <= 0) return;
+
+        if (processando.has(id)) return;
+
+        processando.add(id);
+
+        const textoOriginal = botao.textContent;
+
+        botao.disabled = true;
+        botao.textContent = 'Calculando Match...';
+
+        try {
+
+            const dados = await apiFetch(
+                '/dashboard/api/candidato/ia/match/' + id,
+                {},
+                'POST'
+            );
+
+            showToast(
+                'Match calculado: ' + dados.match_score + '%',
+                'success'
+            );
+
+            await loadCandidaturas(
+                candState.pagina,
+                candState.filtro
+            );
+
+            await loadCandidatoStats();
+
+        } catch (erro) {
+
+            showToast(
+                erro.message || 'Match indisponivel.',
+                'error'
+            );
+
+        } finally {
+
+            processando.delete(id);
+            botao.disabled = false;
+            botao.textContent = textoOriginal;
+
+        }
+
+    });
+
+})();
