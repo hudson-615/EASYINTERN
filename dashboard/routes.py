@@ -493,7 +493,7 @@ def listar_vagas_recomendadas(
     longitude: Annotated[float | None, Query(ge=-180, le=180)] = None,
     raio_km: Annotated[float | None, Query(ge=1, le=200)] = None,
     uf: Annotated[str | None, Query(min_length=2, max_length=2)] = None,
-    modalidade: Annotated[str | None, Query(pattern="^(presencial|remoto|hibrido)$")] = None,
+    modalidade: Annotated[str | None, Query(pattern="^(presencial|remoto|hibrido)(,(presencial|remoto|hibrido)){0,2}$")] = None,
     nivel: Annotated[str | None, Query(pattern="^(estagio|junior|pleno)$")] = None,
     bolsa_min: Annotated[float | None, Query(ge=0)] = None,
     bolsa_max: Annotated[float | None, Query(ge=0)] = None,
@@ -521,7 +521,7 @@ def listar_vagas_candidato(
     longitude: Annotated[float | None, Query(ge=-180, le=180)] = None,
     raio_km: Annotated[float | None, Query(ge=1, le=200)] = None,
     uf: Annotated[str | None, Query(min_length=2, max_length=2)] = None,
-    modalidade: Annotated[str | None, Query(pattern="^(presencial|remoto|hibrido)$")] = None,
+    modalidade: Annotated[str | None, Query(pattern="^(presencial|remoto|hibrido)(,(presencial|remoto|hibrido)){0,2}$")] = None,
     nivel: Annotated[str | None, Query(pattern="^(estagio|junior|pleno)$")] = None,
     bolsa_min: Annotated[float | None, Query(ge=0)] = None,
     bolsa_max: Annotated[float | None, Query(ge=0)] = None,
@@ -665,7 +665,12 @@ def _consultar_vagas_candidato(
         "bolsa_maior": "(v.bolsa IS NULL), v.bolsa DESC, v.id_vaga DESC",
         "bolsa_menor": "(v.bolsa IS NULL), v.bolsa ASC, v.id_vaga DESC",
     }
-    if modalidade is not None and modalidade not in modalidades:
+    modalidades_selecionadas = (
+        list(dict.fromkeys(modalidade.split(",")))
+        if modalidade is not None else []
+    )
+
+    if any(item not in modalidades for item in modalidades_selecionadas):
         raise HTTPException(422, "Modalidade inválida.")
     if nivel is not None and nivel not in niveis:
         raise HTTPException(422, "Nível inválido.")
@@ -720,9 +725,13 @@ def _consultar_vagas_candidato(
         if uf:
             condicoes.append("v.uf = %s")
             parametros.append(uf.strip().upper())
-        if modalidade:
-            condicoes.append("v.modalidade = %s")
-            parametros.append(modalidades[modalidade])
+        if modalidades_selecionadas:
+            placeholders = ", ".join(["%s"] * len(modalidades_selecionadas))
+            condicoes.append(f"v.modalidade IN ({placeholders})")
+            parametros.extend(
+                modalidades[item]
+                for item in modalidades_selecionadas
+            )
         if nivel:
             condicoes.append("v.nivel = %s")
             parametros.append(niveis[nivel])

@@ -142,7 +142,7 @@
 <link rel="stylesheet" href="/static/css/easyintern2-candidate-review.css?v=1">
   <link rel="icon" type="image/svg+xml" href="/static/img/easyintern-logo.svg?v=2">
 <link rel="stylesheet" href="/static/css/easyintern2-portfolio.css?v=2">
-<link rel="stylesheet" href="/static/css/easyintern2-mensagens.css?v=20261202-lote4">
+<link rel="stylesheet" href="/static/css/easyintern2-mensagens.css?v=20261204-notificacoes-v2">
 <link rel="stylesheet" href="/static/css/easyintern2-gabriel-theme.css?v=20261127-20">
 <link rel="stylesheet" href="/static/css/easyintern2-dashboard-final.css?v=3">
 
@@ -156,6 +156,7 @@
 <link rel="stylesheet" href="/static/css/marco-municipios.css?v=3">
 <link rel="stylesheet" href="/static/css/marco-acessibilidade.css?v=1">
 <link rel="stylesheet" href="/static/css/marco-refinamento-visual.css?v=20261204-3">
+<link rel="stylesheet" href="/static/css/murilo-candidaturas.css?v=4">
 </head>
 
 <body class="dash-body" data-panel="candidato">
@@ -1805,25 +1806,6 @@ document.addEventListener('DOMContentLoaded', () => {
     </button>
 </div>
 
-<div id="ec-notifications" hidden>
-    <div class="es-row">
-        <h2>Notifica&ccedil;&otilde;es</h2>
-
-        <button type="button" class="es-button"
-                id="ec-notif-read-all" disabled>
-            Marcar todas como lidas
-        </button>
-    </div>
-
-    <p id="ec-notif-feedback" role="status"></p>
-    <div id="ec-notif-list"></div>
-
-    <button type="button" class="es-button"
-            id="ec-notif-more" hidden>
-        Carregar mais
-    </button>
-</div>
-
 <div class="em-tabs" role="group" aria-label="Tipos de conversa">
 
     <button type="button" id="em-recruiters"
@@ -1963,6 +1945,34 @@ document.addEventListener('DOMContentLoaded', () => {
   </div>
 </section>
 
+<section class="dash-section" id="section-notificacoes">
+    <div class="em-heading">
+        <h1>Notifica&ccedil;&otilde;es</h1>
+        <p>Acompanhe as novidades da sua rede profissional.</p>
+    </div>
+
+<div id="ec-notifications">
+    <div class="es-row">
+        <h2>Notifica&ccedil;&otilde;es</h2>
+
+        <button type="button" class="es-button"
+                id="ec-notif-read-all" disabled>
+            Marcar todas como lidas
+        </button>
+    </div>
+
+    <p id="ec-notif-feedback" role="status"></p>
+    <div id="ec-notif-list"></div>
+
+    <button type="button" class="es-button"
+            id="ec-notif-more" hidden>
+        Carregar mais
+    </button>
+</div>
+</section>
+
+
+
 </main>
 
 
@@ -2021,7 +2031,7 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script type="module" src="https://esm.sh/number-flow"></script>
-  <script src="/static/js/dashboard.js?v=20261204-estabilidade50"></script>
+  <script src="/static/js/dashboard.js?v=20261204-notificacoes"></script>
   <script src="/static/js/perfil-formacoes-habilidades.js?v=20261204-integrado-final"></script>
   <script defer src="/static/js/curriculo-perfil.js?v=20261202-bug019"></script>
   <script defer src="/static/js/chat.js?v=20261202-lote4"></script>
@@ -2077,7 +2087,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 <script defer src="/static/js/conexoes-integradas.js?v=20261130-notificacoes-final01"></script>
 <script defer src="/static/js/easyintern2-portfolio.js?v=20261128-12"></script>
-<script defer src="/static/js/easyintern2-mensagens.js?v=20261204-hotfix-final3"></script>
+<script defer src="/static/js/easyintern2-mensagens.js?v=20261204-notificacoes"></script>
 
 <!-- EI2-FINAL-METRICS-SYNC -->
 <script>
