@@ -192,6 +192,8 @@ app.include_router(notificacoes_router)
 
 from social.imagens_routes import router as imagens_router
 app.include_router(imagens_router)
+from dashboard.empresa_imagens_routes import router as empresa_imagens_router
+app.include_router(empresa_imagens_router)
 
 from ia.assistente_routes import router as assistente_router
 app.include_router(assistente_router)

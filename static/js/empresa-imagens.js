@@ -1,0 +1,363 @@
+(() => {
+    "use strict";
+
+    const API = "/dashboard/api/empresa/meu-perfil/imagens";
+    const MAX_BYTES = 5 * 1024 * 1024;
+
+    const token = () =>
+        localStorage.getItem("easyintern_token") ||
+        localStorage.getItem("ag_token");
+
+    const el = id => document.getElementById(id);
+
+    let perfil = null;
+    let tipoAtual = "perfil";
+    let arquivoSelecionado = null;
+    let previewUrl = null;
+    let ocupado = false;
+
+    async function requisicao(url, opcoes = {}) {
+        if (!token()) throw new Error("Sess\u00e3o expirada.");
+
+        const resposta = await fetch(url, {
+            ...opcoes,
+            cache: "no-store",
+            headers: {
+                ...(opcoes.headers || {}),
+                Authorization: `Bearer ${token()}`
+            }
+        });
+
+        if (!resposta.ok) {
+            const dados = await resposta.json().catch(() => ({}));
+
+            throw new Error(
+                typeof dados.detail === "string"
+                    ? dados.detail
+                    : "N\u00e3o foi poss\u00edvel concluir a opera\u00e7\u00e3o."
+            );
+        }
+
+        return resposta;
+    }
+
+    function mensagem(texto, tipo = "") {
+        el("ei2-image-status").textContent = texto;
+        el("ei2-image-status").dataset.tipo = tipo;
+    }
+
+    function limparPreview() {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+
+        previewUrl = null;
+        arquivoSelecionado = null;
+
+        el("ei2-image-preview").removeAttribute("src");
+        el("ei2-image-preview").hidden = true;
+        el("ei2-image-input").value = "";
+        el("ei2-image-save").disabled = true;
+    }
+
+    async function mostrarImagem(elemento, tipo) {
+        elemento.querySelector(".ei2-custom-image")?.remove();
+
+        const campo = tipo === "perfil" ? "foto_perfil" : "foto_capa";
+
+        if (!perfil?.[campo]) return;
+
+        const resposta = await requisicao(
+            `${API}/${tipo}`
+        );
+
+        const url = URL.createObjectURL(await resposta.blob());
+        const imagem = document.createElement("img");
+
+        imagem.className = "ei2-custom-image";
+        imagem.alt = "";
+
+        imagem.onload = imagem.onerror = () =>
+            URL.revokeObjectURL(url);
+
+        imagem.src = url;
+        elemento.prepend(imagem);
+    }
+
+    async function carregar() {
+        perfil = await (await requisicao(API)).json();
+
+        const avatar = document.querySelector(
+            "#section-perfil .cep-avatar"
+        );
+
+        const capa = document.querySelector(
+            "#section-perfil .cep-banner"
+        );
+
+
+        // EI2-SYNC-AVATARS
+
+        const avatares = [
+            avatar,
+            document.querySelector(".ei2-sidebar-avatar"),
+            document.getElementById("user-avatar")
+        ].filter(Boolean);
+
+        const tarefas = avatares.map(elemento =>
+            mostrarImagem(elemento, "perfil")
+        );
+
+        if (capa) {
+            tarefas.push(mostrarImagem(capa, "capa"));
+        }
+
+        await Promise.allSettled(tarefas);
+
+    }
+
+    function bloqueio(valor) {
+        ocupado = valor;
+
+        el("ei2-image-input").disabled = valor;
+        el("ei2-image-close").disabled = valor;
+        el("ei2-image-remove").disabled = valor;
+        el("ei2-image-save").disabled =
+            valor || !arquivoSelecionado;
+    }
+
+    function abrir(tipo) {
+        tipoAtual = tipo;
+
+        limparPreview();
+        mensagem("");
+
+        el("ei2-image-title").textContent =
+            tipo === "perfil"
+                ? "Editar foto de perfil"
+                : "Editar foto de capa";
+
+        el("ei2-image-preview").dataset.tipo = tipo;
+
+        el("ei2-image-remove").hidden =
+            !perfil?.[tipo === "perfil" ? "foto_perfil" : "foto_capa"];
+
+        el("ei2-image-dialog").showModal();
+    }
+
+    async function salvar() {
+        if (ocupado || !arquivoSelecionado) return;
+
+        bloqueio(true);
+        mensagem("Salvando imagem...");
+
+        try {
+            const form = new FormData();
+            form.append("arquivo", arquivoSelecionado);
+
+            await requisicao(`${API}/${tipoAtual}`, {
+                method: "POST",
+                body: form
+            });
+
+            await carregar();
+
+            el("ei2-image-remove").hidden = false;
+
+            limparPreview();
+            mensagem("Imagem atualizada com sucesso.", "sucesso");
+
+        } catch (erro) {
+            mensagem(erro.message, "erro");
+
+        } finally {
+            bloqueio(false);
+        }
+    }
+
+    async function remover() {
+        if (ocupado) return;
+
+        if (!el("ei2-image-confirm-remove").open) {
+            el("ei2-image-confirm-remove").showModal();
+            return;
+        }
+    }
+
+    async function confirmarRemocao() {
+        if (ocupado) return;
+
+        el("ei2-image-confirm-remove").close();
+
+        bloqueio(true);
+
+        try {
+            await requisicao(`${API}/${tipoAtual}`, {
+                method: "DELETE"
+            });
+
+            await carregar();
+            limparPreview();
+
+            el("ei2-image-remove").hidden = true;
+
+            mensagem("Imagem removida com sucesso.", "sucesso");
+
+        } catch (erro) {
+            mensagem(erro.message, "erro");
+
+        } finally {
+            bloqueio(false);
+        }
+    }
+
+    function iniciar() {
+        const avatar = document.querySelector(
+            "#section-perfil .cep-avatar"
+        );
+
+        const capa = document.querySelector(
+            "#section-perfil .cep-banner"
+        );
+
+        if (!avatar || !capa) return;
+
+        avatar.removeAttribute("aria-hidden");
+
+        function adicionarBotao(elemento, tipo) {
+            const botao = document.createElement("button");
+
+            botao.type = "button";
+            botao.className = "ei2-image-edit-button";
+
+            botao.setAttribute(
+                "aria-label",
+                tipo === "perfil"
+                    ? "Editar foto de perfil"
+                    : "Editar foto de capa"
+            );
+
+            botao.title = botao.getAttribute("aria-label");
+            botao.innerHTML = '<i class="bi bi-camera" aria-hidden="true"></i>';
+            botao.onclick = () => abrir(tipo);
+
+            elemento.append(botao);
+        }
+
+        adicionarBotao(avatar, "perfil");
+        adicionarBotao(capa, "capa");
+
+        const modal = document.createElement("dialog");
+
+        modal.id = "ei2-image-dialog";
+        modal.className = "ei2-image-dialog";
+        modal.setAttribute("aria-labelledby", "ei2-image-title");
+
+        modal.innerHTML = `
+            <h3 id="ei2-image-title"></h3>
+            <p>Personalize a identidade da sua empresa.</p>
+
+            <img id="ei2-image-preview" alt="Pr\u00e9via da imagem" hidden>
+
+            <label class="ei2-image-picker" for="ei2-image-input">
+                <i class="bi bi-cloud-arrow-up"></i>
+                Selecionar imagem
+            </label>
+
+            <input id="ei2-image-input" type="file"
+                accept="image/jpeg,image/png,image/webp">
+
+            <small>JPG, PNG ou WebP. At\u00e9 5 MB.</small>
+
+            <p id="ei2-image-status" role="status"></p>
+
+            <div class="ei2-image-actions">
+                <button type="button" id="ei2-image-close">
+                    Fechar
+                </button>
+
+                <button type="button" id="ei2-image-save"
+                    class="btn btn-primary" disabled>
+                    Salvar imagem
+                </button>
+            </div>
+
+            <button type="button" id="ei2-image-remove">
+                Remover imagem atual
+            </button>
+        `;
+
+        document.body.append(modal);
+
+        const confirmacao = document.createElement("dialog");
+
+        confirmacao.id = "ei2-image-confirm-remove";
+        confirmacao.className = "ei2-image-dialog";
+
+        confirmacao.innerHTML = `
+            <h3>Remover imagem?</h3>
+            <p>A apar\u00eancia padr\u00e3o ser\u00e1 restaurada.</p>
+
+            <div class="ei2-image-actions">
+                <button type="button" id="ei2-image-cancel-remove">
+                    Cancelar
+                </button>
+                <button type="button" id="ei2-image-confirm-delete">
+                    Remover
+                </button>
+            </div>
+        `;
+
+        document.body.append(confirmacao);
+
+        el("ei2-image-input").onchange = event => {
+            const arquivo = event.target.files[0];
+
+            limparPreview();
+            mensagem("");
+
+            if (!arquivo) return;
+
+            if (
+                arquivo.size > MAX_BYTES ||
+                !["image/jpeg", "image/png", "image/webp"]
+                    .includes(arquivo.type)
+            ) {
+                mensagem("Selecione uma imagem v\u00e1lida de at\u00e9 5 MB.", "erro");
+                return;
+            }
+
+            arquivoSelecionado = arquivo;
+            previewUrl = URL.createObjectURL(arquivo);
+
+            el("ei2-image-preview").src = previewUrl;
+            el("ei2-image-preview").hidden = false;
+            el("ei2-image-save").disabled = false;
+        };
+
+        el("ei2-image-save").onclick = salvar;
+        el("ei2-image-remove").onclick = remover;
+
+        el("ei2-image-close").onclick = () => modal.close();
+
+        el("ei2-image-cancel-remove").onclick =
+            () => confirmacao.close();
+
+        el("ei2-image-confirm-delete").onclick =
+            confirmarRemocao;
+
+        modal.addEventListener("cancel", event => {
+            if (ocupado) event.preventDefault();
+        });
+
+        modal.addEventListener("close", limparPreview);
+
+        carregar().catch(erro => {
+            console.warn("Imagens de perfil:", erro.message);
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", iniciar);
+    } else {
+        iniciar();
+    }
+})();
