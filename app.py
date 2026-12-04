@@ -1,6 +1,7 @@
 from social.routes import router as social_router
 from social.chat_routes import router as chat_social_router
 from social.projetos_routes import router as projetos_router
+from os import getenv
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -10,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from database.connection import conectar
+from seguranca.cabecalhos_http import CabecalhosSeguranca
 from usuarios.routes import router as usuarios_router
 from usuarios.google_routes import router as google_router
 from usuarios.recuperacao_routes import router as recuperacao_router
@@ -27,11 +29,14 @@ from chat.websocket import router as chat_ws_router
 BASE_DIR = Path(__file__).resolve().parent
 
 
+DIAGNOSTICOS_ATIVOS = getenv("EASYINTERN_DIAGNOSTICOS", "false").strip().lower() == "true"
+
 app = FastAPI(
     title="EasyIntern",
     description="Backend da plataforma EasyIntern",
     version="1.0.0",
-    docs_url="/api/docs",
+    docs_url="/api/docs" if DIAGNOSTICOS_ATIVOS else None,
+    openapi_url="/openapi.json" if DIAGNOSTICOS_ATIVOS else None,
     redoc_url=None
 )
 
@@ -131,7 +136,8 @@ def verificar_backend():
 def pagina_autenticacao(request: Request):
     return templates.TemplateResponse(
         request=request,
-        name="auth.html"
+        name="auth.html",
+        context={"diagnosticos_ativos": DIAGNOSTICOS_ATIVOS}
     )
 
 
@@ -151,7 +157,6 @@ def pagina_dashboard_empresa(request: Request):
     )
 
 
-@app.get("/teste-banco")
 def teste_banco():
     conexao = conectar()
     conexao.close()
@@ -159,6 +164,10 @@ def teste_banco():
     return {
         "mensagem": "Conexão com o banco realizada com sucesso!"
     }
+
+if DIAGNOSTICOS_ATIVOS:
+    app.add_api_route("/teste-banco", teste_banco, methods=["GET"])
+
 
 @app.get("/conexoes", response_class=HTMLResponse)
 def pagina_conexoes(request: Request):
@@ -189,6 +198,7 @@ app.include_router(assistente_router)
 
 from seguranca.limites_http import LimiteCorpoHTTP
 app.add_middleware(LimiteCorpoHTTP)
+app.add_middleware(CabecalhosSeguranca)
 
 
 from dashboard.acessibilidade_routes import router as acessibilidade_router

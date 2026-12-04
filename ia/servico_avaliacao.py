@@ -4,7 +4,7 @@ from contextlib import closing
 
 from database.connection import conectar
 from ia.ia_eazyintern import (
-    avaliar_candidatura,
+    avaliar_match_objetivo as avaliar_candidatura,
     salvar_avaliacao_no_banco,
 )
 

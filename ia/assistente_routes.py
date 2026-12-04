@@ -425,3 +425,69 @@ def feedback_stream(
     token: dict = Depends(obter_usuario_autenticado),
 ):
     return _feedback(id_candidatura, token, streaming=True)
+
+
+@router.post("/match/{id_candidatura}")
+def solicitar_match_candidato(
+    id_candidatura: int,
+    token: dict = Depends(obter_usuario_autenticado),
+):
+    from ia.ia_eazyintern import (
+        avaliar_match_objetivo,
+        salvar_avaliacao_no_banco,
+    )
+
+    if id_candidatura <= 0:
+        raise HTTPException(422, "Candidatura invalida.")
+
+    try:
+        with closing(conectar()) as conn:
+            with closing(conn.cursor(dictionary=True)) as cur:
+
+                candidato = _candidato_autorizado(cur, token)
+
+                cur.execute(
+                    """
+                    SELECT id_candidatura
+                    FROM candidaturas
+                    WHERE id_candidatura = %s
+                      AND id_candidato = %s
+                    """,
+                    (id_candidatura, candidato)
+                )
+
+                if not cur.fetchone():
+                    raise HTTPException(
+                        404, "Candidatura nao encontrada."
+                    )
+
+        resultado = avaliar_match_objetivo(id_candidatura)
+
+        if int(resultado["id_candidato"]) != int(candidato):
+            raise HTTPException(
+                404, "Candidatura nao encontrada."
+            )
+
+        salvar_avaliacao_no_banco(
+            id_candidatura, resultado
+        )
+
+        return {
+            "mensagem": "Match salvo com sucesso.",
+            "match_score": resultado["match_score"],
+            "origem": "compatibilidade_objetiva",
+        }
+
+    except HTTPException:
+        raise
+
+    except ValueError as erro:
+        raise HTTPException(
+            409,
+            "Avaliacao indisponivel. Confira os requisitos da vaga."
+        ) from erro
+
+    except (Error, RuntimeError) as erro:
+        raise HTTPException(
+            503, "Nao foi possivel salvar o Match."
+        ) from erro

@@ -48,6 +48,7 @@
             }
 
             const dados = vagas.map(vaga => ({
+                id: Number(vaga.id || vaga.id_vaga),
                 titulo: vaga.titulo || 'Vaga sem titulo',
                 quantidade: vaga.total_candidatos == null
                     ? NaN
@@ -77,7 +78,31 @@
             );
 
             ordenados.slice(0,6).forEach(vaga => {
-                const row = criar('div','ep-chart-row');
+                const row = criar('button','ep-chart-row');
+
+                row.type = 'button';
+                row.style.width = '100%';
+                row.style.background = 'transparent';
+                row.style.border = '0';
+                row.style.color = 'inherit';
+                row.style.textAlign = 'left';
+                row.style.cursor = 'pointer';
+                row.style.padding = '8px 0';
+
+                row.title = 'Ver candidatos desta vaga';
+
+                row.setAttribute(
+                    'aria-label',
+                    'Ver candidatos de ' + vaga.titulo
+                );
+
+                if (!Number.isSafeInteger(vaga.id) || vaga.id <= 0) {
+                    row.disabled = true;
+                }
+
+                row.addEventListener('click', () => {
+                    loadCandidatosVaga(vaga.id, vaga.titulo);
+                });
 
                 const label = criar('div','ep-chart-label');
 

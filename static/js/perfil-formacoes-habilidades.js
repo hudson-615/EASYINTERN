@@ -140,7 +140,15 @@
           mutate(() => request(`/candidato/habilidades/${item.id_tag}`, undefined, 'DELETE'));
         }
       }, true);
-      r.append(name, level, del);
+      const soft = /soft|comportamental|interpessoal/i.test(
+        item.categoria || ''
+      );
+
+      if (soft) {
+        r.append(name, del);
+      } else {
+        r.append(name, level, del);
+      }
       host.append(r);
     }
   }
@@ -171,13 +179,29 @@
       year.type = 'number'; year.min = '1901'; year.max = '2155';
       year.placeholder = 'Ano'; year.title = 'Ano de conclusão';
       year.value = item.ano_conclusao ?? '';
+
+      const syncYear = () => {
+        const concluido = state.value === 'Conclu\u00eddo';
+
+        year.hidden = !concluido;
+        year.disabled = !concluido;
+        year.required = concluido;
+
+        year.style.display = concluido ? '' : 'none';
+
+        if (!concluido) year.value = '';
+      };
+
+      state.addEventListener('change', syncYear);
+      syncYear();
       const save = el('button', 'Atualizar', 'btn btn-primary');
       save.type = 'submit';
       form.addEventListener('submit', ev => {
         ev.preventDefault();
         const payload = { status: state.value,
           semestre_atual: !semester.disabled && semester.value ? Number(semester.value) : null,
-          ano_conclusao: year.value ? Number(year.value) : null };
+          ano_conclusao: !year.disabled && year.value
+            ? Number(year.value) : null };
         if (payload.status === 'Concluído' && !payload.ano_conclusao) {
           status('Informe o ano de conclusão.', true); return;
         }
@@ -215,6 +239,22 @@
 
     function filtrarCatalogo() {
       skillSelect.replaceChildren();
+
+      const nivel = $('ei-nivel-habilidade');
+      const soft = categoriaSelect.value === 'Soft Skills';
+
+      nivel.disabled = soft;
+      nivel.required = !soft;
+      nivel.closest('label').hidden = soft;
+
+      nivel.closest('label').style.display =
+        soft ? 'none' : '';
+
+      if (soft) {
+        nivel.value = 'B\u00e1sico';
+      } else {
+        nivel.value = '';
+      }
 
       $('ei-habilidade-label').textContent =
         categoriaSelect.value === 'Language'
@@ -263,6 +303,17 @@
       const completed = formationStatus.value === 'Concluído';
       $('ei-semestre-formacao-label').hidden = completed;
       semesterInput.disabled = completed;
+
+      const ano = $('ei-ano-formacao');
+
+      ano.disabled = !completed;
+      ano.required = completed;
+      ano.closest('label').hidden = !completed;
+
+      ano.closest('label').style.display =
+        completed ? '' : 'none';
+
+      if (!completed) ano.value = '';
     };
     formationStatus.addEventListener('change', syncNewSemester);
     syncNewSemester();
@@ -271,7 +322,9 @@
       const id = Number($('ei-habilidade-catalogo').value);
       if (!id) return;
       mutate(() => request('/candidato/habilidades', { id_tag: id,
-        nivel: $('ei-nivel-habilidade').value }, 'POST'));
+        nivel: $('ei-categoria-habilidade').value === 'Soft Skills'
+          ? 'B\u00e1sico'
+          : $('ei-nivel-habilidade').value }, 'POST'));
     });
     $('ei-form-formacao').addEventListener('submit', e => {
       e.preventDefault();
@@ -280,7 +333,7 @@
       const payload = { id_formacao: id,
         status: $('ei-status-formacao').value,
         semestre_atual: !semesterInput.disabled && semesterInput.value ? Number(semesterInput.value) : null,
-        ano_conclusao: $('ei-ano-formacao').value ? Number($('ei-ano-formacao').value) : null };
+        ano_conclusao: !$('ei-ano-formacao').disabled && $('ei-ano-formacao').value ? Number($('ei-ano-formacao').value) : null };
       if (payload.status === 'Concluído' && !payload.ano_conclusao) {
         status('Informe o ano de conclusão.', true); return;
       }

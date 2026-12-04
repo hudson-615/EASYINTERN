@@ -1,3 +1,4 @@
+from seguranca.moderacao import validar_conteudo_profissional
 from typing import Annotated
 from uuid import UUID
 
@@ -33,7 +34,7 @@ class NovaMensagem(BaseModel):
         valor = valor.strip()
         if not valor:
             raise ValueError("Mensagem vazia.")
-        return valor
+        return validar_conteudo_profissional(valor)
 
 
 def banco_indisponivel():

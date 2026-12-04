@@ -1697,6 +1697,12 @@ def cadastrar_habilidade_candidato(
                 detail="Habilidade não encontrada no catálogo."
             )
 
+        nivel_salvo = (
+            "B\u00e1sico"
+            if "soft" in str(habilidade["categoria"]).casefold()
+            else dados.nivel
+        )
+
         # Verifica se o candidato já cadastrou a habilidade.
         cursor.execute(
             """
@@ -1727,7 +1733,7 @@ def cadastrar_habilidade_candidato(
             (
                 id_candidato,
                 dados.id_tag,
-                dados.nivel
+                nivel_salvo
             )
         )
 
@@ -1739,7 +1745,7 @@ def cadastrar_habilidade_candidato(
                 "id_tag": habilidade["id_tag"],
                 "nome": habilidade["nome"],
                 "categoria": habilidade["categoria"],
-                "nivel": dados.nivel
+                "nivel": nivel_salvo
             }
         }
 
@@ -1854,7 +1860,8 @@ def atualizar_nivel_habilidade_candidato(
             SELECT
                 ct.id_tag,
                 ct.nivel,
-                t.nome
+                t.nome,
+                t.categoria
             FROM candidato_tags AS ct
             JOIN tags_conhecimento AS t
                 ON t.id_tag = ct.id_tag
@@ -1871,6 +1878,11 @@ def atualizar_nivel_habilidade_candidato(
             raise HTTPException(
                 status_code=404,
                 detail="Habilidade não cadastrada no perfil."
+            )
+
+        if "soft" in str(habilidade.get("categoria") or "").casefold():
+            raise HTTPException(
+                422, "Soft Skills nao possuem nivel editavel."
             )
 
         if habilidade["nivel"] == dados.nivel:
@@ -2155,3 +2167,88 @@ def detalhar_vaga_candidato(
             cursor.close()
         if conexao is not None:
             conexao.close()
+
+
+@router.get("/candidato/candidaturas/{id_candidatura}/historico")
+def historico_candidatura_candidato(
+    id_candidatura: int,
+    token: dict = Depends(obter_usuario_autenticado),
+):
+    from contextlib import closing
+    from dashboard.formacoes_routes import _candidato_autorizado
+
+    if id_candidatura <= 0:
+        raise HTTPException(404, "Candidatura nao encontrada.")
+
+    try:
+        with closing(conectar()) as conn:
+            with closing(conn.cursor(dictionary=True)) as cur:
+
+                candidato = _candidato_autorizado(cur, token)
+
+                cur.execute(
+                    """
+                    SELECT status, data_candidatura
+                    FROM candidaturas
+                    WHERE id_candidatura = %s
+                      AND id_candidato = %s
+                    """,
+                    (id_candidatura, candidato)
+                )
+
+                registro = cur.fetchone()
+
+                if not registro:
+                    raise HTTPException(
+                        404, "Candidatura nao encontrada."
+                    )
+
+                cur.execute(
+                    """
+                    SELECT
+                        JSON_UNQUOTE(
+                            JSON_EXTRACT(dados_depois, '$.status')
+                        ) AS status,
+                        criado_em AS data
+                    FROM auditoria
+                    WHERE tabela = 'candidaturas'
+                      AND acao = 'ALTERAR_STATUS_CANDIDATURA'
+                      AND registro_id = %s
+                    ORDER BY criado_em ASC, id_log ASC
+                    LIMIT 100
+                    """,
+                    (id_candidatura,)
+                )
+
+                etapas = [{
+                    "status": "Candidatura registrada",
+                    "data": registro["data_candidatura"]
+                }]
+
+                permitidos = {
+                    "Pendente",
+                    "Em An\u00e1lise",
+                    "Entrevista",
+                    "Aprovado",
+                    "Reprovado"
+                }
+
+                for item in cur.fetchall():
+                    if item["status"] in permitidos:
+                        etapas.append({
+                            "status": item["status"],
+                            "data": item["data"]
+                        })
+
+                return {
+                    "status_atual": registro["status"],
+                    "etapas": etapas
+                }
+
+    except HTTPException:
+        raise
+
+    except (Error, RuntimeError) as erro:
+        raise HTTPException(
+            503, "Historico temporariamente indisponivel."
+        ) from erro

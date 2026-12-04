@@ -642,3 +642,59 @@ def usuario_atual(
 
         if conexao:
             conexao.close()
+
+
+@router.post("/logout")
+def encerrar_sessao(
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    conexao = cursor = None
+
+    try:
+        id_usuario = int(token["sub"])
+        versao = int(token["versao_sessao"])
+
+        conexao = conectar()
+        cursor = conexao.cursor()
+
+        cursor.execute(
+            """
+            UPDATE usuarios
+            SET versao_sessao = versao_sessao + 1
+            WHERE id_usuario = %s
+              AND versao_sessao = %s
+              AND ativo = 1
+              AND deletado_em IS NULL
+            """,
+            (id_usuario, versao)
+        )
+
+        if cursor.rowcount != 1:
+            raise HTTPException(
+                401, "Sessao indisponivel."
+            )
+
+        conexao.commit()
+
+        return {
+            "mensagem": "Sessao encerrada com sucesso."
+        }
+
+    except HTTPException:
+        if conexao is not None:
+            conexao.rollback()
+        raise
+
+    except (Error, RuntimeError) as erro:
+        if conexao is not None:
+            conexao.rollback()
+
+        raise HTTPException(
+            503, "Nao foi possivel revogar a sessao."
+        ) from erro
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if conexao is not None:
+            conexao.close()
