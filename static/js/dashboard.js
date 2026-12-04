@@ -247,7 +247,38 @@ function protegerSessaoRestaurada() {
 }
 
 
-window.addEventListener('pageshow', protegerSessaoRestaurada);
+window.addEventListener('pageshow', async evento => {
+  protegerSessaoRestaurada();
+
+  const token = getToken();
+
+  if (!evento.persisted || !token) return;
+
+  if (!location.pathname.startsWith('/dashboard/')) return;
+
+  try {
+    const resposta = await fetch('/api/auth/me', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10000)
+    });
+
+    if (
+      [401, 403].includes(resposta.status) &&
+      getToken() === token
+    ) {
+      limparSessao();
+      location.replace('/');
+    }
+  } catch {
+    showToast(
+      'Nao foi possivel verificar a sessao restaurada.',
+      'error'
+    );
+  }
+});
 
 window.addEventListener('storage', evento => {
   if (
@@ -305,6 +336,15 @@ async function apiFetch(url, body = null, method = 'GET') {
         'O servidor retornou uma resposta inválida.'
       );
     }
+  }
+
+  if (
+    resposta.status === 401 &&
+    token &&
+    getToken() === token
+  ) {
+    limparSessao();
+    location.replace('/');
   }
 
   if (!resposta.ok) {
@@ -1089,7 +1129,6 @@ async function loadCandidatoDashboard() {
   });
 
   await loadCandidatoStats();
-  ei2AtualizarEntrevistas();
   await carregarPerfilCandidato();
   await loadCandidaturas();
   await Promise.all([
@@ -1126,6 +1165,13 @@ async function loadCandidatoStats() {
       'badge-candidaturas',
       stats.total_candidaturas
     );
+
+    setText(
+      'ei2-final-applications',
+      stats.total_candidaturas
+    );
+
+    await ei2AtualizarEntrevistas();
 
     atualizarMediaMatch(stats.taxa_match);
 
@@ -1229,7 +1275,8 @@ async function loadCandidatoStats() {
     console.warn('Erro nas estatísticas:', erro.message);
     // M20: não conservar números antigos ou demonstrativos após falha.
     ['stat-total-c', 'stat-aprovadas-v', 'stat-analise-v',
-     'badge-candidaturas', 'stat-taxa-match'].forEach(id => setText(id, '—'));
+     'badge-candidaturas', 'stat-taxa-match',
+     'ei2-final-applications', 'ei2-final-interviews'].forEach(id => setText(id, '—'));
     showToast('Não foi possível carregar as estatísticas.', 'error');
   }
 }
@@ -1832,7 +1879,23 @@ async function loadVagasRecomendadas() {
     setText('rec-count', '— vagas');
     const paginacao = document.getElementById('rec-paginacao');
     if (paginacao) paginacao.hidden = true;
-    if (grid) grid.innerHTML = `<div class="empty-state"><h4>Não foi possível carregar as vagas.</h4><p>${escHtml(erro.message)}</p></div>`;
+    if (grid) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <h4>Nao foi possivel carregar as vagas.</h4>
+          <p>${escHtml(erro.message)}</p>
+          <button type="button"
+                  class="btn btn-secondary btn-sm"
+                  data-qa-repetir-vagas>
+            Tentar novamente
+          </button>
+        </div>`;
+
+      grid.querySelector('[data-qa-repetir-vagas]')
+        ?.addEventListener('click', () => {
+          loadVagasRecomendadas();
+        });
+    }
 
   } finally {
     if (idPedido === recSearchState.requestId && grid) grid.removeAttribute('aria-busy');
@@ -1867,8 +1930,18 @@ function renderVagasRec(filtro = 'todos') {
         <p>
           Tente mudar o filtro ou aguarde novas vagas.
         </p>
+        <button type="button"
+                class="btn btn-secondary btn-sm"
+                data-qa-limpar-vagas>
+          Limpar filtros
+        </button>
       </div>
     `;
+    grid.querySelector('[data-qa-limpar-vagas]')
+      ?.addEventListener('click', () => {
+        document.getElementById('rec-limpar')?.click();
+      });
+
     return;
   }
 
@@ -1898,19 +1971,7 @@ function renderVagasRec(filtro = 'todos') {
       `
       : '';
 
-    const veredicto =
-      scoreValido(vaga.match) &&
-      vaga.match?.veredicto
-        ? `
-          <div style="
-            font-size:.75rem;
-            color:var(--text-muted);
-            line-height:1.5;
-          ">
-            ${escHtml(vaga.match.veredicto)}
-          </div>
-        `
-        : '';
+
 
     const acao = vaga.ja_candidatou
       ? `
@@ -1946,7 +2007,7 @@ function renderVagasRec(filtro = 'todos') {
         `;
 
     return `
-      <div class="vaga-card">
+      <div class="vaga-card" data-vaga-id="${Number(vaga.id)}">
 
         <div class="vaga-card-header">
 
@@ -2154,7 +2215,6 @@ function renderTopVagas(resultados) {
   }
 
   elemento.innerHTML = vagas.map(vaga => {
-    const avaliado = scoreValido(vaga.match);
 
     const iniciais = String(vaga.empresa || 'Empresa')
       .trim()
@@ -2171,7 +2231,7 @@ function renderTopVagas(resultados) {
       .slice(0, 4);
 
     return `
-      <article class="ei2-recommended-job">
+      <article class="ei2-recommended-job" data-vaga-id="${Number(vaga.id)}">
 
         ${ei2LogoEmpresa(vaga, iniciais)}
 
@@ -4202,6 +4262,22 @@ async function fecharVaga(vagaId) {
 // ============================================================
 
 function initFilters() {
+
+  document
+    .getElementById('ei2-final-interviews')
+    ?.closest('a')
+    ?.addEventListener('click', () => {
+
+      const filtro = document.querySelector(
+        '#section-candidaturas .filter-btn[data-filter="entrevista"]'
+      );
+
+      if (filtro) {
+        filtro.click();
+      }
+
+    });
+
   document.getElementById('cand-anterior')?.addEventListener('click', () => {
     if (!candState.carregando && candState.pagina > 1) {
       loadCandidaturas(candState.pagina - 1);
@@ -4942,7 +5018,7 @@ async function init() {
   }
   window.addEventListener('popstate', (evento) => {
     if (!getToken()) {
-      location.replace('/auth');
+      location.replace('/');
       return;
     }
 
@@ -5446,7 +5522,6 @@ function ei2AbrirDetalhesVaga(vaga, origem) {
     .map(tag => tag.trim())
     .filter(Boolean);
 
-  const score = obterScore(vaga.match);
 
   const nivel = ({
     estagiario: 'Estagiário',

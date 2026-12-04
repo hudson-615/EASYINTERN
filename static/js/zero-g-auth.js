@@ -177,7 +177,17 @@
     }
   }
 
-  window.addEventListener('pageshow', limparSenhaLogin);
+  window.addEventListener('pageshow', evento => {
+    const navegacao =
+      performance.getEntriesByType('navigation')[0];
+
+    if (
+      evento.persisted ||
+      navegacao?.type === 'back_forward'
+    ) {
+      limparSenhaLogin();
+    }
+  });
 
   function switchPanel(name) {
     if (!panels[name] || name === activePanel) return;
@@ -1244,7 +1254,6 @@
       const navegacao = performance.getEntriesByType('navigation')[0];
       if (evento.persisted || navegacao?.type === 'back_forward') {
         limparCamposLogin();
-        setTimeout(limparCamposLogin, 0);
       }
     });
   }
@@ -1660,7 +1669,9 @@
 
   // Inicializações
   initAreaAutocomplete();
-  checkExistingSession();
+  // A abertura da autenticacao deve respeitar
+  // a escolha explicita de entrar ou criar uma conta.
+  // Nao redirecionar automaticamente por token armazenado.
   initRecoveryModals();
   checkUrlForResetToken();
   initMobileModal();
