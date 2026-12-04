@@ -523,7 +523,10 @@
         validateField(input);
       }
 
-      if (input.type === 'password') {
+      if (
+        input.id === 'c-password' ||
+        input.id === 'e-password'
+      ) {
         updateStrength(input);
       }
     });
@@ -580,15 +583,30 @@
   ];
 
   function calcStrength(password) {
-    let score = 0;
 
-    if (password.length >= 8) score++;
-    if (password.length >= 12) score++;
-    if (/[A-Z]/.test(password)) score++;
-    if (/[0-9]/.test(password)) score++;
-    if (/[^A-Za-z0-9]/.test(password)) score++;
+    if (!password) return 0;
 
-    return Math.min(4, Math.ceil(score * 4 / 5));
+    const requisitosValidos =
+      password.length >= 8 &&
+      /[A-Z]/.test(password) &&
+      /[0-9]/.test(password);
+
+    if (!requisitosValidos) return 1;
+
+    let nivel = 2;
+
+    if (
+      password.length >= 12 &&
+      /[a-z]/.test(password)
+    ) nivel = 3;
+
+    if (
+      password.length >= 14 &&
+      /[a-z]/.test(password) &&
+      /[^A-Za-z0-9\s]/.test(password)
+    ) nivel = 4;
+
+    return nivel;
   }
 
   function updateStrength(input) {
@@ -616,6 +634,8 @@
 
     if (!val) {
       wrapper.classList.remove('visible');
+      fill.setAttribute('data-level', '0');
+      label.textContent = '';
       return;
     }
 

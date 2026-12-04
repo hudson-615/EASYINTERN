@@ -66,6 +66,7 @@
 <link rel="stylesheet" href="/static/css/marco-municipios.css?v=3">
 <link rel="stylesheet" href="/static/css/marco-acessibilidade.css?v=1">
 <link rel="stylesheet" href="/static/css/empresa-imagens.css?v=1">
+<link rel="stylesheet" href="/static/css/gabriel-layout-final.css?v=20261204-layout62">
 </head>
 <body class="dash-body" data-panel="empresa">
 <script>
@@ -219,21 +220,7 @@
     <!-- EI2-EMPRESA-DASHBOARD-HIBRIDO -->
     <div class="ep-insights-grid">
 
-        <article class="ep-insight-card">
-            <div class="ep-insight-header">
-                <div>
-                    <h3>Candidaturas por vaga</h3>
-                    <p>Acompanhe o interesse nas vagas publicadas.</p>
-                </div>
-                <i class="bi bi-bar-chart-line"></i>
-            </div>
-
-            <div id="ep-chart-vagas" aria-live="polite">
-                Carregando dados...
-            </div>
-        </article>
-
-        <article class="ep-insight-card">
+        <article class="ep-insight-card ei-layout-quick-card">
             <div class="ep-insight-header">
                 <div>
                     <h3>A&ccedil;&otilde;es r&aacute;pidas</h3>
@@ -280,6 +267,20 @@
                     <i class="bi bi-chevron-right"></i>
                 </button>
 
+            </div>
+        </article>
+
+<article class="ep-insight-card ei-layout-chart-card">
+            <div class="ep-insight-header">
+                <div>
+                    <h3>Candidaturas por vaga</h3>
+                    <p>Selecione uma vaga para consultar seus candidatos.</p>
+                </div>
+                <i class="bi bi-bar-chart-line"></i>
+            </div>
+
+            <div id="ep-chart-vagas" aria-live="polite">
+                Carregando dados...
             </div>
         </article>
 
@@ -869,7 +870,7 @@
                aria-label="Pesquisar conversas"
                placeholder="Buscar conversas...">
       </div>
-      <div id="chat-conversas" aria-label="Conversas dispon?veis">
+      <div id="chat-conversas" aria-label="Conversas dispon&iacute;veis">
         Carregando conversas...
       </div>
       <button type="button" id="chat-mais-conversas" hidden>
@@ -895,7 +896,7 @@
       </button>
 
       <div id="chat-mensagens" role="log"
-           aria-live="polite" aria-label="Hist?rico de mensagens">
+           aria-live="polite" aria-label="Hist&oacute;rico de mensagens">
         <p>Nenhuma conversa selecionada.</p>
       </div>
 
@@ -1044,7 +1045,7 @@
 
 <!-- Maxwell Barvian's NumberFlow custom element -->
 <script type="module" src="https://esm.sh/number-flow"></script>
-<script src="/static/js/dashboard.js?v=20261204-estabilidade50"></script>
+<script src="/static/js/dashboard.js?v=20261204-layout62"></script>
 <script defer src="/static/js/chat.js?v=4"></script>
 <script src="/static/js/easyintern2-empresa.js?v=20261203-lote05"></script>
 <script src="/static/js/easyintern2-vaga-wizard.js?v=20261202-ibge"></script>
