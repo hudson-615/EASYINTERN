@@ -513,39 +513,33 @@
             );
 
         } else {
-            const menu = document.querySelector(
-                '[data-section="conexoes"]'
-            );
+            const menu =
+                document.getElementById('nav-pessoas');
 
             if (!menu) {
-                throw new Error('Abra a central de conexoes.');
+                throw new Error('Central de conexoes indisponivel.');
             }
 
             menu.click();
 
-            const alvo =
+            const modo =
                 item.tipo_evento === 'SOLICITACAO_CONEXAO'
-                    ? 'Solicita'
-                    : 'Conex';
+                    ? 'requests'
+                    : 'network';
 
-            let root = document;
+            const root =
+                document.getElementById('ei2-social-host')?.shadowRoot;
 
-            const localizar = (elemento) => {
-                for (const filho of elemento.querySelectorAll('*')) {
-                    if (filho.shadowRoot) {
-                        const achou = localizar(filho.shadowRoot);
-                        if (achou) return achou;
-                    }
-                }
+            const botao = root?.querySelector(
+                '[data-mode="' + modo + '"]'
+            );
 
-                return [...elemento.querySelectorAll(
-                    'button[role="tab"], button.tab'
-                )].find(b => b.textContent.trim().startsWith(alvo));
-            };
+            if (!botao) {
+                throw new Error('Aba de conexoes indisponivel.');
+            }
 
-            const botao = localizar(root);
+            botao.click();
 
-            if (botao) botao.click();
         }
 
         fecharSino();

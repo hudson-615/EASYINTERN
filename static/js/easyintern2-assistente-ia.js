@@ -23,7 +23,7 @@ function append(text,role='assistant'){const p=document.createElement('p');p.dat
 launch.addEventListener('click',()=>{if(!panel.hidden){toggle(false);return;} if(!send.disabled)mudarContexto(null);toggle(true);});
 document.getElementById('ei-ai-close').addEventListener('click',()=>toggle(false));
 panel.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false);});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-candidatura]');if(!b||send.disabled)return;mudarContexto(Number(b.dataset.aiCandidatura));input.value='Como posso melhorar minha compatibilidade com esta vaga?';toggle(true);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-candidatura]');if(!b)return;if(send.disabled){toggle(true);return;}mudarContexto(Number(b.dataset.aiCandidatura));input.value='Como posso melhorar minha compatibilidade com esta vaga?';toggle(true);});
 document.querySelectorAll('#ei-ai-suggestions button').forEach(b=>b.addEventListener('click',()=>{input.value=b.textContent;input.focus();}));
 
 async function consultarStream(body, atualizar, url=endpoint+'/stream') {
@@ -40,7 +40,15 @@ async function consultarStream(body, atualizar, url=endpoint+'/stream') {
     });
 
     if (!resposta.ok) {
-        throw new Error('Consulta indisponível.');
+        if (resposta.status === 429) {
+            throw new Error(
+                'Eazy esta ocupado. Tente novamente mais tarde.'
+            );
+        }
+
+        throw new Error(
+            'Consulta indisponivel (HTTP ' + resposta.status + ').'
+        );
     }
 
     const tipo = resposta.headers.get('content-type') || '';
@@ -143,7 +151,12 @@ document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.prev
 
 document.addEventListener('click', async e => {
     const button = e.target.closest('[data-ai-feedback]');
-    if (!button || send.disabled) return;
+    if (!button) return;
+
+    if (send.disabled) {
+        toggle(true);
+        return;
+    }
 
     mudarContexto(Number(button.dataset.aiFeedback));
     if (!Number.isInteger(candidaturaId) || candidaturaId <= 0) return;
@@ -151,7 +164,7 @@ document.addEventListener('click', async e => {
     const id = candidaturaId;
     toggle(true);
     send.disabled = true;
-    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
     status.textContent = 'Gerando feedback personalizado...';
 
     try {
@@ -235,11 +248,12 @@ document.addEventListener('click', async e => {
 
         status.textContent = data.aviso ||
             'Análise orientativa da IA. Não representa justificativa oficial do recrutador.';
-    } catch {
-        status.textContent = 'Nao foi possivel gerar o feedback.';
+    } catch (erro) {
+        status.textContent =
+            erro.message || 'Nao foi possivel gerar o feedback.';
     } finally {
         send.disabled = false;
-        button.disabled = false;
+        button.removeAttribute('aria-busy');
     }
 });
 })();
