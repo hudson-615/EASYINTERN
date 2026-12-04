@@ -399,6 +399,31 @@
     }
 
     if (type === 'email' || name === 'email') {
+
+      const dominio = val.split('@').pop().toLowerCase();
+
+      const errosDominio = {
+        'gmail.cok': 'gmail.com',
+        'gmail.con': 'gmail.com',
+        'gmail.comm': 'gmail.com',
+        'hotmail.cok': 'hotmail.com',
+        'outlook.cok': 'outlook.com'
+      };
+
+      if (
+        ['c-email', 'e-email'].includes(id) &&
+        Object.hasOwn(errosDominio, dominio)
+      ) {
+        setFieldState(
+          input,
+          'is-invalid',
+          'Confira o dominio. Voce quis dizer ' +
+          errosDominio[dominio] + '?'
+        );
+
+        return false;
+      }
+
       if (!validators.email(val)) {
         setFieldState(
           input,

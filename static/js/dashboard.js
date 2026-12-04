@@ -2185,9 +2185,29 @@ function renderTopVagas(resultados) {
 
 
 
+        <button type="button"
+          class="ei2-job-details-btn"
+          data-top-vaga="${Number(vaga.id)}">
+          Ver detalhes
+        </button>
+
       </article>
     `;
   }).join('');
+
+  elemento.querySelectorAll('[data-top-vaga]')
+    .forEach(botao => {
+      botao.addEventListener('click', () => {
+
+        const vaga = vagas.find(item =>
+          Number(item.id) === Number(botao.dataset.topVaga)
+        );
+
+        if (vaga) {
+          ei2AbrirDetalhesVaga(vaga, botao);
+        }
+      });
+    });
 }
 
 // ============================================================

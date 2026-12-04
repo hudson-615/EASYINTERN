@@ -26,6 +26,29 @@ class CandidatoCadastro(BaseModel):
     id_formacao: int | None = Field(default=None, gt=0)
     password: str = Field(min_length=8, max_length=128)
 
+
+
+    @field_validator("email")
+    @classmethod
+    def validar_dominio_digitado(cls, valor):
+        dominio = str(valor).rsplit("@", 1)[-1].lower()
+
+        erros_conhecidos = {
+            "gmail.cok": "gmail.com",
+            "gmail.con": "gmail.com",
+            "gmail.comm": "gmail.com",
+            "hotmail.cok": "hotmail.com",
+            "outlook.cok": "outlook.com",
+        }
+
+        if dominio in erros_conhecidos:
+            raise ValueError(
+                "Confira o dominio do e-mail. Voce quis dizer "
+                + erros_conhecidos[dominio] + "?"
+            )
+
+        return valor
+
     @field_validator("nome_completo")
     @classmethod
     def validar_nome(cls, valor: str) -> str:
@@ -78,6 +101,29 @@ class EmpresaCadastro(BaseModel):
     ] | None = None
     email: EmailStr = Field(max_length=150)
     password: str = Field(min_length=8, max_length=128)
+
+
+
+    @field_validator("email")
+    @classmethod
+    def validar_dominio_digitado(cls, valor):
+        dominio = str(valor).rsplit("@", 1)[-1].lower()
+
+        erros_conhecidos = {
+            "gmail.cok": "gmail.com",
+            "gmail.con": "gmail.com",
+            "gmail.comm": "gmail.com",
+            "hotmail.cok": "hotmail.com",
+            "outlook.cok": "outlook.com",
+        }
+
+        if dominio in erros_conhecidos:
+            raise ValueError(
+                "Confira o dominio do e-mail. Voce quis dizer "
+                + erros_conhecidos[dominio] + "?"
+            )
+
+        return valor
 
     @field_validator("razao_social")
     @classmethod
