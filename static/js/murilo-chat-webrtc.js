@@ -120,23 +120,63 @@
             }
         }
 
+        // V43.02A - OPTIONAL MEDIA DEVICES
+
         async capturar(tipo) {
             this.verificarSuporte();
 
-            return navigator.mediaDevices.getUserMedia({
-                audio: {
-                    echoCancellation: true,
-                    noiseSuppression: true
-                },
+            const fluxo = new MediaStream();
 
-                video: tipo === 'video'
-                    ? {
+            const configuracoes = [
+                {
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true
+                    },
+                    video: false
+                }
+            ];
+
+            if (tipo === 'video') {
+                configuracoes.push({
+                    audio: false,
+                    video: {
                         width: { ideal: 640 },
                         height: { ideal: 480 },
                         facingMode: 'user'
                     }
-                    : false
-            });
+                });
+            }
+
+            for (const config of configuracoes) {
+                try {
+                    const captura =
+                        await navigator.mediaDevices
+                            .getUserMedia(config);
+
+                    captura.getTracks().forEach(
+                        track => fluxo.addTrack(track)
+                    );
+
+                } catch (erro) {
+                    if (![
+                        'NotFoundError',
+                        'NotAllowedError',
+                        'NotReadableError',
+                        'OverconstrainedError',
+                        'AbortError'
+                    ].includes(erro.name)) {
+
+                        fluxo.getTracks().forEach(
+                            track => track.stop()
+                        );
+
+                        throw erro;
+                    }
+                }
+            }
+
+            return fluxo;
         }
 
         async iniciar(modalidade, idChat, tipo) {
@@ -397,6 +437,17 @@
             this.local.getTracks().forEach(track => {
                 pc.addTrack(track, this.local);
             });
+
+            // Reserve audio without requiring a microphone.
+
+            if (
+                this.chamada.minha &&
+                !this.local.getAudioTracks().length
+            ) {
+                pc.addTransceiver('audio', {
+                    direction: 'sendrecv'
+                });
+            }
 
             // Reserve video without activating the camera.
 

@@ -1232,3 +1232,106 @@ body[data-theme="dark"] .mc-call-modal {
         padding: 14px !important;
     }
 }
+
+
+/* V43.03 - GLOBAL CALL PREVIEW */
+
+body.dash-body .mc-global-call-preview {
+    position: fixed !important;
+    top: calc(82px + env(safe-area-inset-top, 0px));
+    right: 20px;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(340px, calc(100vw - 32px));
+    padding: 14px;
+    border-radius: 16px;
+    border: 1px solid #b99ce5;
+    background: #ffffff;
+    color: #292037;
+    box-shadow: 0 8px 30px #0003;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+body.dash-body[data-theme="dark"]
+.mc-global-call-preview {
+    background: #251d35;
+    color: #f4edff;
+    border-color: #7753ad;
+}
+
+.mc-global-call-preview[hidden] {
+    display: none !important;
+}
+
+.mc-global-call-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: #7839cb;
+    background-size: cover;
+    background-position: center;
+    color: white;
+    font-weight: 700;
+}
+
+.mc-global-call-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+}
+
+.mc-global-call-text strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+.mc-global-call-text small {
+    font-size: 11px;
+}
+
+.mc-global-call-preview > i {
+    color: #22a65c;
+    font-size: 23px;
+}
+
+@media (max-width: 760px) {
+    body.dash-body .mc-global-call-preview {
+        top: calc(76px + env(safe-area-inset-top, 0px));
+        right: 12px;
+        width: min(340px, calc(100vw - 24px));
+    }
+}
+
+
+/* V43.04 - MEDIA WARNING */
+
+.mc-call-media-warning {
+    margin: 6px 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(234, 179, 8, .12);
+    border: 1px solid rgba(234, 179, 8, .35);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.mc-call-media-warning[hidden] {
+    display: none !important;
+}
+
+.mc-call-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}

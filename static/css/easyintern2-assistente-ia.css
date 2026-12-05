@@ -265,21 +265,7 @@ html[data-ei-size="125"] #ei-ai-panel {
         ) !important;
     }
 
-    body::after {
-        content: "";
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: calc(
-            var(--ei-widget-dock-height) +
-            env(safe-area-inset-bottom, 0px)
-        );
-        background: var(--ei-card, Canvas);
-        border-top: 1px solid var(--ei-border, #8884);
-        z-index: 1000;
-        pointer-events: none;
-    }
+
 
     #ei-ai-launch {
         position: fixed !important;

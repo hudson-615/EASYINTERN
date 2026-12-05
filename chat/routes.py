@@ -161,13 +161,10 @@ def listar_conversas(
                 ) AS ultima_mensagem_em,
                 (
                     SELECT COUNT(*)
-                    FROM notificacoes_ws n
-                    JOIN mensagens m
-                        ON m.id_mensagem = n.referencia_id
+                    FROM mensagens m
                     WHERE m.id_chat = ch.id_chat
-                      AND n.id_usuario = p.id_usuario
-                      AND n.tipo_evento = 'NOVA_MENSAGEM'
-                      AND n.lida = 0
+                      AND m.id_remetente <> p.id_usuario
+                      AND m.id_mensagem > p.ultima_mensagem_lida
                 ) AS nao_lidas,
                 CASE
                     WHEN c.id_usuario = p.id_usuario
@@ -476,6 +473,54 @@ def marcar_leitura(
         return {
             "mensagem": "Leitura registrada.",
             "notificacoes_lidas": quantidade
+        }
+
+
+
+# V43.03 - UNREAD MESSAGES
+
+@router.get("/contador")
+def contar_mensagens_empresariais(
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    id_usuario = identificar_usuario(token)
+
+    with banco_chat() as (conn, cursor):
+        cursor.execute("""
+            SELECT COUNT(*) AS total
+            FROM mensagens m
+            JOIN chats ch
+                ON ch.id_chat = m.id_chat
+            JOIN chat_participantes p
+                ON p.id_chat = ch.id_chat
+            JOIN candidaturas ca
+                ON ca.id_candidatura = ch.id_candidatura
+            JOIN candidatos c
+                ON c.id_candidato = ca.id_candidato
+            JOIN vagas v ON v.id_vaga = ca.id_vaga
+            JOIN empresas e
+                ON e.id_empresa = v.id_empresa
+            JOIN usuarios uc
+                ON uc.id_usuario = c.id_usuario
+            JOIN usuarios ue
+                ON ue.id_usuario = e.id_usuario
+            WHERE p.id_usuario = %s
+              AND m.id_remetente <> p.id_usuario
+              AND m.id_mensagem > p.ultima_mensagem_lida
+              AND (
+                  c.id_usuario = p.id_usuario
+                  OR e.id_usuario = p.id_usuario
+              )
+              AND uc.ativo = 1
+              AND uc.deletado_em IS NULL
+              AND ue.ativo = 1
+              AND ue.deletado_em IS NULL
+        """, (id_usuario,))
+
+        resultado = cursor.fetchone()
+
+        return {
+            "nao_lidas": int(resultado["total"])
         }
 
 
