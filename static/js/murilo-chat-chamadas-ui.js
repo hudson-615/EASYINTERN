@@ -1139,10 +1139,45 @@
 
         if (!header) return;
 
-        const alvo = social
-            ? header.parentElement
-            : header.closest('.ei-chat-header')
+        // V42.1B - SOCIAL HEADER ACTIONS
+
+        let alvo;
+
+        if (social) {
+            let barra = header.closest('.mc-social-topbar');
+
+            if (!barra) {
+                barra = document.createElement('div');
+                barra.className = 'mc-social-topbar';
+
+                const identidade = document.createElement('div');
+                identidade.className = 'mc-social-identity';
+
+                alvo = document.createElement('div');
+                alvo.className = 'mc-social-actions ei-chat-acoes';
+
+                header.before(barra);
+                identidade.append(header);
+                barra.append(identidade, alvo);
+            } else {
+                alvo = barra.querySelector('.mc-social-actions');
+            }
+
+            const perfil = painel.querySelector(
+                '.mc-social-header-profile'
+            );
+
+            if (perfil && alvo && perfil.parentElement !== alvo) {
+                alvo.prepend(perfil);
+            }
+
+            if (barra.hidden !== header.hidden) {
+                barra.hidden = header.hidden;
+            }
+        } else {
+            alvo = header.closest('.ei-chat-header')
                 ?.querySelector('.ei-chat-acoes');
+        }
 
         if (!alvo) return;
 

@@ -607,13 +607,43 @@ async function pesquisar() {
 
 let consultaPerfil = 0;
 
-async function abrirPerfil(id) {
+
+// V42.22D - CHAT PROFILE BRIDGE
+
+window.addEventListener('ei2-chat-open-profile', evento => {
+    const id = Number(evento.detail?.id_candidato);
+
+    if (!Number.isSafeInteger(id) || id <= 0) return;
+
+    const menu = document.querySelector(
+        '[data-section="pessoas"]'
+    );
+
+    if (!menu) return;
+
+    evento.preventDefault();
+
+    // V42.22I - PROFILE NAVIGATION
+    abrirPerfil(id, {origemChat: true});
+});
+
+async function abrirPerfil(id, opcoes = {}) {
   const consulta = ++consultaPerfil;
 
   try {
     const p = await api(`/api/social/candidatos/${id}`);
 
     if (consulta !== consultaPerfil) return;
+
+    if (opcoes.origemChat) {
+        const menu = document.querySelector(
+            '[data-section="pessoas"]'
+        );
+
+        if (!menu) return;
+
+        menu.click();
+    }
 
     let pagina = $('ei2PublicProfile');
 
@@ -631,6 +661,10 @@ async function abrirPerfil(id) {
 
     voltar.type = 'button';
 
+    if (opcoes.origemChat) {
+        voltar.textContent = '\u2190 Voltar para Mensagens';
+    }
+
     voltar.onclick = () => {
       consultaPerfil++;
       pagina.hidden = true;
@@ -638,6 +672,13 @@ async function abrirPerfil(id) {
       if (integrado) {
         document.querySelector('.ei2-people-heading').hidden = false;
       }
+      if (opcoes.origemChat) {
+        document.querySelector(
+            '[data-section="chat"]'
+        )?.click();
+        return;
+      }
+
       voltarParaTopo();
     };
 
@@ -1077,7 +1118,36 @@ async function abrirPerfil(id) {
     voltarParaTopo();
 
   } catch (erro) {
-    if (consulta === consultaPerfil) aviso(erro.message, "erro");
+    // V42.22L - CHAT PROFILE NOTIFICATION
+    if (consulta !== consultaPerfil) return;
+
+    if (opcoes.origemChat) {
+        let notificacao = document.getElementById(
+            'ei2-chat-profile-toast'
+        );
+
+        if (!notificacao) {
+            notificacao = document.createElement('div');
+            notificacao.id = 'ei2-chat-profile-toast';
+            notificacao.setAttribute('role', 'alert');
+            document.body.append(notificacao);
+        }
+
+        notificacao.textContent =
+            erro.message ||
+            'N\u00e3o foi poss\u00edvel abrir o perfil.';
+
+        notificacao.hidden = false;
+
+        clearTimeout(aviso.chatTimer);
+
+        aviso.chatTimer = setTimeout(() => {
+            notificacao.hidden = true;
+        }, 5000);
+
+    } else {
+        aviso(erro.message, "erro");
+    }
   }
 }
 
@@ -1091,8 +1161,8 @@ async function carregarPrivacidade() {
 
     botao.dataset.publico = String(resultado.perfil_publico);
     botao.textContent = resultado.perfil_publico
-      ? "Meu perfil: público"
-      : "Meu perfil: privado";
+      ? "Meu perfil: p\u00fablico"
+      : "Publicar meu perfil";
   } catch (erro) {
     botao.textContent = "Privacidade indisponível";
     botao.disabled = true;
@@ -1102,7 +1172,7 @@ async function carregarPrivacidade() {
 
 async function alterarPrivacidade() {
   const botao = $("profileVisibility");
-  const publico = botao.dataset.publico !== "true";
+  const publico = true;
 
   botao.disabled = true;
 
@@ -1118,8 +1188,8 @@ async function alterarPrivacidade() {
 
     botao.dataset.publico = String(resultado.perfil_publico);
     botao.textContent = resultado.perfil_publico
-      ? "Meu perfil: público"
-      : "Meu perfil: privado";
+      ? "Meu perfil: p\u00fablico"
+      : "Publicar meu perfil";
 
     aviso("Privacidade atualizada com sucesso.");
   } catch (erro) {

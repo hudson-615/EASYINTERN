@@ -407,8 +407,8 @@ async function carregarPrivacidade() {
 
     botao.dataset.publico = String(resultado.perfil_publico);
     botao.textContent = resultado.perfil_publico
-      ? "Meu perfil: público"
-      : "Meu perfil: privado";
+      ? "Meu perfil: p\u00fablico"
+      : "Publicar meu perfil";
   } catch (erro) {
     botao.textContent = "Privacidade indisponível";
     botao.disabled = true;
@@ -418,7 +418,7 @@ async function carregarPrivacidade() {
 
 async function alterarPrivacidade() {
   const botao = $("profileVisibility");
-  const publico = botao.dataset.publico !== "true";
+  const publico = true;
 
   botao.disabled = true;
 
@@ -434,8 +434,8 @@ async function alterarPrivacidade() {
 
     botao.dataset.publico = String(resultado.perfil_publico);
     botao.textContent = resultado.perfil_publico
-      ? "Meu perfil: público"
-      : "Meu perfil: privado";
+      ? "Meu perfil: p\u00fablico"
+      : "Publicar meu perfil";
 
     aviso("Privacidade atualizada com sucesso.");
   } catch (erro) {

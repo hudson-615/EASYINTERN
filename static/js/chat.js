@@ -395,10 +395,18 @@
 
                     separador.className = "mc-date";
 
+                    // V42.17A - BUSINESS DATE LABELS
+
+                    const ontem = new Date();
+
+                    ontem.setDate(ontem.getDate() - 1);
+
                     etiqueta.textContent =
                         dia === new Date().toLocaleDateString("pt-BR")
                             ? "Hoje"
-                            : dia;
+                            : dia === ontem.toLocaleDateString("pt-BR")
+                                ? "Ontem"
+                                : dia;
 
                     separador.append(etiqueta);
                     painel.append(separador);

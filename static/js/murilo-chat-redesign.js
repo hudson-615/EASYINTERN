@@ -1602,16 +1602,24 @@
 
                 if (!id) return;
 
-                if (typeof abrirPerfil === 'function') {
-                    try {
-                        await abrirPerfil(id);
-                    } catch (_) {
-                        location.href =
-                            '/dashboard/candidato?secao=pessoas';
+                // V42.22D - DIRECT PROFILE ACCESS
+
+                const evento = new CustomEvent(
+                    'ei2-chat-open-profile',
+                    {
+                        cancelable: true,
+                        detail: {
+                            id_candidato: id
+                        }
                     }
-                } else {
-                    location.href =
-                        '/dashboard/candidato?secao=pessoas';
+                );
+
+                const recebido = !window.dispatchEvent(evento);
+
+                if (!recebido) {
+                    window.alert(
+                        'Nao foi possivel abrir o perfil neste momento.'
+                    );
                 }
             });
 
@@ -1690,8 +1698,10 @@
         );
 
         const enviar = form.querySelector(
-            'button[type="submit"], #chat-enviar'
-        ) || form.querySelector('button');
+            social
+                ? 'button[aria-label="Enviar mensagem"]'
+                : '#chat-enviar'
+        );
 
         if (!campo || !enviar) return;
 
@@ -2520,12 +2530,14 @@
             if (header.dataset.mcPresence !== estado)
                 header.dataset.mcPresence = estado;
 
-            if (!social) {
-                const identidade = header.parentElement;
+            // V42.5 - SOCIAL HEADER PRESENCE
 
-                if (identidade) {
-                    indicador(identidade, estado);
-                }
+            const identidade = social
+                ? header.closest('.mc-social-identity')
+                : header.parentElement;
+
+            if (identidade) {
+                indicador(identidade, estado);
             }
         }
 

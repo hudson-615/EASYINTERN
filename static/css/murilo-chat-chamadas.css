@@ -1177,3 +1177,58 @@ body[data-theme="dark"] .mc-call-modal {
     }
 
 }
+
+/* V42.21A - MOBILE RINGING SIZE */
+
+@media (max-width: 760px) {
+
+    dialog.mc-call-modal.mc-call-ringing:not(.mc-call-minimized) {
+        position: fixed !important;
+        inset: 0 !important;
+        margin: auto !important;
+
+        width: calc(100vw - 24px) !important;
+        max-width: 440px !important;
+
+        height: fit-content !important;
+        min-height: 0 !important;
+        max-height: calc(100dvh - 32px) !important;
+
+        box-sizing: border-box !important;
+        overflow-y: auto !important;
+        border-radius: 22px !important;
+    }
+
+    dialog.mc-call-modal.mc-call-ringing:not(.mc-call-minimized)
+    .mc-call-panel {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        gap: 12px !important;
+    }
+
+    dialog.mc-call-modal.mc-call-ringing
+    .mc-call-avatar {
+        width: 86px !important;
+        height: 86px !important;
+        margin: 24px auto 14px !important;
+    }
+
+    dialog.mc-call-modal.mc-call-ringing
+    .mc-call-title {
+        font-size: 20px !important;
+        text-align: center !important;
+        margin: 8px 16px 0 !important;
+    }
+
+    dialog.mc-call-modal.mc-call-ringing
+    .mc-call-status {
+        margin: 0 12px 12px !important;
+    }
+
+    dialog.mc-call-modal.mc-call-ringing
+    .mc-call-controls {
+        margin-top: 0 !important;
+        padding: 14px !important;
+    }
+}
