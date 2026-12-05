@@ -333,13 +333,13 @@ def _parecer_objetivo(
         else:
             if nome:
                 obrigatorio = bool(int(requisito.get("obrigatorio") or 0))
-                tipo = "obrigatorio" if obrigatorio else "desejavel"
+                tipo = "obrigatório" if obrigatorio else "desejável"
                 ausentes.append(f"{nome} ({tipo})")
             else:
                 ausentes_sem_nome += 1
 
     if presentes:
-        fortes = "Requisitos atendidos: " + ", ".join(presentes) + "."
+        fortes = "Conhecimentos alinhados aos requisitos da vaga: " + ", ".join(presentes) + "."
     elif score == 100:
         habilidades = ""
         for linha in perfil_candidato.splitlines():
@@ -350,37 +350,37 @@ def _parecer_objetivo(
         if habilidades and habilidades.lower() != "nenhuma cadastrada":
             fortes = "Habilidades informadas no perfil: " + habilidades + "."
         else:
-            fortes = "Todos os requisitos estruturados possuem correspondencia."
+            fortes = "Todos os requisitos cadastrados possuem correspondência com o perfil."
     elif score > 0:
-        fortes = "Parte dos requisitos possui correspondencia nas tags."
+        fortes = "O perfil atende a parte dos requisitos da vaga."
     else:
-        fortes = "Nenhum requisito estruturado foi identificado nas tags."
+        fortes = "Ainda não foram identificados conhecimentos correspondentes aos requisitos da vaga."
 
     if ausentes:
-        atencao = "Requisitos sem correspondencia: " + ", ".join(ausentes) + "."
+        atencao = "Conhecimentos ainda não identificados no perfil: " + ", ".join(ausentes) + "."
     elif score == 100:
         atencao = (
-            "Nenhuma lacuna identificada nas tags cadastradas. "
-            "A experiencia e a proficiencia ainda devem ser confirmadas."
+            "Não foram identificadas lacunas nos conhecimentos cadastrados. "
+            "A experiência e o nível de conhecimento devem ser confirmados pelo recrutador."
         )
     else:
-        atencao = "Ha requisitos sem correspondencia nas tags cadastradas."
+        atencao = "Alguns requisitos ainda não possuem correspondência no perfil."
 
     if ausentes_sem_nome:
         atencao += (
             f" {ausentes_sem_nome} requisito(s) ausente(s) "
-            "nao possuem nome disponivel."
+            "não possuem nome disponível."
         )
 
-    atencao += " Ausencia de cadastro nao comprova falta de conhecimento."
+    atencao += " A ausência de informações no perfil não significa falta de conhecimento."
 
     return {
         "pontos_fortes": fortes,
         "pontos_atencao": atencao,
         "veredito": (
             f"Compatibilidade objetiva: {score}%. "
-            "Analise informativa, sujeita a verificacao humana. "
-            "Nao representa aprovacao ou rejeicao automatica."
+            "Esta análise serve como orientação para o processo seletivo. "
+            "A decisão final cabe ao recrutador."
         ),
     }
 

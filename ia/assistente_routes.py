@@ -6,6 +6,7 @@ from typing import Literal
 from contextlib import closing
 
 import ollama
+from seguranca.moderacao import validar_conteudo_profissional
 from ia.protecao_ia import (
     LimiteIA,
     inferir,
@@ -59,6 +60,11 @@ def _conversar(dados, token, streaming=False):
 
     if not pergunta:
         raise HTTPException(422, "Informe uma pergunta.")
+
+    try:
+        validar_conteudo_profissional(pergunta)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
     contexto = {}
 
@@ -187,7 +193,15 @@ def _conversar(dados, token, streaming=False):
 
     sistema = (
         "Voce e Eazy, assistente profissional do EasyIntern. "
-        "Responda em portugues brasileiro. "
+        "Responda em portugu\u00eas brasileiro correto e natural. "
+        "Mantenha um tom profissional, acolhedor e contemporaneo. "
+        "Compreenda girias, abreviacoes e erros de digitacao. "
+        "Entenda vc, pq, tbm, blz, eae e outras expressoes comuns. "
+        "Nao corrija o usuario desnecessariamente. "
+        "Use texto simples, paragrafos curtos e titulos claros. "
+        "Evite asteriscos, hashtags, emojis em excesso e simbolos decorativos. "
+        "Nao utilize insultos, ameacas, humilhacoes ou discriminacao. "
+        "Oriente com respeito, sem constranger o usuario. "
         "Seja direto e evite repeticoes. "
         "Para perguntas simples, responda em uma a tres frases. "
         "Em feedbacks personalizados, preserve todas as secoes solicitadas. "
@@ -251,18 +265,33 @@ def _conversar(dados, token, streaming=False):
                         },
                     )
                     try:
-                        recebeu_texto = False
+                        fragmentos = []
+
                         for parte in fluxo:
                             texto = parte["message"]["content"]
                             if texto:
-                                recebeu_texto = True
-                                yield json.dumps(
-                                    {"texto": texto},
-                                    ensure_ascii=False
-                                ) + "\n"
+                                fragmentos.append(texto)
 
-                        if not recebeu_texto:
+                        resposta_completa = "".join(fragmentos)
+
+                        if not resposta_completa.strip():
                             raise ValueError("Resposta vazia.")
+
+                        try:
+                            validar_conteudo_profissional(
+                                resposta_completa
+                            )
+                        except ValueError:
+                            fragmentos = [
+                                "Vamos manter uma conversa respeitosa. "
+                                "Posso ajudar com seu perfil, vagas e carreira."
+                            ]
+
+                        for fragmento in fragmentos:
+                            yield json.dumps(
+                                {"texto": fragmento},
+                                ensure_ascii=False
+                            ) + "\n"
 
                         yield json.dumps({
                             "fim": True,
@@ -317,6 +346,14 @@ def _conversar(dados, token, streaming=False):
         )
 
         texto = resposta["message"]["content"].strip()
+
+        try:
+            validar_conteudo_profissional(texto)
+        except ValueError:
+            texto = (
+                "Vamos manter uma conversa respeitosa. "
+                "Posso ajudar com seu perfil, vagas e carreira."
+            )
 
         if not texto:
             raise ValueError("Resposta vazia.")
