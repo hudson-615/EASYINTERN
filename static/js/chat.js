@@ -39,7 +39,10 @@
     }
 
     function aviso(texto = "") {
-        el("chat-aviso").textContent = texto;
+        const elemento = el("chat-aviso");
+        elemento.setAttribute("role", "status");
+        elemento.setAttribute("aria-live", "polite");
+        elemento.textContent = texto;
     }
 
     async function api(caminho, metodo = "GET", dados = null) {
@@ -74,10 +77,19 @@
 
             const corpo = await resposta.json().catch(() => ({}));
 
+            const detalhe = corpo.detail;
+
+            const mensagem = typeof detalhe === "string"
+                ? detalhe
+                : Array.isArray(detalhe)
+                    ? [...new Set(detalhe
+                        .map(item => item?.msg)
+                        .filter(msg => typeof msg === "string" && msg))]
+                        .join("\n")
+                    : "";
+
             throw new Error(
-                typeof corpo.detail === "string"
-                    ? corpo.detail
-                    : `Operação indisponível (${resposta.status}).`
+                mensagem || `Opera\u00e7\u00e3o indispon\u00edvel (${resposta.status}).`
             );
         }
 
@@ -119,6 +131,23 @@
         atualizarControles();
     }
 
+
+    function mcHorario(valor) {
+        if (!valor) return "";
+
+        const data = new Date(valor);
+
+        if (Number.isNaN(data.getTime())) return "";
+
+        return data.toDateString() === new Date().toDateString()
+            ? data.toLocaleTimeString("pt-BR", {
+                hour: "2-digit", minute: "2-digit"
+            })
+            : data.toLocaleDateString("pt-BR", {
+                day: "2-digit", month: "short"
+            });
+    }
+
     function renderizarConversas(items, anexar = false) {
         const lista = el("chat-conversas");
 
@@ -136,6 +165,16 @@
 
             botao.type = "button";
             botao.className = "ei-chat-conversa";
+            botao.dataset.mcChatId = String(item.id_chat);
+
+            botao.dataset.mcVagaId =
+                String(item.id_vaga || '');
+
+            botao.dataset.mcModalidade =
+                item.vaga_modalidade || '';
+
+            botao.dataset.mcNivel =
+                item.vaga_nivel || '';
 
             botao.setAttribute(
                 "aria-pressed",
@@ -148,7 +187,23 @@
             detalhes.textContent =
                 `${item.status} · ${item.nao_lidas || 0} não lidas`;
 
-            botao.append(nome, vaga, detalhes);
+            botao.dataset.mcUnread =
+                String(item.nao_lidas || 0);
+
+            const previa = document.createElement("small");
+            previa.className = "mc-preview";
+            previa.textContent =
+                item.ultima_mensagem || "Nenhuma mensagem";
+
+            const hora = document.createElement("time");
+            hora.className = "mc-list-time";
+            hora.textContent = mcHorario(item.ultima_mensagem_em);
+            hora.title = item.ultima_mensagem_em || "";
+
+            vaga.className = "mc-list-context";
+            detalhes.className = "mc-list-context";
+
+            botao.append(nome, vaga, previa, detalhes, hora);
 
             botao.addEventListener("click", () => {
                 abrirConversa(item).catch(e => aviso(e.message));
@@ -230,13 +285,43 @@
             return;
         }
 
+        // MURILO - CHAT DATE SEPARATORS
+
+        let ultimoDia = "";
+
         for (const mensagem of mensagens) {
+            const dataMensagem = new Date(mensagem.enviada_em);
+
+            if (!Number.isNaN(dataMensagem.getTime())) {
+                const dia = dataMensagem.toLocaleDateString("pt-BR");
+
+                if (dia !== ultimoDia) {
+                    ultimoDia = dia;
+
+                    const separador = document.createElement("div");
+                    const etiqueta = document.createElement("span");
+
+                    separador.className = "mc-date";
+
+                    etiqueta.textContent =
+                        dia === new Date().toLocaleDateString("pt-BR")
+                            ? "Hoje"
+                            : dia;
+
+                    separador.append(etiqueta);
+                    painel.append(separador);
+                }
+            }
+
             const bloco = document.createElement("div");
             const texto = document.createElement("div");
             const horario = document.createElement("time");
 
             bloco.className = "ei-chat-mensagem"
                 + (mensagem.minha ? " minha" : "");
+
+            bloco.dataset.mcMessageId =
+                String(mensagem.id_mensagem);
 
             texto.textContent = mensagem.conteudo || "";
 
@@ -279,7 +364,10 @@
     async function abrirConversa(item) {
         const atual = ++versao;
 
+        el("chat-form").mcLimparAnexo?.();
         conversa = item;
+        el("chat-form").dataset.mcConversationId =
+            String(item.id_chat);
         mensagens = [];
         carregandoInicial = true;
         pendente = mensagensPendentes.get(item.id_chat) || null;
@@ -397,6 +485,48 @@
 
         if (!podeEnviar() || enviando) return;
 
+        const formAnexo = el("chat-form");
+
+        if (
+            formAnexo.dataset.mcAttachmentSelected === "1"
+            && typeof formAnexo.mcEnviarAnexo === "function"
+        ) {
+            const idAnexo = conversa.id_chat;
+            const versaoAnexo = versao;
+            const credencialAnexo = token();
+
+            enviando = true;
+
+            try {
+                const sucesso = await formAnexo.mcEnviarAnexo(
+                    idAnexo, credencialAnexo
+                );
+
+                if (
+                    sucesso
+                    && versaoAnexo === versao
+                    && credencialAnexo === token()
+                ) {
+                    await atualizarMensagens();
+                    await carregarConversas();
+                }
+
+            } catch (erro) {
+                if (
+                    versaoAnexo === versao
+                    && credencialAnexo === token()
+                ) {
+                    aviso(erro.message);
+                }
+
+            } finally {
+                enviando = false;
+                atualizarControles();
+            }
+
+            return;
+        }
+
         const conteudo = el("chat-conteudo").value.trim();
 
         if (!conteudo) return;
@@ -448,27 +578,94 @@
         }
     });
 
-    async function alterarStatus(status) {
-        if (!conversa) return;
 
-        if (!window.confirm(
-            `Deseja realmente ${status === "bloqueado" ? "bloquear" : "encerrar"} esta conversa?`
-        )) return;
+    function confirmarStatus(status) {
+        return new Promise(resolve => {
+            const bloquear = status === "bloqueado";
+            const foco = document.activeElement;
+            const dialog = document.createElement("dialog");
+
+            dialog.className = "ei-chat-confirm-dialog";
+            dialog.setAttribute("aria-labelledby", "ei-chat-confirm-title");
+            dialog.setAttribute("aria-describedby", "ei-chat-confirm-description");
+
+            dialog.innerHTML = `
+                <form method="dialog">
+                    <div class="ei-chat-confirm-icon">
+                        <i class="bi ${bloquear ? 'bi-slash-circle' : 'bi-chat-left-text'}"></i>
+                    </div>
+
+                    <h2 id="ei-chat-confirm-title">
+                        ${bloquear ? 'Bloquear conversa?' : 'Encerrar conversa?'}
+                    </h2>
+
+                    <p id="ei-chat-confirm-description">
+                        ${bloquear
+                            ? 'Confirme se deseja bloquear esta conversa.'
+                            : 'Confirme se deseja encerrar esta conversa.'}
+                    </p>
+
+                    <div class="ei-chat-confirm-actions">
+                        <button value="cancel" autofocus>Cancelar</button>
+
+                        <button value="confirm"
+                            class="${bloquear ? 'danger' : 'primary'}">
+                            ${bloquear ? 'Bloquear' : 'Encerrar'}
+                        </button>
+                    </div>
+                </form>
+            `;
+
+            document.body.append(dialog);
+
+            dialog.addEventListener("close", () => {
+                const confirmado = dialog.returnValue === "confirm";
+                dialog.remove();
+                foco?.focus();
+                resolve(confirmado);
+            }, { once: true });
+
+            dialog.showModal();
+        });
+    }
+
+    let alterandoStatus = false;
+
+    async function alterarStatus(status) {
+        if (!conversa || alterandoStatus) return;
 
         const id = conversa.id_chat;
+        const sessao = token();
 
-        const dados = await api(
-            `/conversas/${id}/status`,
-            "PATCH",
-            { status }
-        );
+        alterandoStatus = true;
 
-        if (conversa?.id_chat === id) {
-            conversa.status = dados.status;
-            atualizarCabecalho();
+        try {
+            if (!await confirmarStatus(status)) return;
+
+            if (conversa?.id_chat !== id || token() !== sessao) return;
+
+            const dados = await api(
+                `/conversas/${id}/status`,
+                "PATCH",
+                { status }
+            );
+
+            if (conversa?.id_chat === id) {
+                conversa.status = dados.status;
+                atualizarCabecalho();
+            }
+
+            await carregarConversas();
+
+            aviso(status === "bloqueado"
+                ? "Conversa bloqueada com sucesso."
+                : "Conversa encerrada com sucesso.");
+
+        } catch (erro) {
+            aviso(erro.message);
+        } finally {
+            alterandoStatus = false;
         }
-
-        await carregarConversas();
     }
 
     async function sincronizar() {
@@ -605,6 +802,9 @@
 
         encerrarSocket();
 
+        el("chat-form").mcLimparAnexo?.();
+
+        delete el("chat-form").dataset.mcConversationId;
         conversa = null;
         mensagens = [];
         pendente = null;
@@ -830,6 +1030,9 @@
 
             if (socket) socket.close();
 
+            el("chat-form").mcLimparAnexo?.();
+
+            delete el("chat-form").dataset.mcConversationId;
             conversa = null;
             mensagens = [];
             pendente = null;
@@ -847,5 +1050,40 @@
 
         sincronizar();
     }, 15000);
+
+
+    /* MURILO V19 - AUTOLOAD CHAT */
+
+    let chatVisivelAnterior = false;
+
+    function carregarAoExibir() {
+        const visivelAgora = visivel() && Boolean(token());
+
+        if (visivelAgora && !chatVisivelAnterior) {
+            chatVisivelAnterior = true;
+
+            carregarConversas().catch(
+                erro => aviso(erro.message)
+            );
+
+            conectar();
+        } else if (!visivelAgora) {
+            chatVisivelAnterior = false;
+        }
+    }
+
+    new MutationObserver(carregarAoExibir).observe(secao, {
+        attributes: true,
+        attributeFilter: ['class', 'hidden', 'style']
+    });
+
+    window.addEventListener('load', carregarAoExibir);
+    window.addEventListener('pageshow', carregarAoExibir);
+
+    document.addEventListener(
+        'visibilitychange', carregarAoExibir
+    );
+
+    requestAnimationFrame(carregarAoExibir);
 
 })();

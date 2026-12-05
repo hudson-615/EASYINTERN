@@ -1688,3 +1688,323 @@ button, input, select {
 .discover[data-social-mode="requests"] :has(> #searchPeople) {
     display: none !important;
 }
+
+
+/* MURILO - SOCIAL MOBILE FINAL */
+
+@media (max-width: 700px) {
+
+    .ei2-embedded .discover {
+        width: 100%;
+        min-width: 0;
+        padding-inline: 12px !important;
+        box-sizing: border-box;
+    }
+
+    .ei2-embedded .privacy-toolbar {
+        margin-bottom: 10px !important;
+    }
+
+    .ei2-embedded .ei2-social-navigation {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 6px;
+        margin-bottom: 10px !important;
+    }
+
+    .ei2-social-navigation button {
+        min-width: 0;
+        min-height: 44px;
+        padding: 8px 6px;
+        font-size: .8rem;
+        gap: 5px;
+    }
+
+    .ei2-embedded .ei2-network-center {
+        min-width: 0;
+        width: 100%;
+        padding: 12px !important;
+        margin: 8px 0 !important;
+        box-sizing: border-box;
+    }
+
+    .ei2-network-list {
+        gap: 12px !important;
+        min-width: 0;
+    }
+
+    .ei2-network-group {
+        padding: 12px !important;
+        min-width: 0;
+        border-radius: 12px;
+        box-sizing: border-box;
+    }
+
+    .ei2-network-group-header {
+        padding-bottom: 10px;
+        gap: 8px;
+    }
+
+    .ei2-network-person {
+        padding: 12px !important;
+        margin-top: 10px !important;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .ei2-network-avatar {
+        flex-basis: 44px;
+        height: 44px;
+    }
+
+    .ei2-network-contact {
+        gap: 10px;
+    }
+
+    .ei2-network-contact-info h3 {
+        font-size: .9rem;
+        overflow-wrap: anywhere;
+    }
+
+    .ei2-network-person .actions {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 6px !important;
+        margin-top: 12px;
+    }
+
+    .ei2-network-person .actions button {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 44px;
+        padding: 8px !important;
+        font-size: .8rem !important;
+        white-space: normal;
+    }
+
+    .ei2-network-empty-final {
+        min-height: 0 !important;
+        padding: 16px 8px !important;
+        gap: 7px;
+    }
+
+    .ei2-network-symbol {
+        width: 46px;
+        height: 46px;
+        font-size: 23px;
+        margin-bottom: 4px;
+    }
+
+    .ei2-network-empty-final button {
+        margin-top: 4px;
+        min-height: 44px;
+    }
+
+    .ei2-public-profile {
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+}
+
+
+/* MURILO - PUBLIC PROJECTS */
+
+.ei2-public-projects {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    align-items: start;
+    gap: 16px;
+    width: 100%;
+}
+
+.ei2-public-project-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--ei-border);
+    border-radius: 16px;
+    background: var(--ei-card);
+    color: var(--ei-text);
+    overflow-wrap: anywhere;
+}
+
+.ei2-project-cover {
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #7134db, #4c238f);
+    color: white;
+}
+
+.ei2-project-cover i {
+    font-size: 32px;
+}
+
+.ei2-project-category {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 10px;
+    background: #ffffff26;
+    border-radius: 20px;
+}
+
+.ei2-public-project-card .ei2-project-title {
+    font-size: 17px;
+    margin: 0 0 10px;
+}
+
+.ei2-public-project-card .ei2-project-description {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 14px;
+    color: var(--ei-muted);
+    white-space: pre-wrap;
+}
+
+.ei2-public-project-card .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ei2-project-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 16px;
+    border-radius: 10px;
+    padding: 10px;
+    background: #7134db;
+    color: white !important;
+    text-decoration: none !important;
+    font-weight: 600;
+}
+
+.ei2-project-link::after {
+    content: "\2197";
+}
+
+@media(max-width: 700px) {
+    .ei2-public-projects {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .ei2-public-project-card {
+        padding: 12px;
+    }
+
+    .ei2-project-cover {
+        min-height: 70px;
+        padding: 12px;
+    }
+}
+
+
+/* MURILO - CONNECTIONS SPACING */
+
+@media (max-width: 700px) {
+    #section-pessoas {
+        padding-inline: 12px !important;
+        box-sizing: border-box;
+    }
+
+    #section-pessoas .ei-eazy-mobile-slot {
+        margin: 4px 0 !important;
+    }
+
+    #section-pessoas .ei2-embedded .discover {
+        padding-inline: 0 !important;
+    }
+
+    #section-pessoas .ei2-social-navigation {
+        margin-top: 8px !important;
+    }
+
+    #section-pessoas .ei2-network-center {
+        margin-top: 12px !important;
+    }
+
+    #section-pessoas .privacy-toolbar {
+        margin-bottom: 8px !important;
+    }
+}
+
+
+/* MURILO - CONNECTIONS FINAL V2 */
+
+@media (max-width: 700px) {
+
+    #section-pessoas {
+        padding: 16px 12px 80px !important;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    #section-pessoas .ei-eazy-mobile-slot {
+        display: none !important;
+    }
+
+    #section-pessoas .discover {
+        padding: 0 !important;
+        margin-top: 0 !important;
+        min-width: 0;
+    }
+
+    #section-pessoas .privacy-toolbar {
+        margin-top: 12px !important;
+        margin-bottom: 12px !important;
+    }
+
+    #section-pessoas .ei2-social-navigation {
+        margin: 0 0 16px !important;
+        padding: 6px !important;
+        gap: 6px !important;
+    }
+
+    #section-pessoas .ei2-network-center {
+        padding: 10px !important;
+        margin-top: 12px !important;
+    }
+
+    #section-pessoas .ei2-network-group {
+        padding: 10px !important;
+    }
+
+    #section-pessoas .ei2-network-person {
+        padding: 10px !important;
+    }
+
+    #section-pessoas .ei2-network-person .actions {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 6px !important;
+    }
+
+    #section-pessoas .ei2-network-person .actions button {
+        flex: 1 1 auto;
+        min-height: 44px;
+        padding: 8px !important;
+        font-size: 12px !important;
+    }
+
+
+
+    body:has(#section-pessoas.active) #ei-ai-launch {
+        position: fixed !important;
+        top: auto !important;
+        left: auto !important;
+        right: 12px !important;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+        width: 44px !important;
+        height: 44px !important;
+    }
+}

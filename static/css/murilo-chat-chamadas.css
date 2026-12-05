@@ -1,0 +1,289 @@
+/* EASYINTERN V25.5 - CALL INTERFACE */
+
+.mc-call-modal {
+    width: min(460px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 1px solid #8b5cf655;
+    border-radius: 24px;
+    background: #191423;
+    color: #ffffff;
+    box-shadow: 0 20px 80px #00000055;
+    overflow-y: auto;
+}
+
+.mc-call-modal::backdrop {
+    background: #090611aa;
+    backdrop-filter: blur(5px);
+}
+
+.mc-call-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    padding: 28px 22px;
+    text-align: center;
+}
+
+.mc-call-title {
+    font-size: 21px;
+    font-weight: 650;
+    margin: 0;
+    color: inherit;
+    overflow-wrap: anywhere;
+}
+
+.mc-call-status {
+    font-size: 13px;
+    color: #c2b6d1;
+    margin: 0;
+}
+
+.mc-call-avatar {
+    display: grid;
+    place-items: center;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(
+        145deg,
+        #a66af3,
+        #6923ce
+    );
+    border: 5px solid #ffffff22;
+    font-size: 46px;
+}
+
+.mc-call-media {
+    position: relative;
+    width: 100%;
+    min-height: 200px;
+    border-radius: 15px;
+    overflow: hidden;
+    background: #2b2438;
+}
+
+.mc-call-remote {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    display: block;
+    object-fit: contain;
+    background: #211a2c;
+}
+
+.mc-call-local {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 28%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 2px solid #ffffff77;
+    border-radius: 10px;
+    background: #392c50;
+    transform: scaleX(-1);
+}
+
+.mc-call-duration {
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    color: #86efac;
+}
+
+.mc-call-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 6px;
+}
+
+.mc-call-button {
+    display: grid;
+    place-items: center;
+    width: 49px;
+    height: 49px;
+    border-radius: 50%;
+    border: 0;
+    background: #393042;
+    color: #ffffff;
+    font-size: 20px;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.mc-call-button:hover {
+    filter: brightness(1.15);
+    transform: translateY(-2px);
+}
+
+.mc-call-button:focus-visible,
+.mc-call-play:focus-visible {
+    outline: 3px solid #c4a4ff;
+    outline-offset: 3px;
+}
+
+.mc-call-button:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.mc-call-accept {
+    background: #16a34a;
+}
+
+.mc-call-end {
+    background: #dc2626;
+}
+
+.mc-call-button[aria-pressed="true"] {
+    background: #7540b4;
+}
+
+.mc-call-error {
+    color: #fca5a5;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.mc-call-play {
+    border: 1px solid #8b5cf6;
+    border-radius: 10px;
+    background: #4c2680;
+    color: #ffffff;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+.mc-call-modal [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+    .mc-call-panel {
+        padding: 22px 15px;
+        gap: 12px;
+    }
+
+    .mc-call-avatar {
+        width: 82px;
+        height: 82px;
+        font-size: 36px;
+    }
+
+    .mc-call-button {
+        width: 45px;
+        height: 45px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mc-call-button {
+        transition: none;
+    }
+}
+
+
+/* EASYINTERN V25.6 - CALL CONTROLS */
+
+#section-chat .mc-call-triggers {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+#section-chat .mc-call-triggers[hidden] {
+    display: none !important;
+}
+
+#section-chat .mc-call-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    border: 1px solid #9561e233;
+    border-radius: 9px;
+    background: #9561e211;
+    color: #9561e2;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+#section-chat .mc-call-trigger:hover {
+    background: #9561e222;
+}
+
+#section-chat .mc-call-trigger:focus-visible {
+    outline: 2px solid #9561e2;
+    outline-offset: 2px;
+}
+
+#section-chat .mc-call-trigger:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+    #section-chat .mc-call-triggers {
+        gap: 5px;
+    }
+
+    #section-chat .mc-call-trigger {
+        width: 32px;
+        height: 32px;
+        font-size: 15px;
+    }
+}
+
+
+/* V26.1 - CENTER CALL MODAL */
+
+dialog.mc-call-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: auto !important;
+
+    width: min(460px, calc(100vw - 32px)) !important;
+    height: fit-content !important;
+
+    max-width: calc(100vw - 32px) !important;
+    max-height: calc(100dvh - 32px) !important;
+
+    transform: none !important;
+    box-sizing: border-box;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+dialog.mc-call-modal:not([open]) {
+    display: none !important;
+}
+
+dialog.mc-call-modal[open] {
+    display: block !important;
+}
+
+dialog.mc-call-modal::backdrop {
+    background: rgba(9, 6, 17, 0.72) !important;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+dialog.mc-call-modal .mc-call-panel {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+    dialog.mc-call-modal {
+        width: calc(100vw - 24px) !important;
+        max-height: calc(100dvh - 24px) !important;
+        border-radius: 20px;
+    }
+}

@@ -329,3 +329,82 @@
 .ei2-portfolio .ep-dialog textarea:focus {
     border-color: var(--ei-primary);
 }
+
+
+/* MURILO - PORTFOLIO VALIDATION */
+
+#ep-validation-error {
+    padding: 12px 14px;
+    margin: 12px 0;
+    border: 1px solid #ef444470;
+    border-left: 4px solid #dc2626;
+    border-radius: 10px;
+    background: #ef444412;
+    color: var(--ei-text, inherit);
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#ep-validation-error[hidden] {
+    display: none !important;
+}
+
+
+/* MURILO - PORTFOLIO ACTIONS */
+
+.ep-card-actions > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: #7134db;
+    color: #fff !important;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: background .2s ease;
+    box-sizing: border-box;
+}
+
+.ep-card-actions > a::after {
+    content: "\2197";
+    font-size: 17px;
+}
+
+.ep-card-actions > a:hover {
+    background: #5b21b6;
+}
+
+.ep-card-actions > a:focus-visible {
+    outline: 3px solid #a78bfa;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .ep-card-actions {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .ep-card-actions > a {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .ep-card-actions > button {
+        width: 100%;
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ep-card-actions > a {
+        transition: none;
+    }
+}

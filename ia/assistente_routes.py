@@ -1,3 +1,4 @@
+from seguranca.moderacao import validar_conteudo_profissional
 
 import json
 from fastapi.responses import StreamingResponse
@@ -13,7 +14,7 @@ from ia.protecao_ia import (
     minimizar_contexto,
 )
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from mysql.connector import Error
 
 from database.connection import conectar
@@ -39,6 +40,21 @@ class MensagemHistorico(BaseModel):
 
 
 class PerguntaIA(BaseModel):
+
+    @field_validator("mensagem")
+    @classmethod
+    def moderar_pergunta_eazy(cls, valor):
+        return validar_conteudo_profissional(valor)
+
+    @field_validator("historico")
+    @classmethod
+    def moderar_historico_eazy(cls, historico):
+        for mensagem in historico:
+            if mensagem.papel == "user":
+                validar_conteudo_profissional(mensagem.texto)
+
+        return historico
+
     historico: list[MensagemHistorico] = Field(
         default_factory=list, max_length=6
     )

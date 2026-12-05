@@ -245,3 +245,105 @@
 #badge-chat[hidden] {
     display: none !important;
 }
+
+
+/* MURILO - CHAT CONFIRMATIONS */
+
+.ei-chat-confirm-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(420px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 28px;
+    border: 1px solid var(--ei-border, #8885);
+    border-radius: 20px;
+    color: var(--ei-text, CanvasText);
+    background: var(--ei-card, Canvas);
+    box-shadow: 0 20px 70px #0005;
+    text-align: center;
+}
+
+.ei-chat-confirm-dialog::backdrop {
+    background: #100b1a88;
+    backdrop-filter: blur(3px);
+}
+
+.ei-chat-confirm-icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #8b5cf620;
+    color: var(--ei-highlight, #8b5cf6);
+    font-size: 26px;
+    margin: 0 auto 18px;
+}
+
+.ei-chat-confirm-dialog h2 {
+    margin: 0 0 12px;
+    font-size: 22px;
+}
+
+.ei-chat-confirm-dialog p {
+    line-height: 1.6;
+    font-size: 14px;
+    color: var(--ei-muted, CanvasText);
+    margin-bottom: 24px;
+}
+
+.ei-chat-confirm-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.ei-chat-confirm-actions button {
+    flex: 1;
+    min-height: 44px;
+    padding: 10px;
+    border: 1px solid var(--ei-border, #8885);
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ei-chat-confirm-actions .danger {
+    background: #b91c1c;
+    color: white;
+    border-color: #b91c1c;
+}
+
+.ei-chat-confirm-actions .primary {
+    background: #7134db;
+    color: white;
+    border-color: #7134db;
+}
+
+.ei-chat-confirm-actions button:focus-visible {
+    outline: 3px solid #a78bfa;
+    outline-offset: 3px;
+}
+
+
+/* MURILO - CHAT VALIDATION */
+
+#chat-aviso:not(:empty),
+.sc-status:not(:empty) {
+    padding: 10px 14px;
+    margin: 8px 10px;
+    border: 1px solid #ef444455;
+    border-left: 3px solid #dc2626;
+    border-radius: 8px;
+    background: #ef444412;
+    color: var(--ei-text, inherit);
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
