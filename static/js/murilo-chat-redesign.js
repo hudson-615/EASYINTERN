@@ -2478,6 +2478,20 @@
 
         indicador(perfil, estado);
 
+        if (perfil) {
+            const estadoPerfil = perfil.querySelector(
+                '.mc-profile-state'
+            );
+
+            if (estadoPerfil) {
+                const aberto = !social &&
+                    estadoPerfil.textContent.trim() === 'Aberto';
+
+                if (estadoPerfil.hidden !== aberto)
+                    estadoPerfil.hidden = aberto;
+            }
+        }
+
         const avatar = painel.querySelector(
             '.mc-profile-avatar'
         );
@@ -2492,6 +2506,14 @@
         if (header && !header.hidden) {
             if (header.dataset.mcPresence !== estado)
                 header.dataset.mcPresence = estado;
+
+            if (!social) {
+                const identidade = header.parentElement;
+
+                if (identidade) {
+                    indicador(identidade, estado);
+                }
+            }
         }
 
         const selecionado = painel.querySelector(

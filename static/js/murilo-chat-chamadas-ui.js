@@ -217,6 +217,7 @@
         const video = chamada.tipo === 'video';
 
         titulo.textContent =
+            chamada.participante_nome ||
             nomeParticipante ||
             (video
                 ? 'Videochamada EasyIntern'
@@ -602,7 +603,8 @@
 
         const alvo = social
             ? header.parentElement
-            : header.parentElement?.parentElement;
+            : header.closest('.ei-chat-header')
+                ?.querySelector('.ei-chat-acoes');
 
         if (!alvo) return;
 
@@ -620,7 +622,15 @@
                 criarBotao('video', painel, social)
             );
 
-            alvo.append(controles);
+            const bloquear = social
+                ? null
+                : alvo.querySelector('#chat-bloquear');
+
+            if (bloquear) {
+                alvo.insertBefore(controles, bloquear);
+            } else {
+                alvo.append(controles);
+            }
         }
 
         const id = Number(
@@ -711,15 +721,18 @@
 
     if (!motor) return;
 
+    // V27.3 - SERVER CONTROLLED ACTIVATION
+
+    if (!window.isSecureContext) return;
+
     const ambienteLocal = [
         'localhost',
         '127.0.0.1',
         '[::1]'
     ].includes(window.location.hostname);
 
-    if (!ambienteLocal) return;
-
     if (
+        ambienteLocal &&
         sessionStorage.getItem(
             'easyintern_chamadas_experimentais'
         ) !== '1'
@@ -770,10 +783,30 @@
                     if (!lock || atual !== geracao)
                         return;
 
-                    await new Promise(resolve => {
-                        liberarBloqueio = resolve;
-                        motor.ativar();
-                    });
+                    try {
+                        const config = await motor.api(
+                            '/configuracao'
+                        );
+
+                        if (
+                            atual !== geracao ||
+                            !Array.isArray(config.iceServers)
+                        ) return;
+
+                        await new Promise(resolve => {
+                            liberarBloqueio = resolve;
+                            motor.ativar();
+                        });
+
+                    } catch (erro) {
+                        if (erro.status !== 503 &&
+                            erro.status !== 401 &&
+                            erro.status !== 403) {
+                            console.warn(
+                                'Chamadas indisponiveis.'
+                            );
+                        }
+                    }
                 }
             );
         } catch (erro) {
