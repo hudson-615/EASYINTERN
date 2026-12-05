@@ -36,6 +36,10 @@
             this.preparando = false;
             this.enviandoAcao = false;
 
+            // V31.2 - DYNAMIC CAMERA
+
+            this.alterandoCamera = false;
+
             this.timer = null;
 
             this.limiteConexao = null;
@@ -394,6 +398,17 @@
                 pc.addTrack(track, this.local);
             });
 
+            // Reserve video without activating the camera.
+
+            if (
+                this.chamada.minha &&
+                !this.local.getVideoTracks().length
+            ) {
+                pc.addTransceiver('video', {
+                    direction: 'sendrecv'
+                });
+            }
+
             pc.ontrack = evento => {
                 if (
                     this.pc !== pc ||
@@ -406,9 +421,32 @@
                     this.remoto.addTrack(evento.track);
                 }
 
-                this.emitir('remoto', {
-                    stream: this.remoto
-                });
+                const atualizarMidia = () => {
+                    if (
+                        this.pc !== pc ||
+                        geracao !== this.geracao
+                    ) return;
+
+                    this.emitir('remoto', {
+                        stream: this.remoto
+                    });
+
+                    this.emitir('midia');
+                };
+
+                evento.track.addEventListener(
+                    'mute', atualizarMidia
+                );
+
+                evento.track.addEventListener(
+                    'unmute', atualizarMidia
+                );
+
+                evento.track.addEventListener(
+                    'ended', atualizarMidia
+                );
+
+                atualizarMidia();
             };
 
             pc.onicecandidate = evento => {
@@ -537,6 +575,15 @@
                     return;
 
                 await this.adicionarCandidatos();
+
+                const canalVideo = pc.getTransceivers()
+                    .find(t =>
+                        t.receiver.track.kind === 'video' &&
+                        !t.stopped
+                    );
+
+                if (canalVideo)
+                    canalVideo.direction = 'sendrecv';
 
                 const answer = await pc.createAnswer();
 
@@ -711,11 +758,164 @@
                 });
         }
 
-        camera(ativa) {
-            this.local?.getVideoTracks()
-                .forEach(t => {
-                    t.enabled = Boolean(ativa);
+        cameraLocalAtiva() {
+            return Boolean(
+                this.local?.getVideoTracks().some(t =>
+                    t.readyState === 'live' && t.enabled
+                )
+            );
+        }
+
+        cameraRemotaAtiva() {
+            return Boolean(
+                this.remoto?.getVideoTracks().some(t =>
+                    t.readyState === 'live' && !t.muted
+                )
+            );
+        }
+
+        async camera(ativa) {
+            const pc = this.pc;
+            const chamada = this.chamada;
+            const geracao = this.geracao;
+            const fluxoLocal = this.local;
+
+            if (
+                this.alterandoCamera ||
+                !pc ||
+                !fluxoLocal ||
+                chamada?.status !== 'aceita' ||
+                pc.connectionState !== 'connected'
+            ) {
+                throw new Error(
+                    'Aguarde a conexao da chamada.'
+                );
+            }
+
+            const canal = pc.getTransceivers().find(t =>
+                t.receiver.track.kind === 'video' &&
+                !t.stopped &&
+                ['sendrecv', 'sendonly'].includes(
+                    t.currentDirection
+                )
+            );
+
+            if (!canal) {
+                throw new Error(
+                    'Canal de video indisponivel.'
+                );
+            }
+
+            this.alterandoCamera = true;
+
+            const contextoValido = () =>
+                this.pc === pc &&
+                this.geracao === geracao &&
+                this.local === fluxoLocal &&
+                this.chamada?.id_chamada ===
+                    chamada.id_chamada &&
+                this.chamada?.status === 'aceita' &&
+                this.credencial === token();
+
+            let novaTrack = null;
+
+            try {
+                if (!ativa) {
+                    // Release the physical camera.
+
+                    await canal.sender.replaceTrack(null);
+
+                    if (!contextoValido()) return;
+
+                    fluxoLocal.getVideoTracks()
+                        .forEach(t => {
+                            fluxoLocal.removeTrack(t);
+                            t.stop();
+                        });
+
+                } else {
+                    const atual = fluxoLocal
+                        .getVideoTracks()
+                        .find(t => t.readyState === 'live');
+
+                    if (atual) {
+                        atual.enabled = true;
+
+                        if (canal.sender.track !== atual)
+                            await canal.sender.replaceTrack(
+                                atual
+                            );
+
+                    } else {
+                        const captura =
+                            await navigator.mediaDevices
+                                .getUserMedia({
+                                    audio: false,
+                                    video: {
+                                        width: {
+                                            ideal: 640
+                                        },
+                                        height: {
+                                            ideal: 480
+                                        },
+                                        facingMode: 'user'
+                                    }
+                                });
+
+                        novaTrack =
+                            captura.getVideoTracks()[0];
+
+                        if (!novaTrack) {
+                            captura.getTracks()
+                                .forEach(t => t.stop());
+
+                            throw new Error(
+                                'Camera indisponivel.'
+                            );
+                        }
+
+                        if (!contextoValido()) return;
+
+                        await canal.sender.replaceTrack(
+                            novaTrack
+                        );
+
+                        if (!contextoValido()) return;
+
+                        fluxoLocal.getVideoTracks()
+                            .forEach(t => {
+                                fluxoLocal.removeTrack(t);
+                                t.stop();
+                            });
+
+                        fluxoLocal.addTrack(novaTrack);
+
+                        novaTrack.addEventListener(
+                            'ended',
+                            () => {
+                                if (contextoValido())
+                                    this.emitir('midia');
+                            }
+                        );
+
+                        novaTrack = null;
+                    }
+                }
+
+                if (!contextoValido()) return;
+
+                this.emitir('local', {
+                    stream: fluxoLocal
                 });
+
+                this.emitir('midia');
+
+            } finally {
+                novaTrack?.stop();
+
+                if (geracao === this.geracao)
+                    this.alterandoCamera = false;
+            }
         }
 
         duracao() {
@@ -728,6 +928,7 @@
 
         limpar() {
             this.geracao++;
+            this.alterandoCamera = false;
 
             clearTimeout(this.limiteConexao);
             clearTimeout(this.limiteDesconexao);

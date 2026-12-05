@@ -47,15 +47,18 @@
 
     const avatar = criar('div', 'mc-call-avatar');
 
-    avatar.append(
-        criar('i', 'bi bi-person-fill')
+    const iniciaisAvatar = criar(
+        'span', 'mc-call-initials', '?'
     );
+
+    avatar.append(iniciaisAvatar);
 
     const midia = criar('div', 'mc-call-media');
 
     const remoto = criar('video', 'mc-call-remote');
     remoto.autoplay = true;
     remoto.playsInline = true;
+    remoto.muted = true;
 
     const local = criar('video', 'mc-call-local');
     local.autoplay = true;
@@ -139,7 +142,114 @@
         encerrar
     );
 
+    // V28.6 - CALL WINDOW
+
+    const barra = criar('div', 'mc-call-topbar');
+
+    const tipoChamada = criar(
+        'span', 'mc-call-kind', 'Chamada de voz'
+    );
+
+    const acoesJanela = criar(
+        'div', 'mc-call-window-actions'
+    );
+
+    const minimizar = botao(
+        'bi-dash-lg',
+        'Minimizar chamada',
+        'mc-call-minimize'
+    );
+
+    const expandir = botao(
+        'bi-arrows-fullscreen',
+        'Expandir chamada',
+        'mc-call-expand'
+    );
+
+    acoesJanela.append(minimizar, expandir);
+    barra.append(tipoChamada, acoesJanela);
+
+    let minimizada = false;
+    let expandida = false;
+
+    function atualizarJanela() {
+        modal.classList.toggle(
+            'mc-call-minimized', minimizada
+        );
+
+        modal.classList.toggle(
+            'mc-call-expanded', expandida && !minimizada
+        );
+
+        minimizar.querySelector('i').className =
+            minimizada
+                ? 'bi bi-box-arrow-up-right'
+                : 'bi bi-dash-lg';
+
+        minimizar.title = minimizada
+            ? 'Restaurar chamada'
+            : 'Minimizar chamada';
+
+        minimizar.setAttribute(
+            'aria-label', minimizar.title
+        );
+
+        expandir.querySelector('i').className =
+            expandida
+                ? 'bi bi-fullscreen-exit'
+                : 'bi bi-arrows-fullscreen';
+
+        expandir.title = expandida
+            ? 'Reduzir chamada'
+            : 'Expandir chamada';
+
+        expandir.setAttribute(
+            'aria-label', expandir.title
+        );
+    }
+
+    minimizar.onclick = () => {
+        if (!modal.open || !motor.chamada) return;
+
+        minimizada = !minimizada;
+
+        modal.close();
+
+        atualizarJanela();
+
+        if (minimizada)
+            modal.show();
+        else
+            modal.showModal();
+    };
+
+    expandir.onclick = () => {
+        if (minimizada) return;
+
+        expandida = !expandida;
+
+        atualizarJanela();
+    };
+
+    const nomeLocal = criar(
+        'span', 'mc-call-local-label', 'Voce'
+    );
+
+    midia.append(nomeLocal);
+
+    [
+        [aceitar, 'Aceitar'],
+        [microfone, 'Microfone'],
+        [camera, 'Camera'],
+        [encerrar, 'Encerrar']
+    ].forEach(([elemento, rotulo]) => {
+        elemento.append(
+            criar('span', 'mc-call-control-label', rotulo)
+        );
+    });
+
     painel.append(
+        barra,
         titulo,
         status,
         avatar,
@@ -159,17 +269,146 @@
     let ocupado = false;
     let nomeParticipante = '';
 
+    // V28.3 - AUTHORIZED CALL AVATAR
+
+    let fotoChamada = null;
+    let fotoSessao = null;
+    let fotoUrl = null;
+    let fotoControle = null;
+    let fotoGeracao = 0;
+
+    function tokenFoto() {
+        return localStorage.getItem('easyintern_token')
+            || localStorage.getItem('ag_token');
+    }
+
+    function limparFotoChamada() {
+        fotoGeracao++;
+
+        fotoControle?.abort();
+        fotoControle = null;
+
+        if (fotoUrl) URL.revokeObjectURL(fotoUrl);
+
+        fotoUrl = null;
+        fotoChamada = null;
+        fotoSessao = null;
+
+        avatar.classList.remove('mc-call-real-photo');
+        avatar.style.removeProperty('--mc-call-photo');
+    }
+
+    async function carregarFotoChamada(chamada) {
+        const id = Number(chamada.id_chamada);
+        const sessao = tokenFoto();
+
+        if (!Number.isSafeInteger(id) || id <= 0 || !sessao) {
+            limparFotoChamada();
+            return;
+        }
+
+        if (fotoChamada === id && fotoSessao === sessao)
+            return;
+
+        limparFotoChamada();
+
+        fotoChamada = id;
+        fotoSessao = sessao;
+
+        const versao = fotoGeracao;
+        const controle = new AbortController();
+
+        fotoControle = controle;
+
+        const timeout = setTimeout(
+            () => controle.abort(),
+            10000
+        );
+
+        try {
+            const resposta = await fetch(
+                '/api/chat/chamadas/' + id +
+                '/foto-participante',
+                {
+                    cache: 'no-store',
+                    signal: controle.signal,
+                    headers: {
+                        Authorization: 'Bearer ' + sessao
+                    }
+                }
+            );
+
+            if (!resposta.ok) return;
+
+            const blob = await resposta.blob();
+
+            if (
+                versao !== fotoGeracao ||
+                tokenFoto() !== sessao ||
+                Number(motor.chamada?.id_chamada) !== id ||
+                !blob.type.startsWith('image/')
+            ) return;
+
+            fotoUrl = URL.createObjectURL(blob);
+
+            avatar.style.setProperty(
+                '--mc-call-photo',
+                'url("' + fotoUrl + '")'
+            );
+
+            avatar.classList.add('mc-call-real-photo');
+
+        } catch (_) {
+            // Keep fallback avatar.
+        } finally {
+            clearTimeout(timeout);
+
+            if (fotoControle === controle)
+                fotoControle = null;
+        }
+    }
+
+    window.addEventListener(
+        'pagehide',
+        limparFotoChamada
+    );
+
+    window.addEventListener('storage', () => {
+        if (fotoSessao !== tokenFoto())
+            limparFotoChamada();
+    });
+
     function mostrarErro(mensagem) {
         erro.textContent = mensagem;
         erro.hidden = false;
     }
 
     function abrir() {
-        if (!modal.open)
-            modal.showModal();
+        if (!modal.open) {
+            atualizarJanela();
+
+            if (minimizada)
+                modal.show();
+            else
+                modal.showModal();
+        }
     }
 
     function limpar() {
+        pararToque();
+        minimizada = false;
+        expandida = false;
+
+        atualizarJanela();
+
+        modal.classList.remove(
+            'mc-call-video',
+            'mc-call-voice',
+            'mc-call-ringing',
+            'mc-call-connected',
+            'mc-call-incoming'
+        );
+        limparFotoChamada();
         remoto.pause();
         local.pause();
         audio.pause();
@@ -205,7 +444,186 @@
         if (modal.open) modal.close();
     }
 
+
+    // V30.1 - CALL RINGTONE
+
+    let contextoToque = null;
+    let intervaloToque = null;
+    let chaveToque = null;
+    let limiteToque = 0;
+    let sessaoToque = null;
+
+    const notasToque = new Set();
+
+    function pararToque() {
+        clearInterval(intervaloToque);
+        intervaloToque = null;
+        chaveToque = null;
+        sessaoToque = null;
+
+        for (const nota of notasToque) {
+            try {
+                nota.stop();
+                nota.disconnect();
+            } catch (_) {}
+        }
+
+        notasToque.clear();
+    }
+
+    function desbloquearToque() {
+        const AudioContext =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+        if (!AudioContext) return;
+
+        try {
+            if (
+                !contextoToque ||
+                contextoToque.state === 'closed'
+            ) {
+                contextoToque = new AudioContext();
+            }
+
+            if (contextoToque.state === 'suspended')
+                contextoToque.resume().catch(() => {});
+
+        } catch (_) {}
+    }
+
+    function notaToque(frequencia, atraso, duracao) {
+        if (
+            !contextoToque ||
+            contextoToque.state !== 'running'
+        ) return;
+
+        const inicio =
+            contextoToque.currentTime + atraso;
+
+        const oscilador =
+            contextoToque.createOscillator();
+
+        const volume =
+            contextoToque.createGain();
+
+        oscilador.type = 'sine';
+        oscilador.frequency.value = frequencia;
+
+        volume.gain.setValueAtTime(0, inicio);
+
+        volume.gain.linearRampToValueAtTime(
+            0.065, inicio + 0.025
+        );
+
+        volume.gain.exponentialRampToValueAtTime(
+            0.001, inicio + duracao
+        );
+
+        oscilador.connect(volume);
+        volume.connect(contextoToque.destination);
+
+        notasToque.add(oscilador);
+
+        oscilador.onended = () => {
+            notasToque.delete(oscilador);
+            oscilador.disconnect();
+            volume.disconnect();
+        };
+
+        oscilador.start(inicio);
+        oscilador.stop(inicio + duracao + 0.01);
+    }
+
+    function sincronizarToque(chamada) {
+        if (
+            !chamada ||
+            chamada.status !== 'chamando'
+        ) {
+            pararToque();
+            return;
+        }
+
+        const chave = String(chamada.id_chamada) +
+            ':' + String(chamada.minha);
+
+        if (chaveToque === chave)
+            return;
+
+        pararToque();
+
+        chaveToque = chave;
+        sessaoToque = tokenFoto();
+        limiteToque = Date.now() + 60000;
+
+        function repetir() {
+            const atual = motor.chamada;
+
+            if (
+                !atual ||
+                atual.status !== 'chamando' ||
+                String(atual.id_chamada) !==
+                    String(chamada.id_chamada) ||
+                tokenFoto() !== sessaoToque ||
+                Date.now() >= limiteToque
+            ) {
+                pararToque();
+                return;
+            }
+
+            try {
+                if (chamada.minha) {
+                    notaToque(440, 0, 0.65);
+                    notaToque(480, 0, 0.65);
+                } else {
+                    notaToque(660, 0, 0.22);
+                    notaToque(880, 0.25, 0.25);
+                    notaToque(660, 0.58, 0.22);
+                    notaToque(880, 0.83, 0.3);
+                }
+            } catch (_) {}
+        }
+
+        repetir();
+
+        if (chaveToque === chave)
+            intervaloToque = setInterval(
+                repetir,
+                chamada.minha ? 3500 : 2800
+            );
+    }
+
+    document.addEventListener(
+        'pointerdown',
+        desbloquearToque,
+        {passive: true}
+    );
+
+    document.addEventListener(
+        'keydown',
+        desbloquearToque
+    );
+
+    window.addEventListener(
+        'pagehide',
+        () => {
+            pararToque();
+
+            if (contextoToque) {
+                contextoToque.close().catch(() => {});
+                contextoToque = null;
+            }
+        }
+    );
+
+    window.addEventListener('storage', () => {
+        if (sessaoToque !== tokenFoto())
+            pararToque();
+    });
+
     function atualizar(chamada) {
+        sincronizarToque(chamada);
+
         if (!chamada) return;
 
         if (!['chamando', 'aceita'].includes(
@@ -214,7 +632,44 @@
 
         abrir();
 
-        const video = chamada.tipo === 'video';
+        // V31.3 - DYNAMIC VIDEO UI
+
+        const video = chamada.status === 'chamando'
+            ? chamada.tipo === 'video'
+            : (
+                motor.cameraLocalAtiva() ||
+                motor.cameraRemotaAtiva()
+            );
+
+        cameraAtiva = motor.cameraLocalAtiva();
+
+        const conectada =
+            motor.pc?.connectionState === 'connected';
+
+        modal.classList.toggle('mc-call-video', video);
+        modal.classList.toggle('mc-call-voice', !video);
+
+        modal.classList.toggle(
+            'mc-call-ringing',
+            chamada.status === 'chamando'
+        );
+
+        modal.classList.toggle(
+            'mc-call-connected', conectada
+        );
+
+        modal.classList.toggle(
+            'mc-call-incoming',
+            !chamada.minha &&
+            chamada.status === 'chamando'
+        );
+
+        tipoChamada.textContent = video
+            ? 'Videochamada'
+            : 'Chamada de voz';
+
+        expandir.hidden = !video || minimizada;
+        minimizar.hidden = chamada.status !== 'aceita';
 
         titulo.textContent =
             chamada.participante_nome ||
@@ -222,6 +677,24 @@
             (video
                 ? 'Videochamada EasyIntern'
                 : 'Chamada de voz EasyIntern');
+
+        const nomeAvatar =
+            chamada.participante_nome ||
+            nomeParticipante || '';
+
+        const iniciais = nomeAvatar
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(palavra => palavra.charAt(0))
+            .join('')
+            .toUpperCase() || '?';
+
+        if (iniciaisAvatar.textContent !== iniciais)
+            iniciaisAvatar.textContent = iniciais;
+
+        carregarFotoChamada(chamada);
 
         const recebida =
             !chamada.minha &&
@@ -233,8 +706,34 @@
             chamada.status !== 'aceita';
 
         camera.hidden =
-            !video ||
             chamada.status !== 'aceita';
+
+        camera.disabled =
+            motor.alterandoCamera ||
+            !conectada;
+
+        camera.querySelector('i').className =
+            cameraAtiva
+                ? 'bi bi-camera-video-fill'
+                : 'bi bi-camera-video-off-fill';
+
+        camera.title = cameraAtiva
+            ? 'Desativar camera'
+            : 'Ativar camera';
+
+        camera.setAttribute(
+            'aria-label', camera.title
+        );
+
+        camera.setAttribute(
+            'aria-pressed', String(!cameraAtiva)
+        );
+
+        camera.querySelector(
+            '.mc-call-control-label'
+        ).textContent = cameraAtiva
+            ? 'Desligar camera'
+            : 'Ligar camera';
 
         duracao.hidden =
             chamada.status !== 'aceita';
@@ -244,6 +743,16 @@
             chamada.status !== 'aceita';
 
         avatar.hidden = !midia.hidden;
+
+        local.hidden = !motor.cameraLocalAtiva();
+        nomeLocal.hidden = local.hidden;
+
+        remoto.hidden = !motor.cameraRemotaAtiva();
+
+        if (!video) {
+            expandida = false;
+            atualizarJanela();
+        }
 
         aceitar.disabled = ocupado;
 
@@ -277,6 +786,17 @@
             'aria-label',
             encerrar.title
         );
+
+        const rotuloEncerrar = encerrar.querySelector(
+            '.mc-call-control-label'
+        );
+
+        if (rotuloEncerrar) {
+            rotuloEncerrar.textContent =
+                chamada.status === 'chamando'
+                    ? (!chamada.minha ? 'Recusar' : 'Cancelar')
+                    : 'Encerrar';
+        }
     }
 
     async function executar(acao) {
@@ -337,37 +857,36 @@
         );
     };
 
-    camera.onclick = () => {
-        cameraAtiva = !cameraAtiva;
+    camera.onclick = async () => {
+        if (camera.disabled || motor.alterandoCamera)
+            return;
 
-        motor.camera(cameraAtiva);
+        const id = motor.chamada?.id_chamada;
 
-        camera.querySelector('i').className =
-            cameraAtiva
-                ? 'bi bi-camera-video-fill'
-                : 'bi bi-camera-video-off-fill';
+        camera.disabled = true;
+        erro.hidden = true;
 
-        camera.setAttribute(
-            'aria-pressed',
-            String(!cameraAtiva)
-        );
+        try {
+            await motor.camera(
+                !motor.cameraLocalAtiva()
+            );
 
-        camera.setAttribute(
-            'aria-label',
-            cameraAtiva
-                ? 'Desativar camera'
-                : 'Ativar camera'
-        );
+        } catch (e) {
+            if (motor.chamada?.id_chamada === id)
+                mostrarErro(
+                    e.message ||
+                    'Nao foi possivel alterar a camera.'
+                );
+
+        } finally {
+            if (motor.chamada?.id_chamada === id)
+                atualizar(motor.chamada);
+        }
     };
 
     reproduzir.onclick = async () => {
         try {
-            const elemento =
-                motor.chamada?.tipo === 'video'
-                    ? remoto
-                    : audio;
-
-            await elemento.play();
+            await audio.play();
 
             reproduzir.hidden = true;
 
@@ -398,23 +917,41 @@
     motor.addEventListener(
         'remoto',
         evento => {
-            const elemento =
-                motor.chamada?.tipo === 'video'
-                    ? remoto
-                    : audio;
+            const stream = evento.detail.stream;
 
-            elemento.srcObject = evento.detail.stream;
+            if (remoto.srcObject !== stream)
+                remoto.srcObject = stream;
 
-            elemento.play().catch(() => {
-                reproduzir.hidden = false;
-            });
+            remoto.play().catch(() => {});
+
+            if (audio.srcObject !== stream)
+                audio.srcObject = stream;
+
+            if (stream.getAudioTracks().length) {
+                audio.play().then(() => {
+                    reproduzir.hidden = true;
+                }).catch(() => {
+                    reproduzir.hidden = false;
+                });
+            }
+
+            if (motor.chamada)
+                atualizar(motor.chamada);
         }
     );
+
+    motor.addEventListener('midia', () => {
+        if (motor.chamada)
+            atualizar(motor.chamada);
+    });
 
     motor.addEventListener(
         'conexao',
         evento => {
             const estado = evento.detail.estado;
+
+            if (motor.chamada)
+                atualizar(motor.chamada);
 
             if (estado === 'connected')
                 status.textContent =

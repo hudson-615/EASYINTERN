@@ -2711,3 +2711,571 @@
 
     agendar();
 })();
+
+
+/* V32.3 - PARTICIPANT PHOTO CACHE */
+
+(() => {
+    const secao = document.getElementById('section-chat');
+    const painel = secao?.querySelector('.ei-chat-layout');
+
+    if (!painel) return;
+
+    const fotos = new Map();
+    const LIMITE = 100;
+    const VALIDADE = 120000;
+
+    let sessao = null;
+    let ativos = 0;
+    let agendado = false;
+    let suspenso = false;
+
+    function token() {
+        return localStorage.getItem('easyintern_token')
+            || localStorage.getItem('ag_token');
+    }
+
+    function aplicar(el, id) {
+        if (!el) return;
+
+        const url = fotos.get(id)?.url || '';
+
+        if (el.dataset.mcParticipantPhoto === url)
+            return;
+
+        el.dataset.mcParticipantPhoto = url;
+
+        if (url) {
+            el.style.setProperty(
+                '--mc-participant-photo',
+                'url("' + url + '")'
+            );
+
+            el.classList.add('mc-participant-photo');
+        } else {
+            el.style.removeProperty(
+                '--mc-participant-photo'
+            );
+
+            el.classList.remove(
+                'mc-participant-photo'
+            );
+        }
+    }
+
+    function remover(id) {
+        const item = fotos.get(id);
+
+        if (!item) return;
+
+        item.controller?.abort();
+
+        if (item.url)
+            URL.revokeObjectURL(item.url);
+
+        fotos.delete(id);
+    }
+
+    function limpar() {
+        for (const id of fotos.keys())
+            remover(id);
+
+        painel.querySelectorAll(
+            '.mc-participant-photo'
+        ).forEach(el => {
+            el.classList.remove(
+                'mc-participant-photo'
+            );
+
+            el.style.removeProperty(
+                '--mc-participant-photo'
+            );
+
+            delete el.dataset.mcParticipantPhoto;
+        });
+    }
+
+    async function carregar(id) {
+        if (
+            !sessao ||
+            fotos.has(id) ||
+            ativos >= 2
+        ) return;
+
+        while (fotos.size >= LIMITE) {
+            const descartavel = [...fotos.entries()]
+                .find(([, item]) => !item.controller);
+
+            if (!descartavel) return;
+
+            remover(descartavel[0]);
+        }
+
+        const credencial = sessao;
+        const controller = new AbortController();
+
+        const registro = {
+            url: null,
+            controller,
+            expira: Date.now() + VALIDADE
+        };
+
+        fotos.set(id, registro);
+        ativos++;
+
+        const timeout = setTimeout(
+            () => controller.abort(),
+            10000
+        );
+
+        try {
+            const resposta = await fetch(
+                '/api/chat/conversas/' +
+                id + '/foto-participante',
+                {
+                    cache: 'no-store',
+                    signal: controller.signal,
+                    headers: {
+                        Authorization:
+                            'Bearer ' + credencial
+                    }
+                }
+            );
+
+            if (!resposta.ok) return;
+
+            const blob = await resposta.blob();
+
+            if (
+                credencial !== token() ||
+                fotos.get(id) !== registro ||
+                !blob.type.startsWith('image/') ||
+                !blob.size ||
+                blob.size > 5242880
+            ) return;
+
+            registro.url = URL.createObjectURL(blob);
+
+        } catch (_) {
+            // Keep initials as fallback.
+        } finally {
+            clearTimeout(timeout);
+
+            registro.controller = null;
+            ativos--;
+
+            agendar();
+        }
+    }
+
+    function atualizar() {
+        if (sessao !== token()) {
+            limpar();
+            sessao = token();
+        }
+
+        if (
+            suspenso ||
+            !sessao ||
+            document.visibilityState !== 'visible' ||
+            !painel.getClientRects().length
+        ) return;
+
+        for (const [id, item] of fotos) {
+            if (
+                !item.controller &&
+                Date.now() >= item.expira
+            ) {
+                remover(id);
+            }
+        }
+
+        const contatos = [...painel.querySelectorAll(
+            '.ei-chat-conversa[data-mc-chat-id]'
+        )];
+
+        const selecionada = contatos.find(el =>
+            el.getAttribute('aria-pressed') === 'true'
+        );
+
+        const idSelecionado = Number(
+            selecionada?.dataset.mcChatId || 0
+        );
+
+        const form = painel.querySelector('#chat-form');
+
+        const conversaAtiva = Boolean(
+            selecionada &&
+            form &&
+            !form.hidden &&
+            Number(form.dataset.mcConversationId) ===
+                idSelecionado
+        );
+
+        const idAtivo = conversaAtiva
+            ? idSelecionado : 0;
+
+        aplicar(
+            painel.querySelector(
+                '.ei-chat-header > div:first-child'
+            ),
+            idAtivo
+        );
+
+        aplicar(
+            painel.querySelector('.mc-profile-avatar'),
+            idAtivo
+        );
+
+        painel.querySelectorAll(
+            '.ei-chat-mensagem:not(.minha)'
+        ).forEach(el => aplicar(el, idAtivo));
+
+        if (idAtivo)
+            carregar(idAtivo);
+
+        const limiteLista = painel.querySelector(
+            '#chat-conversas'
+        )?.getBoundingClientRect();
+
+        let quantidadeVisivel = 0;
+
+        for (const contato of contatos) {
+            const id = Number(contato.dataset.mcChatId);
+
+            if (!Number.isSafeInteger(id) || id <= 0)
+                continue;
+
+            aplicar(contato, id);
+
+            const rect = contato.getBoundingClientRect();
+
+            const visivel = rect.height > 0 &&
+                rect.bottom > Math.max(
+                    0, limiteLista?.top || 0
+                ) &&
+                rect.top < Math.min(
+                    window.innerHeight,
+                    limiteLista?.bottom ||
+                        window.innerHeight
+                );
+
+            if (visivel && quantidadeVisivel < 20) {
+                quantidadeVisivel++;
+                carregar(id);
+            }
+        }
+    }
+
+    function agendar() {
+        if (agendado || suspenso) return;
+
+        agendado = true;
+
+        requestAnimationFrame(() => {
+            agendado = false;
+            atualizar();
+        });
+    }
+
+    new MutationObserver(agendar).observe(painel, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: [
+            'aria-pressed',
+            'hidden',
+            'data-mc-conversation-id'
+        ]
+    });
+
+    painel.addEventListener(
+        'scroll', agendar,
+        {capture: true, passive: true}
+    );
+
+    document.addEventListener(
+        'visibilitychange', agendar
+    );
+
+    window.addEventListener('resize', agendar);
+    window.addEventListener('storage', agendar);
+
+    let timer = setInterval(agendar, 30000);
+
+    window.addEventListener('pagehide', () => {
+        suspenso = true;
+        clearInterval(timer);
+        limpar();
+    });
+
+    window.addEventListener('pageshow', evento => {
+        if (evento.persisted) {
+            suspenso = false;
+            clearInterval(timer);
+            timer = setInterval(agendar, 30000);
+            agendar();
+        }
+    });
+
+    agendar();
+})();
+
+
+/* V34.1 - LIST PRESENCE */
+
+(() => {
+    const secao = document.getElementById('section-chat');
+    if (!secao) return;
+
+    const cache = new Map();
+    const pendentes = new Map();
+
+    let sessao = null;
+    let geracao = 0;
+    let consultando = false;
+
+    function token() {
+        return localStorage.getItem('easyintern_token')
+            || localStorage.getItem('ag_token');
+    }
+
+    function limpar() {
+        geracao++;
+
+        for (const controller of pendentes.values())
+            controller.abort();
+
+        pendentes.clear();
+        cache.clear();
+
+        secao.querySelectorAll('.mc-list-presence')
+            .forEach(el => el.remove());
+    }
+
+    function aplicar(botao, estado) {
+        let ponto = botao.querySelector('.mc-list-presence');
+
+        if (!['online', 'ausente', 'offline'].includes(estado)) {
+            ponto?.remove();
+            return;
+        }
+
+        if (!ponto) {
+            ponto = document.createElement('span');
+            ponto.className = 'mc-list-presence';
+            botao.append(ponto);
+        }
+
+        if (ponto.dataset.estado !== estado) {
+            ponto.dataset.estado = estado;
+
+            ponto.title = {
+                online: 'Online',
+                ausente: 'Ausente',
+                offline: 'Offline'
+            }[estado];
+
+            ponto.setAttribute('role', 'img');
+            ponto.setAttribute('aria-label', ponto.title);
+        }
+    }
+
+    async function atualizar() {
+        if (sessao !== token()) {
+            limpar();
+            sessao = token();
+        }
+
+        if (
+            consultando ||
+            !sessao ||
+            document.visibilityState !== 'visible' ||
+            !secao.getClientRects().length
+        ) return;
+
+        consultando = true;
+
+        const versao = geracao;
+        const credencial = sessao;
+
+        try {
+            const contatos = [...secao.querySelectorAll(
+                '.ei-chat-conversa[data-mc-chat-id]'
+            )].filter(el => {
+                const r = el.getBoundingClientRect();
+                return r.height && r.bottom > 0 &&
+                    r.top < window.innerHeight;
+            }).slice(0, 20);
+
+            for (const botao of contatos) {
+                if (
+                    versao !== geracao ||
+                    credencial !== token() ||
+                    document.visibilityState !== 'visible'
+                ) break;
+
+                const id = Number(botao.dataset.mcChatId);
+
+                if (!Number.isSafeInteger(id) || id <= 0)
+                    continue;
+
+                const anterior = cache.get(id);
+
+                if (anterior && anterior.expira > Date.now()) {
+                    aplicar(botao, anterior.estado);
+                    continue;
+                }
+
+                aplicar(botao, null);
+
+                const controller = new AbortController();
+
+                pendentes.set(id, controller);
+
+                const timeout = setTimeout(
+                    () => controller.abort(), 8000
+                );
+
+                try {
+                    const resposta = await fetch(
+                        '/api/chat/conversas/' + id + '/presenca',
+                        {
+                            cache: 'no-store',
+                            signal: controller.signal,
+                            headers: {
+                                Authorization: 'Bearer ' + credencial
+                            }
+                        }
+                    );
+
+                    if (!resposta.ok) continue;
+
+                    const dados = await resposta.json();
+
+                    if (
+                        versao !== geracao ||
+                        credencial !== token()
+                    ) break;
+
+                    if (cache.size >= 100)
+                        cache.delete(cache.keys().next().value);
+
+                    cache.set(id, {
+                        estado: dados.estado,
+                        expira: Date.now() + 30000
+                    });
+
+                    secao.querySelectorAll(
+                        '.ei-chat-conversa[data-mc-chat-id]'
+                    ).forEach(el => {
+                        if (Number(el.dataset.mcChatId) === id)
+                            aplicar(el, dados.estado);
+                    });
+
+                } catch (_) {
+                    aplicar(botao, null);
+                } finally {
+                    clearTimeout(timeout);
+                    pendentes.delete(id);
+                }
+            }
+        } finally {
+            consultando = false;
+        }
+    }
+
+    let timer = setInterval(atualizar, 10000);
+
+    window.addEventListener('storage', atualizar);
+
+    document.addEventListener(
+        'visibilitychange', atualizar
+    );
+
+    window.addEventListener('pagehide', () => {
+        clearInterval(timer);
+        limpar();
+    });
+
+    window.addEventListener('pageshow', evento => {
+        if (evento.persisted) {
+            clearInterval(timer);
+            timer = setInterval(atualizar, 10000);
+            atualizar();
+        }
+    });
+
+    atualizar();
+})();
+
+
+/* V34.2 - COMPANY IDENTITY */
+
+(() => {
+    if (!location.pathname.startsWith('/dashboard/candidato'))
+        return;
+
+    const painel = document.querySelector(
+        '#section-chat .ei-chat-layout'
+    );
+
+    if (!painel) return;
+
+    function atualizar() {
+        const avatar = painel.querySelector(
+            '.mc-profile-avatar.mc-participant-photo'
+        );
+
+        const foto = avatar?.style.getPropertyValue(
+            '--mc-participant-photo'
+        ) || '';
+
+        painel.querySelectorAll(
+            '.mc-vacancy-icon, .mc-related-icon'
+        ).forEach(el => {
+            if (foto) {
+                if (
+                    el.style.getPropertyValue(
+                        '--mc-participant-photo'
+                    ) !== foto
+                ) {
+                    el.style.setProperty(
+                        '--mc-participant-photo', foto
+                    );
+                }
+
+                el.classList.add('mc-company-identity');
+            } else {
+                el.classList.remove('mc-company-identity');
+
+                el.style.removeProperty(
+                    '--mc-participant-photo'
+                );
+            }
+        });
+    }
+
+    let agendado = false;
+
+    function agendar() {
+        if (agendado) return;
+        agendado = true;
+
+        requestAnimationFrame(() => {
+            agendado = false;
+            atualizar();
+        });
+    }
+
+    new MutationObserver(agendar).observe(painel, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: [
+            'class', 'hidden', 'data-mc-participant-photo'
+        ]
+    });
+
+    agendar();
+})();

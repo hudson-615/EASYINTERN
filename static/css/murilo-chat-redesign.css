@@ -3274,3 +3274,271 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     content: none !important;
     display: none !important;
 }
+
+
+/* V32.4 - PARTICIPANT PHOTO STYLE */
+
+#section-chat .mc-participant-photo.mc-profile-avatar,
+#section-chat .mc-participant-photo.ei-chat-conversa::before,
+#section-chat .ei-chat-header > .mc-participant-photo::before,
+#section-chat .mc-participant-photo.ei-chat-mensagem:not(.minha)::before {
+    background: var(--mc-participant-photo)
+        center / cover no-repeat !important;
+    color: transparent !important;
+}
+
+#section-chat .ei-chat-conversa,
+#section-chat .sc-contact {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    row-gap: 3px !important;
+    min-height: 74px !important;
+}
+
+#section-chat .ei-chat-conversa strong,
+#section-chat .sc-contact strong {
+    font-size: 13px !important;
+    line-height: 1.35;
+}
+
+#section-chat .mc-preview {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+}
+
+#section-chat .mc-list-context {
+    font-size: 11px;
+    line-height: 1.3;
+}
+
+
+/* V32.7 - COMPACT CONVERSATIONS */
+
+#section-chat .ei-chat-conversa,
+#section-chat .sc-contact {
+    min-height: 68px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    row-gap: 3px !important;
+}
+
+#section-chat .ei-chat-conversa strong,
+#section-chat .sc-contact strong {
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+}
+
+#section-chat .mc-preview {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 25px;
+}
+
+#section-chat .mc-unread {
+    bottom: 9px !important;
+    right: 10px !important;
+}
+
+#section-chat .mc-list-context {
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+}
+
+
+/* V33.1 - FINAL CHAT POLISH */
+
+/* Compact message timestamps */
+
+#section-chat .ei-chat-mensagem time,
+#section-chat .sc-message > small {
+    float: right;
+    margin: 4px 0 0 12px !important;
+    font-size: 10px !important;
+    line-height: 1.4;
+    white-space: nowrap;
+    opacity: .85;
+}
+
+#section-chat .ei-chat-mensagem,
+#section-chat .sc-message {
+    display: flow-root;
+    overflow-wrap: anywhere;
+}
+
+/* PDF and image icons */
+
+#section-chat .mc-file-card > .bi-file-earmark-pdf {
+    color: #dc4545 !important;
+}
+
+#section-chat .mc-file-card > .bi-file-earmark-image {
+    color: #249e75 !important;
+}
+
+#section-chat .minha .mc-file-card > .bi-file-earmark-pdf {
+    color: #ffd0d0 !important;
+}
+
+#section-chat .minha .mc-file-card > .bi-file-earmark-image {
+    color: #a7f3d0 !important;
+}
+
+/* Shared media layout */
+
+#section-chat .mc-shared-files,
+#section-chat .mc-shared-links {
+    padding: 14px 0 !important;
+    margin: 0 !important;
+}
+
+#section-chat .mc-shared-files .mc-file-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 10px !important;
+    border-radius: 10px !important;
+    margin-bottom: 6px !important;
+}
+
+#section-chat .mc-file-data {
+    min-width: 0 !important;
+}
+
+#section-chat .mc-file-data strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Better typography */
+
+#section-chat .mc-profile-name {
+    font-size: 15px !important;
+    line-height: 1.4;
+}
+
+#section-chat .mc-vacancy-name {
+    font-size: 15px !important;
+    line-height: 1.4;
+}
+
+#section-chat .mc-info-block > strong {
+    font-size: 13px !important;
+}
+
+/* Keep bottom content accessible around floating widgets */
+
+#section-chat .mc-details {
+    padding-bottom: 100px !important;
+    scroll-padding-bottom: 100px;
+}
+
+@media (max-width: 760px) {
+
+    #section-chat .ei-chat-mensagem,
+    #section-chat .sc-message {
+        max-width: 88% !important;
+    }
+
+    #section-chat .mc-file-card {
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    #section-chat .mc-file-data strong {
+        max-width: 100%;
+    }
+
+    #section-chat .ei-chat-acoes {
+        flex-wrap: wrap;
+        gap: 5px !important;
+    }
+
+    #section-chat .mc-vacancy {
+        margin: 8px !important;
+        padding: 8px !important;
+    }
+
+}
+
+
+/* V34.2 - FINAL WIDGET LAYOUT */
+
+#section-chat .mc-list-presence {
+    position: absolute;
+    left: 43px;
+    top: calc(50% + 11px);
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--mc-surface);
+    border-radius: 50%;
+    box-sizing: content-box;
+    pointer-events: none;
+}
+
+#section-chat .mc-list-presence[data-estado="online"] {
+    background: #22c55e;
+}
+
+#section-chat .mc-list-presence[data-estado="ausente"] {
+    background: #eab308;
+}
+
+#section-chat .mc-list-presence[data-estado="offline"] {
+    background: #9ca3af;
+}
+
+/* Avoid duplicate presence indicators */
+
+#section-chat .ei-chat-conversa:has(.mc-list-presence)::after {
+    display: none !important;
+}
+
+/* Company identity on related vacancy */
+
+#section-chat .mc-vacancy-icon.mc-company-identity,
+#section-chat .mc-related-icon.mc-company-identity {
+    background: var(--mc-participant-photo)
+        center / cover no-repeat !important;
+}
+
+#section-chat .mc-company-identity > i {
+    visibility: hidden;
+}
+
+/* Reserve space for floating accessibility controls */
+
+#section-chat .mc-details {
+    scroll-padding-bottom: 100px;
+    padding-bottom: 100px !important;
+}
+
+/* Smaller Eazy launcher on the chat screen */
+
+body:has(#section-chat.active) #ei-ai-launch {
+    width: 48px !important;
+    height: 48px !important;
+    padding: 3px !important;
+    right: 20px !important;
+    bottom: 18px !important;
+}
+
+@media (max-width: 760px) {
+    body:has(#section-chat.active) #ei-ai-launch {
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px))
+            !important;
+        right: 12px !important;
+        width: 42px !important;
+        height: 42px !important;
+    }
+
+    #section-chat .ei-chat-acoes {
+        gap: 4px !important;
+    }
+
+    #section-chat .mc-vacancy-name {
+        overflow-wrap: anywhere;
+    }
+}

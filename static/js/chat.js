@@ -208,7 +208,7 @@
             vaga.className = "mc-list-context";
             detalhes.className = "mc-list-context";
 
-            botao.append(nome, vaga, previa, detalhes, hora);
+            botao.append(nome, vaga, previa, hora);
 
             botao.addEventListener("click", () => {
                 abrirConversa(item).catch(e => aviso(e.message));
