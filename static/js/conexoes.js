@@ -238,7 +238,7 @@ async function abrirPerfil(id) {
     pagina.replaceChildren();
 
     const voltar = criar(
-      'button', 'ei2-profile-back', '\u2190 Voltar para Pessoas'
+      'button', 'ei2-profile-back', '\u2190 Voltar para Conex\u00f5es'
     );
 
     voltar.type = 'button';

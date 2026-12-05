@@ -1,3 +1,4 @@
+import re
 from contextlib import contextmanager
 from urllib.parse import urlsplit
 
@@ -16,7 +17,103 @@ router = APIRouter(
 )
 
 
+
+from pydantic import field_validator as validar_campo_murilo
+from seguranca.moderacao import validar_conteudo_profissional
+from urllib.parse import urlsplit as separar_url_murilo
+from urllib.parse import parse_qs as parametros_url_murilo
+
+
 class ProjetoDados(BaseModel):
+
+    @field_validator('categoria', 'tecnologias')
+    @classmethod
+    def moderar_campos_projetodados(cls, valor):
+        if isinstance(valor, str) and valor:
+            validar_conteudo_profissional(valor)
+        return valor
+
+
+    # MURILO - PROJECT CONTENT VALIDATION
+
+    @validar_campo_murilo("titulo", "descricao")
+    @classmethod
+    def moderar_conteudo_projeto(cls, valor):
+        if valor:
+            validar_conteudo_profissional(valor)
+        return valor
+
+    @validar_campo_murilo("url")
+    @classmethod
+    def validar_destino_projeto(cls, valor):
+        if not valor:
+            return valor
+
+        endereco = str(valor).strip()
+
+        if "://" not in endereco:
+            endereco = "https://" + endereco
+
+        partes = separar_url_murilo(endereco)
+        dominio = (partes.hostname or "").lower().rstrip(".")
+        dominio = dominio.removeprefix("www.")
+        caminho = partes.path.strip("/")
+
+        if partes.scheme not in ("http", "https"):
+            raise ValueError("Protocolo de link invalido.")
+
+        if not dominio or partes.username or partes.password:
+            raise ValueError("Endereco de projeto invalido.")
+
+        if dominio in (
+            "youtube.com",
+            "youtube.com.br",
+            "m.youtube.com"
+        ):
+            video = parametros_url_murilo(partes.query).get("v", [""])[0]
+
+            valido = (
+                caminho == "watch"
+                and re.fullmatch(r"[A-Za-z0-9_-]{11}", video)
+            ) or re.fullmatch(
+                r"(shorts|live)/[A-Za-z0-9_-]{11}",
+                caminho
+            )
+
+            if not valido:
+                raise ValueError(
+                    "Informe o link direto de um video demonstrativo."
+                )
+
+        elif dominio == "youtu.be":
+            if not re.fullmatch(r"[A-Za-z0-9_-]{11}", caminho):
+                raise ValueError("Informe um video valido.")
+
+        elif dominio in ("github.com", "gitlab.com", "bitbucket.org"):
+            if len(caminho.split("/")) < 2:
+                raise ValueError(
+                    "Informe o link direto do repositorio."
+                )
+
+        elif dominio in ("figma.com", "drive.google.com"):
+            if not caminho:
+                raise ValueError(
+                    "Informe o link direto do projeto ou arquivo."
+                )
+
+        elif dominio in (
+            "google.com", "google.com.br",
+            "facebook.com", "instagram.com",
+            "tiktok.com", "linkedin.com",
+            "x.com", "twitter.com"
+        ):
+            if not caminho:
+                raise ValueError(
+                    "Informe um link especifico relacionado ao projeto."
+                )
+
+        return valor
+
     model_config = ConfigDict(
         str_strip_whitespace=True,
         extra="forbid"
@@ -36,6 +133,15 @@ class ProjetoDados(BaseModel):
     @field_validator("url")
     @classmethod
     def validar_url(cls, valor):
+        if isinstance(valor, str):
+            valor = valor.strip()
+
+            if re.match(
+                r"^(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?::[0-9]+)?(?:[/?#]|$)",
+                valor
+            ):
+                valor = "https://" + valor
+
         if not valor:
             return valor
 

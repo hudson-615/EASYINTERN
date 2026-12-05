@@ -626,7 +626,7 @@ async function abrirPerfil(id) {
     pagina.replaceChildren();
 
     const voltar = criar(
-      'button', 'ei2-profile-back', '\u2190 Voltar para Pessoas'
+      'button', 'ei2-profile-back', '\u2190 Voltar para Conex\u00f5es'
     );
 
     voltar.type = 'button';
@@ -983,13 +983,22 @@ async function abrirPerfil(id) {
 
             projetos.forEach(projeto => {
               const item = criar(
-                'article', 'ei2-profile-card ei2-profile-block'
+                'article', 'ei2-public-project-card'
+              );
+
+              const capa = criar('div', 'ei2-project-cover');
+              const icone = criar('i', 'bi bi-code-slash');
+              icone.setAttribute('aria-hidden', 'true');
+
+              capa.append(
+                icone,
+                criar('span', 'ei2-project-category', projeto.categoria)
               );
 
               item.append(
-                criar('h3', '', projeto.titulo),
-                criar('p', '', projeto.categoria),
-                criar('p', '', projeto.descricao)
+                capa,
+                criar('h3', 'ei2-project-title', projeto.titulo),
+                criar('p', 'ei2-project-description', projeto.descricao)
               );
 
               const tags = criar('div', 'tags');
@@ -1008,15 +1017,11 @@ async function abrirPerfil(id) {
                 const url = new URL(projeto.url);
 
                 if (['http:', 'https:'].includes(url.protocol)) {
-                  const link = criar('a', '', 'Ver projeto');
+                  const link = criar('a', 'ei2-project-link', 'Ver projeto');
 
                   link.href = url.href;
                   link.target = '_blank';
                   link.rel = 'noopener noreferrer';
-                  link.style.display = 'inline-block';
-                  link.style.marginTop = '12px';
-                  link.style.color = 'var(--text-primary, #8b5cf6)';
-                  link.style.textDecoration = 'underline';
 
                   item.append(link);
                 }

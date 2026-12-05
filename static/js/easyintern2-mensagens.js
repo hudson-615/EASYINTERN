@@ -868,12 +868,22 @@
 
         const dados = await resposta.json().catch(() => ({}));
 
-        if (!resposta.ok)
+        if (!resposta.ok) {
+            const detalhe = dados.detail;
+
+            const mensagem = typeof detalhe === 'string'
+                ? detalhe
+                : Array.isArray(detalhe)
+                    ? [...new Set(detalhe
+                        .map(item => item?.msg)
+                        .filter(msg => typeof msg === 'string' && msg))]
+                        .join('\n')
+                    : '';
+
             throw new Error(
-                typeof dados.detail === 'string'
-                    ? dados.detail
-                    : 'Nao foi possivel acessar o chat.'
+                mensagem || 'Nao foi possivel acessar o chat.'
             );
+        }
 
         return dados;
     }
@@ -911,6 +921,8 @@
     }
 
     function fecharConversa() {
+        delete compositor.dataset.mcConversationId;
+        compositor.mcLimparAnexo?.();
         geracao++;
         atual = null;
         ultimo = 0;
@@ -924,6 +936,23 @@
         cabecalho.hidden = true;
         vazio.hidden = false;
         bloquearCampo(true);
+    }
+
+
+    function mcHorario(valor) {
+        if (!valor) return "";
+
+        const data = new Date(valor);
+
+        if (Number.isNaN(data.getTime())) return "";
+
+        return data.toDateString() === new Date().toDateString()
+            ? data.toLocaleTimeString("pt-BR", {
+                hour: "2-digit", minute: "2-digit"
+            })
+            : data.toLocaleDateString("pt-BR", {
+                day: "2-digit", month: "short"
+            });
     }
 
     function desenharLista() {
@@ -950,23 +979,68 @@
         );
 
         if (!filtrados.length) {
-            lista.append(criar(
-                'p', 'sc-status',
-                'Nenhuma conexao disponivel.'
-            ));
+            const vazioLista = criar('div', 'mc-social-empty');
+
+            const icone = criar('span', 'mc-social-empty-icon');
+            icone.innerHTML =
+                '<i class="bi bi-people" aria-hidden="true"></i>';
+
+            vazioLista.append(
+                icone,
+                criar('strong', '', termo
+                    ? 'Nenhum resultado encontrado'
+                    : 'Sua rede come\u00e7a aqui'),
+                criar('p', '', termo
+                    ? 'Tente buscar por outro nome.'
+                    : 'Conecte-se com estudantes para iniciar conversas.')
+            );
+
+            if (!termo) {
+                const link = criar(
+                    'a',
+                    'mc-social-discover',
+                    'Descobrir pessoas'
+                );
+
+                link.href = '/dashboard/candidato?secao=pessoas';
+                vazioLista.append(link);
+            }
+
+            lista.append(vazioLista);
         }
 
         filtrados.forEach(c => {
             const botao = criar('button', 'sc-contact');
             botao.type = 'button';
 
+            botao.dataset.mcUnread =
+                String(c.nao_lidas || 0);
+            botao.dataset.mcSocialId =
+                String(c.id_candidato || '');
+
+
+            const previa = criar(
+                'small', 'mc-preview',
+                c.ultima_mensagem || 'Iniciar conversa'
+            );
+
+            const hora = criar(
+                'time', 'mc-list-time',
+                mcHorario(c.ultima_mensagem_em)
+            );
+
+            hora.title = c.ultima_mensagem_em || '';
+
+            const leitura = criar(
+                'small', 'mc-list-context',
+                c.nao_lidas > 0
+                    ? `${c.nao_lidas} nao lidas`
+                    : ''
+            );
+
             botao.append(
                 criar('strong', '', c.participante_nome),
-                criar('small', '',
-                    c.nao_lidas > 0
-                        ? `${c.nao_lidas} nao lidas`
-                        : c.ultima_mensagem || 'Iniciar conversa'
-                )
+                previa, leitura, hora
             );
 
             botao.setAttribute(
@@ -1026,7 +1100,12 @@
 
         if (versao !== geracao) return;
 
+        compositor.mcLimparAnexo?.();
         atual = {...c, id_chat: id};
+        compositor.dataset.mcConversationId = String(id);
+        cabecalho.dataset.mcCandidateId =
+            String(c.id_candidato || '');
+
         ultimo = 0;
         ultimaLeituraConfirmada = 0;
         sessaoLeituraConfirmada = null;
@@ -1061,6 +1140,13 @@
         );
 
         item.dataset.id = String(m.id_mensagem);
+
+        if (!m.minha) {
+            item.dataset.mcSocialSender = String(
+                atual?.participante_nome || atual?.nome || '?'
+            ).trim().split(/\s+/).slice(0, 2)
+             .map(p => p.charAt(0)).join('').toUpperCase();
+        }
 
         item.append(
             criar('div', '', m.conteudo),
@@ -1171,7 +1257,47 @@
     };
 
     async function enviarMensagem() {
-        if (!atual || enviando || !campo.value.trim()) return;
+        if (!atual || enviando) return;
+
+        if (
+            compositor.dataset.mcAttachmentSelected === '1'
+            && typeof compositor.mcEnviarAnexo === 'function'
+        ) {
+            const idAnexo = atual.id_chat;
+            const versaoAnexo = geracao;
+
+            const credencialAnexo =
+                localStorage.getItem('easyintern_token')
+                || localStorage.getItem('ag_token');
+
+            enviando = true;
+
+            try {
+                const sucesso =
+                    await compositor.mcEnviarAnexo(
+                        idAnexo, credencialAnexo
+                    );
+
+                if (sucesso && versaoAnexo === geracao) {
+                    await carregarMensagens();
+                    await carregarLista();
+                }
+
+            } catch (erro) {
+                if (versaoAnexo === geracao) {
+                    aviso.textContent = erro.message;
+                }
+
+            } finally {
+                enviando = false;
+
+                if (atual) bloquearCampo(false);
+            }
+
+            return;
+        }
+
+        if (!campo.value.trim()) return;
 
         const id = atual.id_chat;
         const versao = geracao;

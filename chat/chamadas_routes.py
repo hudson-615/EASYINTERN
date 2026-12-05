@@ -1,0 +1,463 @@
+from typing import Literal
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    Path,
+    Query,
+    Response,
+)
+
+from pydantic import BaseModel
+
+from usuarios.routes import obter_usuario_autenticado
+
+from chat.service import (
+    banco_chat,
+    identificar_usuario,
+    obter_chat_autorizado,
+    verificar_chat_aberto,
+)
+
+from social.chat_routes import (
+    candidato_conexao,
+    autorizar_chat,
+)
+
+from chat.chamadas_service import (
+    iniciar_chamada,
+    obter_chamada,
+    alterar_chamada,
+    expirar_chamadas,
+    validar_sessoes_chamada,
+    limpar_chamadas_invalidas,
+)
+
+from chat.chamadas_sinais import (
+    gravar_sinal,
+    listar_sinais,
+)
+
+
+# V25.10 - CALL CONFIGURATION
+
+from chat.chamadas_config import (
+    exigir_chamadas_ativas,
+    configuracao_ice,
+)
+
+
+router = APIRouter(
+    prefix="/api/chat/chamadas",
+    tags=["Chamadas"],
+    dependencies=[
+        Depends(exigir_chamadas_ativas)
+    ]
+)
+
+
+@router.get("/configuracao")
+def obter_configuracao_chamadas(
+    response: Response,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    response.headers["Cache-Control"] = "private, no-store"
+
+    return {
+        "iceServers": configuracao_ice()
+    }
+
+
+
+class NovaChamada(BaseModel):
+    tipo: Literal["voz", "video"]
+
+
+class AcaoChamada(BaseModel):
+    acao: Literal[
+        "aceitar",
+        "recusar",
+        "cancelar",
+        "encerrar"
+    ]
+
+
+class SinalChamada(BaseModel):
+    tipo: Literal["offer", "answer", "ice"]
+    conteudo: dict
+
+
+def verificar_sessao(cursor, token):
+    usuario = identificar_usuario(token)
+
+    cursor.execute("""
+        SELECT versao_sessao
+        FROM usuarios
+        WHERE id_usuario = %s
+          AND ativo = 1
+          AND deletado_em IS NULL
+    """, (usuario,))
+
+    registro = cursor.fetchone()
+
+    if (
+        not registro
+        or registro["versao_sessao"]
+            != token.get("versao_sessao")
+    ):
+        raise HTTPException(
+            401, "Sessao expirada ou revogada."
+        )
+
+    return usuario
+
+
+def autorizar_conversa(
+    cursor, modalidade, id_chat, token
+):
+    usuario = verificar_sessao(cursor, token)
+
+    if modalidade == "empresa":
+        chat = obter_chat_autorizado(
+            cursor,
+            id_chat,
+            usuario,
+            bloquear=True
+        )
+
+        verificar_chat_aberto(chat)
+
+        destino = (
+            chat["usuario_empresa"]
+            if usuario == chat["usuario_candidato"]
+            else chat["usuario_candidato"]
+        )
+
+        cursor.execute("""
+            SELECT id_usuario
+            FROM chat_participantes
+            WHERE id_chat = %s
+              AND id_usuario = %s
+            FOR UPDATE
+        """, (id_chat, destino))
+
+        if not cursor.fetchone():
+            raise HTTPException(
+                404, "Participante indisponivel."
+            )
+
+        return usuario, destino
+
+    if modalidade == "social":
+        candidato = candidato_conexao(
+            cursor, token
+        )
+
+        chat = autorizar_chat(
+            cursor, id_chat, candidato
+        )
+
+        cursor.execute("""
+            SELECT c.id_usuario
+            FROM conexoes co
+            JOIN candidatos c
+              ON c.id_candidato = CASE
+                WHEN co.id_solicitante = %s
+                THEN co.id_destinatario
+                ELSE co.id_solicitante
+              END
+            JOIN usuarios u
+              ON u.id_usuario = c.id_usuario
+            WHERE co.id_conexao = %s
+              AND co.status = 'aceita'
+              AND (
+                co.id_solicitante = %s
+                OR co.id_destinatario = %s
+              )
+              AND u.ativo = 1
+              AND u.deletado_em IS NULL
+            FOR UPDATE
+        """, (
+            candidato,
+            chat["id_conexao"],
+            candidato,
+            candidato
+        ))
+
+        participante = cursor.fetchone()
+
+        if not participante:
+            raise HTTPException(
+                404, "Participante indisponivel."
+            )
+
+        return usuario, participante["id_usuario"]
+
+    raise HTTPException(
+        400, "Modalidade invalida."
+    )
+
+
+def autorizar_chamada(cursor, id_chamada, token):
+    usuario = verificar_sessao(cursor, token)
+
+    chamada = obter_chamada(
+        cursor, id_chamada, usuario
+    )
+
+    origem, destino = autorizar_conversa(
+        cursor,
+        chamada["modalidade"],
+        chamada["id_chat"],
+        token
+    )
+
+    if {
+        origem, destino
+    } != {
+        chamada["id_usuario_origem"],
+        chamada["id_usuario_destino"]
+    }:
+        raise HTTPException(
+            404, "Chamada indisponivel."
+        )
+
+    chamada = obter_chamada(
+        cursor,
+        id_chamada,
+        usuario,
+        bloquear=True
+    )
+
+    if not validar_sessoes_chamada(cursor, chamada):
+        raise HTTPException(
+            409, "Sessao da chamada expirada."
+        )
+
+    return usuario, chamada
+
+
+def serializar_chamada(chamada, usuario):
+    return {
+        "id_chamada": chamada["id_chamada"],
+        "modalidade": chamada["modalidade"],
+        "id_chat": chamada["id_chat"],
+        "tipo": chamada["tipo"],
+        "status": chamada["status"],
+        "minha": (
+            chamada["id_usuario_origem"] == usuario
+        ),
+        "criada_em": chamada["criada_em"],
+        "atendida_em": chamada["atendida_em"],
+        "encerrada_em": chamada["encerrada_em"],
+    }
+
+
+@router.post(
+    "/conversas/{modalidade}/{id_chat}",
+    status_code=201
+)
+def criar_chamada(
+    modalidade: Literal["empresa", "social"],
+    dados: NovaChamada,
+    id_chat: int = Path(gt=0, le=2147483647),
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    with banco_chat() as (conn, cursor):
+        origem, destino = autorizar_conversa(
+            cursor,
+            modalidade,
+            id_chat,
+            token
+        )
+
+        cursor.execute("""
+            SELECT id_usuario
+            FROM usuarios
+            WHERE id_usuario = %s
+            FOR UPDATE
+        """, (origem,))
+
+        cursor.fetchone()
+
+        cursor.execute("""
+            SELECT COUNT(*) AS total
+            FROM chat_chamadas
+            WHERE id_usuario_origem = %s
+              AND criada_em >
+                  NOW(3) - INTERVAL 1 MINUTE
+        """, (origem,))
+
+        if cursor.fetchone()["total"] >= 5:
+            raise HTTPException(
+                429,
+                "Limite de chamadas atingido."
+            )
+
+        resultado = iniciar_chamada(
+            cursor,
+            modalidade,
+            id_chat,
+            origem,
+            destino,
+            dados.tipo
+        )
+
+        conn.commit()
+
+        return resultado
+
+
+@router.get("/ativas")
+def consultar_chamadas_ativas(
+    response: Response,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    response.headers["Cache-Control"] = "private, no-store"
+
+    with banco_chat() as (conn, cursor):
+        usuario = verificar_sessao(cursor, token)
+
+        expirar_chamadas(cursor, usuario)
+        limpar_chamadas_invalidas(cursor, usuario)
+
+        cursor.execute("""
+            SELECT id_chamada
+            FROM chat_chamadas
+            WHERE status IN ('chamando', 'aceita')
+              AND (
+                id_usuario_origem = %s
+                OR id_usuario_destino = %s
+              )
+            ORDER BY id_chamada DESC
+            LIMIT 10
+        """, (usuario, usuario))
+
+        registros = cursor.fetchall()
+        items = []
+
+        for registro in registros:
+            try:
+                _, chamada = autorizar_chamada(
+                    cursor,
+                    registro["id_chamada"],
+                    token
+                )
+
+                if chamada["status"] in (
+                    "chamando", "aceita"
+                ):
+                    items.append(
+                        serializar_chamada(
+                            chamada, usuario
+                        )
+                    )
+
+            except HTTPException as erro:
+                if erro.status_code not in (403, 404, 409):
+                    raise
+
+        conn.commit()
+
+        return {"items": items}
+
+
+@router.get("/{id_chamada}")
+def consultar_chamada(
+    response: Response,
+    id_chamada: int = Path(gt=0),
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    response.headers["Cache-Control"] = "private, no-store"
+
+    with banco_chat() as (conn, cursor):
+        usuario = verificar_sessao(cursor, token)
+
+        expirar_chamadas(cursor, usuario)
+        limpar_chamadas_invalidas(cursor, usuario)
+
+        usuario, chamada = autorizar_chamada(
+            cursor, id_chamada, token
+        )
+
+        resultado = serializar_chamada(
+            chamada, usuario
+        )
+
+        conn.commit()
+
+        return resultado
+
+
+@router.patch("/{id_chamada}")
+def atualizar_chamada(
+    dados: AcaoChamada,
+    id_chamada: int = Path(gt=0),
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    with banco_chat() as (conn, cursor):
+        usuario, chamada = autorizar_chamada(
+            cursor, id_chamada, token
+        )
+
+        resultado = alterar_chamada(
+            cursor,
+            id_chamada,
+            usuario,
+            dados.acao
+        )
+
+        conn.commit()
+
+        return resultado
+
+
+@router.post("/{id_chamada}/sinais")
+def enviar_sinal(
+    dados: SinalChamada,
+    id_chamada: int = Path(gt=0),
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    with banco_chat() as (conn, cursor):
+        usuario, chamada = autorizar_chamada(
+            cursor, id_chamada, token
+        )
+
+        resultado = gravar_sinal(
+            cursor,
+            id_chamada,
+            usuario,
+            dados.tipo,
+            dados.conteudo
+        )
+
+        conn.commit()
+
+        return resultado
+
+
+@router.get("/{id_chamada}/sinais")
+def receber_sinais(
+    response: Response,
+    id_chamada: int = Path(gt=0),
+    depois_de: int = Query(default=0, ge=0),
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    response.headers["Cache-Control"] = "private, no-store"
+
+    with banco_chat() as (conn, cursor):
+        usuario, chamada = autorizar_chamada(
+            cursor, id_chamada, token
+        )
+
+        resultado = listar_sinais(
+            cursor,
+            id_chamada,
+            usuario,
+            depois_de
+        )
+
+        conn.commit()
+
+        return resultado

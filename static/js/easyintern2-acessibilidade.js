@@ -22,7 +22,7 @@
   }
 
   const key = chaveAcessibilidade();
-  const defaults={size:'100', colors:'normal', contrast:false, motion:false, libras:false};
+  const defaults={size:'100', colors:'normal', contrast:false, motion:false, libras:true};
   let prefs={...defaults};
   try { const saved=JSON.parse(localStorage.getItem(key)||'{}'); if(saved && typeof saved==='object') prefs={...defaults,...saved}; } catch(e) {}
   function apply(){
@@ -37,35 +37,34 @@
     if(!$('size')) return;
     function message(text){$('feedback').textContent=text;}
     function sync(){ for(const k of ['size','colors','contrast','motion','libras']){ const el=$(k); if(el.type==='checkbox') el.checked=prefs[k]===true; else el.value=prefs[k]; } }
-    function loadLibras(){
-      if(!prefs.libras || document.getElementById('ei-vlibras-script')) return;
-      const script=document.createElement('script'); script.id='ei-vlibras-script';
-      script.src='https://vlibras.gov.br/app/vlibras-plugin.js'; script.async=true;
-      script.onerror=()=>{script.remove(); message('Não foi possível carregar o VLibras. Verifique a conexão e tente novamente.');};
-      document.body.append(script);
+
+
+    function loadLibras() {
+        const habilitado = prefs.libras === true;
+
+        root.toggleAttribute(
+            'data-ei-libras-disabled',
+            !habilitado
+        );
+
+        if (!habilitado) return;
+
+        if (document.getElementById('ei-vlibras-script')) return;
+
+        const script = document.createElement('script');
+
+        script.id = 'ei-vlibras-script';
+        script.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
+        script.async = true;
+
+        script.onerror = () => {
+            script.remove();
+            message('Nao foi possivel carregar o VLibras.');
+        };
+
+        document.body.append(script);
     }
-    function reloadKeepingPanel(){
-      try { sessionStorage.setItem('ei2_a11y_reopen', location.pathname); } catch(e) {}
-      location.reload();
-    }
-    function restorePanel(){
-      let pending=false;
-      try { pending=sessionStorage.getItem('ei2_a11y_reopen')===location.pathname; sessionStorage.removeItem('ei2_a11y_reopen'); } catch(e) {}
-      if(!pending) return;
-      const section=document.getElementById('section-configuracoes');
-      if(!section) return;
-      const observer=new MutationObserver(reopen);
-      function reopen(){
-        if(!section.classList.contains('active')) return;
-        const button=section.querySelector('[data-es-tab="acessibilidade"]');
-        if(!button || button.disabled) return;
-        observer.disconnect();
-        requestAnimationFrame(()=>{ if(section.classList.contains('active')) {button.click(); message('Preferências aplicadas neste navegador.');} });
-      }
-      observer.observe(section,{attributes:true,attributeFilter:['class']});
-      setTimeout(()=>observer.disconnect(),15000);
-      reopen();
-    }
+
     let revision=0;
     let queue=Promise.resolve();
     const endpoint='/dashboard/api/acessibilidade';
@@ -88,18 +87,75 @@
         const data=await apiFetch(endpoint);
         if(revision!==initial || !data || !('preferencias' in data)) return;
         if(data.preferencias){
-          const wasLibras=prefs.libras;
           prefs={...defaults,...data.preferencias}; cache(); apply(); sync(); loadLibras();
-          if(wasLibras && !prefs.libras && document.getElementById('ei-vlibras-script')) reloadKeepingPanel();
-          else message('Preferencias sincronizadas com a conta.');
+          message('Preferencias sincronizadas com a conta.');
         }else{await save();}
       }catch(e){message('Preferencias locais aplicadas; sincronizacao indisponivel.');}
     }
-    sync(); loadLibras(); restorePanel(); restoreAccount();
+    sync(); loadLibras(); restoreAccount();
     for(const k of ['size','colors','contrast','motion','libras']) $(k).addEventListener('change',()=>{
-      const el=$(k); prefs[k]=el.type==='checkbox'?el.checked:el.value; const pending=save();
-      if(k==='libras'){if(prefs.libras) loadLibras(); else if(document.getElementById('ei-vlibras-script')) pending.then(reloadKeepingPanel);}
+      const el=$(k); prefs[k]=el.type==='checkbox'?el.checked:el.value; save();
+      if(k==='libras') loadLibras();
     });
-    $('reset').addEventListener('click',()=>{const reload=!!document.getElementById('ei-vlibras-script'); prefs={...defaults}; sync(); const pending=save(); if(reload) pending.then(reloadKeepingPanel);});
+    $('reset').addEventListener('click',()=>{
+      prefs={...defaults};
+      sync();
+      loadLibras();
+      save();
+    });
   });
+})();
+
+
+/* MURILO - MOBILE WIDGET DOCK */
+
+(() => {
+    const media = window.matchMedia('(max-width: 700px)');
+
+    function posicionar() {
+        const wrapper = document.getElementById(
+            'vlibras-access-wrapper'
+        );
+
+        const shadow = wrapper?.shadowRoot;
+
+        if (!shadow) return;
+
+        let estilo = shadow.getElementById(
+            'ei-vlibras-mobile-position'
+        );
+
+        if (!estilo) {
+            estilo = document.createElement('style');
+            estilo.id = 'ei-vlibras-mobile-position';
+            shadow.append(estilo);
+        }
+
+        estilo.textContent = media.matches ? `
+            #vlibras-access {
+                position: fixed !important;
+                top: auto !important;
+                right: auto !important;
+                left: 14px !important;
+                bottom: calc(
+                    14px + env(safe-area-inset-bottom, 0px)
+                ) !important;
+                transform: none !important;
+                margin: 0 !important;
+                z-index: 1051 !important;
+            }
+        ` : '';
+    }
+
+    const observer = new MutationObserver(posicionar);
+
+    observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true
+    });
+
+    media.addEventListener('change', posicionar);
+    window.addEventListener('load', posicionar);
+
+    posicionar();
 })();

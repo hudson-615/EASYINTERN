@@ -211,3 +211,57 @@ html[data-ei-size="125"] #ei-ai-panel {
     outline: 2px solid white;
     outline-offset: 3px;
 }
+
+
+/* MURILO - MOBILE WIDGET DOCK */
+
+@media (max-width: 700px) {
+
+    body {
+        --ei-widget-dock-height: 68px;
+        padding-bottom: calc(
+            var(--ei-widget-dock-height) +
+            env(safe-area-inset-bottom, 0px)
+        ) !important;
+    }
+
+    body::after {
+        content: "";
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: calc(
+            var(--ei-widget-dock-height) +
+            env(safe-area-inset-bottom, 0px)
+        );
+        background: var(--ei-card, Canvas);
+        border-top: 1px solid var(--ei-border, #8884);
+        z-index: 1000;
+        pointer-events: none;
+    }
+
+    #ei-ai-launch {
+        position: fixed !important;
+        top: auto !important;
+        left: auto !important;
+        right: 14px !important;
+        bottom: calc(
+            10px + env(safe-area-inset-bottom, 0px)
+        ) !important;
+        width: 48px !important;
+        height: 48px !important;
+        z-index: 1050 !important;
+    }
+
+    #ei-ai-panel {
+        bottom: calc(
+            78px + env(safe-area-inset-bottom, 0px)
+        ) !important;
+        max-height: calc(100dvh - 100px) !important;
+    }
+
+    .dash-main {
+        box-sizing: border-box;
+    }
+}

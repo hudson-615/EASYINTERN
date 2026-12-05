@@ -1,3 +1,4 @@
+from seguranca.moderacao import validar_conteudo_profissional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
@@ -15,6 +16,14 @@ router = APIRouter(
 
 
 class FeedbackCadastro(BaseModel):
+
+    @field_validator('mensagem')
+    @classmethod
+    def moderar_campos_feedbackcadastro(cls, valor):
+        if isinstance(valor, str) and valor:
+            validar_conteudo_profissional(valor)
+        return valor
+
     mensagem: str = Field(min_length=3, max_length=2000)
 
     @field_validator("mensagem")

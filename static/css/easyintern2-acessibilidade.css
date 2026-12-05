@@ -196,3 +196,26 @@ body #dash-sidebar #btn-logout {
     visibility: visible !important;
     margin-bottom: 8px;
 }
+
+
+/* MURILO - VLibras visibility */
+
+html[data-ei-libras-disabled] [vw],
+html[data-ei-libras-disabled] [vw-access-button],
+html[data-ei-libras-disabled] [vw-plugin-wrapper] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+
+/* MURILO - VLIBRAS HIDE FIX */
+
+html[data-ei-libras-disabled] div[id^="vlibras-"],
+html[data-ei-libras-disabled] div[class^="vlibras-"],
+html[data-ei-libras-disabled] iframe[src*="vlibras.gov.br"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}

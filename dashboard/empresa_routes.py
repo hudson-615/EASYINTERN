@@ -1,3 +1,4 @@
+from seguranca.moderacao import validar_conteudo_profissional
 from datetime import date
 from decimal import Decimal
 from typing import Literal
@@ -85,6 +86,14 @@ UFS_VALIDAS = frozenset(
 
 
 class NovaVaga(BaseModel):
+
+    @field_validator('titulo', 'descricao', 'requisitos', 'beneficios')
+    @classmethod
+    def moderar_campos_novavaga(cls, valor):
+        if isinstance(valor, str) and valor:
+            validar_conteudo_profissional(valor)
+        return valor
+
     @model_validator(mode="after")
     def validar_municipio_uf(self):
         if self.cidade and self.estado:
@@ -182,6 +191,14 @@ class AtualizarStatusCandidatura(BaseModel):
 
 # MARCO_P2_PERFIL_EMPRESA_V1
 class EdicaoPerfilEmpresa(BaseModel):
+
+    @field_validator('descricao', 'nome_fantasia', 'setor')
+    @classmethod
+    def moderar_campos_edicaoperfilempresa(cls, valor):
+        if isinstance(valor, str) and valor:
+            validar_conteudo_profissional(valor)
+        return valor
+
     @model_validator(mode="after")
     def validar_municipio_uf(self):
         if self.cidade and self.uf:

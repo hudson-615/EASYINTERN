@@ -1,4 +1,5 @@
 import asyncio
+from time import monotonic
 from urllib.parse import urlsplit
 
 from fastapi import (
@@ -12,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from usuarios.routes import obter_usuario_autenticado
 from chat.routes import listar_notificacoes
+from chat.presenca_service import atualizar_presenca
 
 
 router = APIRouter(prefix="/api/chat")
@@ -83,9 +85,28 @@ async def websocket_chat(websocket: WebSocket):
         })
 
         estado_anterior = None
+        ultima_presenca = None
 
         while True:
             usuario = await autenticar(token)
+
+            agora = monotonic()
+
+            if (
+                ultima_presenca is None
+                or agora - ultima_presenca >= 30
+            ):
+                try:
+                    await run_in_threadpool(
+                        atualizar_presenca,
+                        usuario
+                    )
+
+                except HTTPException as erro:
+                    if erro.status_code < 500:
+                        raise
+
+                ultima_presenca = agora
 
             notificacoes = await run_in_threadpool(
                 listar_notificacoes,
