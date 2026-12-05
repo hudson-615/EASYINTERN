@@ -203,3 +203,71 @@ def test_feedback_streaming(ambiente):
 
     with controle.reservar():
         pass
+
+
+def test_streaming_bloqueia_ofensa_fragmentada(ambiente):
+    controle, cliente = ambiente
+
+    cliente.return_value.chat.return_value = iter([
+        {"message": {"content": "Voce e um "}},
+        {"message": {"content": "imbe"}},
+        {"message": {"content": "cil"}},
+    ])
+
+    resposta = conversar_stream(
+        PerguntaIA(mensagem="Como melhorar meu perfil?"),
+        TOKEN
+    )
+
+    partes = consumir(resposta)
+
+    texto = "".join(
+        parte.get("texto", "") for parte in partes
+    )
+
+    assert "imbecil" not in texto.lower()
+    assert "respeitosa" in texto
+    assert partes[-1]["fim"] is True
+
+    with controle.reservar():
+        pass
+
+
+def test_streaming_bloqueia_entrada_ofensiva(ambiente):
+    from pydantic import ValidationError
+
+    _, cliente = ambiente
+
+    with pytest.raises(ValidationError) as erro:
+        PerguntaIA(
+            mensagem="Voce e um imbecil"
+        )
+
+    detalhes = erro.value.errors()
+
+    assert detalhes[0]["loc"] == ("mensagem",)
+    assert "linguagem inadequada" in str(erro.value)
+    cliente.assert_not_called()
+
+
+def test_streaming_preserva_linguagem_informal(ambiente):
+    _, cliente = ambiente
+
+    cliente.return_value.chat.return_value = iter([
+        {"message": {"content": "Claro! "}},
+        {"message": {"content": "Vamos melhorar seu curriculo."}},
+    ])
+
+    resposta = conversar_stream(
+        PerguntaIA(mensagem="vc pode me ajudar?"),
+        TOKEN
+    )
+
+    partes = consumir(resposta)
+
+    texto = "".join(
+        parte.get("texto", "") for parte in partes
+    )
+
+    assert texto == "Claro! Vamos melhorar seu curriculo."
+    assert partes[-1]["fim"] is True

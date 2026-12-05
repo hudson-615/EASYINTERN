@@ -25,7 +25,7 @@ def test_requisito_obrigatorio_ausente():
 
     assert score == 50
     assert "Python" in parecer["pontos_fortes"]
-    assert "Docker (obrigatorio)" in parecer["pontos_atencao"]
+    assert "Docker (obrigatório)" in parecer["pontos_atencao"]
     assert "Docker" not in parecer["pontos_fortes"]
 
 
@@ -39,7 +39,7 @@ def test_requisito_desejavel_ausente():
         {1}, requisitos, "Habilidades: Python", score
     )
 
-    assert "Git (desejavel)" in parecer["pontos_atencao"]
+    assert "Git (desejável)" in parecer["pontos_atencao"]
     assert "Git" not in parecer["pontos_fortes"]
 
 
@@ -51,8 +51,8 @@ def test_nota_zero():
     )
 
     assert score == 0
-    assert "Docker (obrigatorio)" in parecer["pontos_atencao"]
-    assert "Nenhum requisito" in parecer["pontos_fortes"]
+    assert "Docker (obrigatório)" in parecer["pontos_atencao"]
+    assert "Ainda não foram identificados conhecimentos" in parecer["pontos_fortes"]
 
 
 def test_todos_requisitos_atendidos():
@@ -68,7 +68,7 @@ def test_todos_requisitos_atendidos():
     assert score == 100
     assert "Python" in parecer["pontos_fortes"]
     assert "Docker" in parecer["pontos_fortes"]
-    assert "Nenhuma lacuna" in parecer["pontos_atencao"]
+    assert "Não foram identificadas lacunas" in parecer["pontos_atencao"]
 
 
 def test_requisito_sem_nome_nao_e_inventado():

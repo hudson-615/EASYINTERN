@@ -1,0 +1,633 @@
+:root {
+    --sinho-text: #27113f;
+    --sinho-muted: #59466e;
+    --sinho-border: #d9c4f5;
+    --sinho-card: #ffffff;
+    --sinho-soft: #f2e8ff;
+    --sinho-gradient: linear-gradient(
+        120deg, #faf5ff, #ead8ff 55%, #b37bea
+    );
+}
+
+html[data-theme="dark"],
+body[data-theme="dark"] {
+    --sinho-text: #f7f1ff;
+    --sinho-muted: #d9c8ed;
+    --sinho-border: #65428e;
+    --sinho-card: #21172f;
+    --sinho-soft: #302043;
+    --sinho-gradient: linear-gradient(
+        120deg, #21132f, #382052 55%, #62349c
+    );
+}
+
+/* Dashboard */
+
+#section-overview .sinho-dashboard-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);
+    align-items: center;
+    gap: 24px;
+    min-height: 280px;
+    padding: 30px;
+    margin-bottom: 22px;
+    border: 1px solid var(--sinho-border);
+    border-radius: 24px;
+    background: var(--sinho-gradient);
+    color: var(--sinho-text);
+    overflow: hidden;
+    box-shadow: 0 10px 30px #6833b012;
+    box-sizing: border-box;
+}
+
+.sinho-hero-content {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+}
+
+.sinho-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid var(--sinho-border);
+    border-radius: 99px;
+    background: var(--sinho-card);
+    color: var(--sinho-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#section-overview .sinho-dashboard-hero h1 {
+    font-size: clamp(25px,3vw,40px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.035em;
+    margin: 18px 0 10px;
+    color: var(--sinho-text);
+    overflow-wrap: anywhere;
+}
+
+#section-overview .sinho-dashboard-hero p {
+    color: var(--sinho-muted);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 0 24px;
+}
+
+.sinho-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.sinho-hero-actions a,
+.sinho-popup-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 12px 18px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: transform .2s ease;
+}
+
+.sinho-primary,
+.sinho-popup-action {
+    color: white;
+    background: linear-gradient(135deg,#8638ed,#5420b8);
+}
+
+.sinho-hero-actions .sinho-secondary {
+    background: var(--sinho-card);
+    color: var(--sinho-text);
+    border-color: var(--sinho-border);
+}
+
+.sinho-hero-actions a:hover {
+    transform: translateY(-2px);
+}
+
+.sinho-hero-art {
+    position: relative;
+    height: 300px;
+    min-width: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #321058;
+}
+
+.sinho-hero-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 18%;
+}
+
+.sinho-float {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    font-size: 22px;
+    border-radius: 14px;
+    background: var(--sinho-card);
+    color: #8b5cf6;
+    box-shadow: 0 6px 20px #0003;
+    animation: sinho-float 3s ease-in-out 2;
+}
+
+.sinho-float-one {left: 12px; top: 20px;}
+.sinho-float-two {right: 12px; top: 28px; animation-delay:.3s;}
+.sinho-float-three {right: 14px; bottom: 18px; animation-delay:.6s;}
+
+@keyframes sinho-float {
+    0%,100% {transform: translateY(0);}
+    50% {transform: translateY(-7px);}
+}
+
+#section-overview .sinho-dashboard-hero #ei2-home-date {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    z-index: 3;
+    font-size: 11px;
+    padding: 5px 10px;
+    background: var(--sinho-card);
+    color: var(--sinho-muted);
+    border-radius: 99px;
+}
+
+/* Pagina inicial publica */
+
+.hero-art.sinho-landing-art {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+}
+
+.hero-art.sinho-landing-art img.sinho-original-art {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    max-height: 530px;
+    object-fit: contain;
+    border-radius: 24px;
+    box-shadow: 0 15px 45px #5820a32e;
+}
+
+/* Boas-vindas recolhiveis */
+
+.sinho-welcome-popup {
+    position: fixed;
+    bottom: 106px;
+    right: 24px;
+    z-index: 1050;
+    width: min(350px,calc(100vw - 32px));
+    max-height: calc(100dvh - 130px);
+    overflow: auto;
+    padding: 22px;
+    background: var(--sinho-card);
+    color: var(--sinho-text);
+    border: 1px solid var(--sinho-border);
+    border-radius: 20px;
+    box-shadow: 0 12px 40px #0003;
+    box-sizing: border-box;
+    animation: sinho-enter .25s ease-out;
+}
+
+.sinho-welcome-popup[hidden] {
+    display: none !important;
+}
+
+.sinho-popup-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--sinho-soft);
+    color: var(--sinho-text);
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.sinho-popup-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-right: 22px;
+}
+
+.sinho-popup-heading img {
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.sinho-popup-heading strong {
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+.sinho-welcome-popup p {
+    color: var(--sinho-muted);
+    font-size: 14px;
+    line-height: 1.65;
+    margin: 14px 0;
+}
+
+.sinho-popup-action {
+    width: 100%;
+}
+
+@keyframes sinho-enter {
+    from {opacity: 0; transform: translateY(8px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+/* Chatbot: preserva a logica existente */
+
+#ei-ai-launch .eazy-avatar,
+
+
+
+
+#ei-ai-launch {
+    padding: 3px;
+}
+
+#ei-ai-log p:not([data-role="user"])::before {
+    background-image: url('/static/img/sinho-avatar-original.webp');
+    background-size: contain;
+}
+
+
+
+.sinho-welcome-popup :focus-visible,
+.sinho-hero-actions a:focus-visible {
+    outline: 3px solid #a855f7;
+    outline-offset: 3px;
+}
+
+/* Responsividade */
+
+@media (max-width: 700px) {
+    #section-overview .sinho-dashboard-hero {
+        grid-template-columns: 1fr;
+        padding: 24px 18px;
+        gap: 18px;
+    }
+
+    .sinho-hero-art {
+        height: 240px;
+    }
+
+    .sinho-hero-actions a {
+        flex: 1 1 auto;
+    }
+
+    .sinho-welcome-popup {
+        right: 12px;
+        bottom: 94px;
+    }
+
+
+}
+
+html[data-ei-motion] .sinho-float,
+html[data-ei-motion] .sinho-welcome-popup {
+    animation: none !important;
+}
+
+html[data-ei-contrast] .sinho-dashboard-hero,
+html[data-ei-contrast] .sinho-welcome-popup {
+    background: #080808 !important;
+    color: white !important;
+    border-color: white !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sinho-float,
+    .sinho-welcome-popup,
+    .sinho-hero-actions a {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+/* SINHO - INTEGRACAO VISUAL FINAL */
+
+.hero-art.sinho-landing-art {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.hero-art.sinho-landing-art::before {
+    content: "";
+    position: absolute;
+    inset: 8%;
+    z-index: -1;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(139, 92, 246, .32),
+        rgba(139, 92, 246, .08) 48%,
+        transparent 72%
+    );
+    filter: blur(28px);
+    pointer-events: none;
+}
+
+.hero-art.sinho-landing-art img.sinho-original-art {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+
+    -webkit-mask-image:
+        linear-gradient(
+            to right,
+            transparent 0%,
+            black 13%,
+            black 87%,
+            transparent 100%
+        ),
+        linear-gradient(
+            to bottom,
+            transparent 0%,
+            black 9%,
+            black 89%,
+            transparent 100%
+        );
+
+    mask-image:
+        linear-gradient(
+            to right,
+            transparent 0%,
+            black 13%,
+            black 87%,
+            transparent 100%
+        ),
+        linear-gradient(
+            to bottom,
+            transparent 0%,
+            black 9%,
+            black 89%,
+            transparent 100%
+        );
+
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+
+html[data-theme="dark"] .hero-art.sinho-landing-art::before {
+    background: radial-gradient(
+        ellipse at center,
+        rgba(147, 51, 234, .40),
+        rgba(109, 40, 217, .12) 50%,
+        transparent 75%
+    );
+}
+
+
+/* Identidade original do Sinho, sem alterar o painel V42 */
+
+#ei-ai-panel header img.eazy-avatar,
+#ei-ai-launch img.eazy-avatar {
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+#ei-ai-log p:not([data-role="user"])::before {
+    background-image:
+        url('/static/img/sinho-avatar-original.webp');
+    background-size: contain;
+}
+
+#section-overview .sinho-hero-art {
+    background: transparent;
+}
+
+#section-overview .sinho-hero-art img {
+    object-fit: contain;
+    object-position: center;
+    -webkit-mask-image:
+        radial-gradient(
+            ellipse 72% 72% at center,
+            black 56%,
+            transparent 100%
+        );
+    mask-image:
+        radial-gradient(
+            ellipse 72% 72% at center,
+            black 56%,
+            transparent 100%
+        );
+}
+/* GABRIEL - CONSISTENCIA VISUAL ENTRE TEMAS */
+
+.ei2-auth :is(
+    .ei2-auth-art,
+    .ei2-register-art
+) > img {
+    filter: none !important;
+    opacity: 1 !important;
+    mix-blend-mode: normal !important;
+    object-fit: contain !important;
+}
+
+.hero-art.sinho-landing-art img.sinho-original-art,
+#section-overview .sinho-hero-art img {
+    filter: none !important;
+    opacity: 1 !important;
+    mix-blend-mode: normal !important;
+}
+/* SINHO - ARTE ESPECIFICA POR TEMA */
+
+.sinho-themed-picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+}
+
+.hero-art.sinho-landing-art .sinho-themed-picture {
+    width: min(100%, 420px);
+    height: auto;
+}
+
+html:not([data-theme="dark"])
+body:not([data-theme="dark"])
+.sinho-themed-picture img {
+    content: url('/static/img/sinho-corpo-light.webp');
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    filter: none !important;
+    box-shadow: none !important;
+    object-fit: contain !important;
+}
+
+html:not([data-theme="dark"])
+body:not([data-theme="dark"])
+.hero-art.sinho-landing-art::before {
+    display: none;
+}
+
+html:not([data-theme="dark"])
+body:not([data-theme="dark"])
+.sinho-hero-art {
+    background: #fff;
+}
+
+/* SINHO LANDING CLARO APROVADO */
+/* Apenas a landing. O painel e o login nao sao alterados. */
+html .hero-art.sinho-landing-art > img.sinho-original-art {
+    width: min(100%, 420px);
+    height: auto;
+    aspect-ratio: 1122 / 1402;
+    max-height: 530px;
+    object-fit: contain;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+html .hero-art.sinho-landing-art > img.sinho-landing-dark {display:none!important;}
+html .hero-art.sinho-landing-art > img.sinho-landing-light {display:block!important;}
+html[data-theme="dark"] .hero-art.sinho-landing-art > img.sinho-landing-dark {display:block!important;}
+html[data-theme="dark"] .hero-art.sinho-landing-art > img.sinho-landing-light {display:none!important;}
+html:not([data-theme="dark"]) .hero-art.sinho-landing-art > img.sinho-landing-light {
+    /* Discrete transition of the pale background, not a dark rectangle. */
+    -webkit-mask-image: linear-gradient(to right,transparent,black 7%,black 93%,transparent),linear-gradient(to bottom,transparent,black 1%,black 99%,transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right,transparent,black 7%,black 93%,transparent),linear-gradient(to bottom,transparent,black 1%,black 99%,transparent);
+    mask-composite: intersect;
+}
+html:not([data-theme="dark"]) .hero-art.sinho-landing-art::before {
+    background: radial-gradient(ellipse at center,#d9c3ff33,transparent 72%);
+}
+
+/* SINHO LANDING ESCURO FINAL - INICIO */
+
+/* Integracao do fundo roxo com a pagina */
+
+html[data-theme="dark"] .landing-hero {
+    background:
+        radial-gradient(
+            ellipse at 80% 46%,
+            rgba(108, 35, 188, .24) 0%,
+            rgba(77, 29, 149, .13) 32%,
+            transparent 68%
+        );
+}
+
+html[data-theme="dark"] .hero-art.sinho-landing-art {
+    isolation: isolate;
+    position: relative;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+}
+
+/* Iluminacao suave atras do personagem */
+
+html[data-theme="dark"] .hero-art.sinho-landing-art::before {
+    content: "";
+    position: absolute;
+    inset: 5%;
+    z-index: -1;
+    pointer-events: none;
+
+    background: radial-gradient(
+        ellipse at center,
+        rgba(126, 34, 206, .32) 0%,
+        rgba(109, 40, 217, .18) 30%,
+        rgba(76, 29, 149, .08) 52%,
+        transparent 76%
+    );
+
+    filter: blur(38px);
+    border: none;
+    box-shadow: none;
+}
+
+/* Suaviza o fundo sem alterar a arte original */
+
+html[data-theme="dark"]
+.hero-art.sinho-landing-art > img.sinho-landing-dark {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    object-fit: contain;
+    filter: none;
+    opacity: 1;
+
+    -webkit-mask-image:
+        linear-gradient(
+            to right,
+            transparent 0%,
+            black 16%,
+            black 92%,
+            transparent 100%
+        ),
+        linear-gradient(
+            to bottom,
+            transparent 0%,
+            black 1.2%,
+            black 98.5%,
+            transparent 100%
+        );
+
+    mask-image:
+        linear-gradient(
+            to right,
+            transparent 0%,
+            black 16%,
+            black 92%,
+            transparent 100%
+        ),
+        linear-gradient(
+            to bottom,
+            transparent 0%,
+            black 1.2%,
+            black 98.5%,
+            transparent 100%
+        );
+
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+
+/* Preserva o modo de alto contraste */
+
+html[data-theme="dark"][data-ei-contrast] .landing-hero {
+    background: transparent;
+}
+
+html[data-theme="dark"][data-ei-contrast]
+.hero-art.sinho-landing-art::before {
+    display: none;
+}
+
+/* SINHO LANDING ESCURO FINAL - FIM */

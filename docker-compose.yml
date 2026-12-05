@@ -21,6 +21,21 @@ services:
       ollama:
         condition: service_started
 
+
+  worker-match:
+    build: .
+    restart: "on-failure:5"
+    command: ["python", "-m", "ia.worker_avaliacao"]
+    env_file:
+      - .env.docker
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      OLLAMA_HOST: http://ollama:11434
+    depends_on:
+      mysql:
+        condition: service_healthy
+
   mysql:
     image: mysql:8.0.46
     restart: unless-stopped

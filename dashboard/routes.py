@@ -1693,6 +1693,13 @@ def cadastrar_habilidade_candidato(
 
         id_candidato = candidato["id_candidato"]
 
+        # Serializa a alteracao com o SELECT FOR UPDATE da avaliacao.
+        cursor.execute(
+            "UPDATE candidatos SET versao_habilidades = versao_habilidades + 1 "
+            "WHERE id_candidato = %s",
+            (id_candidato,)
+        )
+
         # Confirma que a habilidade existe no catálogo.
         cursor.execute(
             """
@@ -1749,6 +1756,28 @@ def cadastrar_habilidade_candidato(
                 dados.id_tag,
                 nivel_salvo
             )
+        )
+
+
+        # GABRIEL-MATCH-HABILIDADES
+        cursor.execute(
+            '''
+            DELETE a FROM avaliacoes_ia AS a
+            INNER JOIN candidaturas AS c
+                ON c.id_candidatura = a.id_candidatura
+            WHERE c.id_candidato = %s
+            ''',
+            (id_candidato,)
+        )
+
+        cursor.execute(
+            '''
+            DELETE ct FROM controle_avaliacoes_ia AS ct
+            INNER JOIN candidaturas AS c
+                ON c.id_candidatura = ct.id_candidatura
+            WHERE c.id_candidato = %s
+            ''',
+            (id_candidato,)
         )
 
         conexao.commit()
@@ -1869,6 +1898,13 @@ def atualizar_nivel_habilidade_candidato(
 
         id_candidato = usuario["id_candidato"]
 
+        # Serializa a alteracao com o SELECT FOR UPDATE da avaliacao.
+        cursor.execute(
+            "UPDATE candidatos SET versao_habilidades = versao_habilidades + 1 "
+            "WHERE id_candidato = %s",
+            (id_candidato,)
+        )
+
         cursor.execute(
             """
             SELECT
@@ -1900,6 +1936,7 @@ def atualizar_nivel_habilidade_candidato(
             )
 
         if habilidade["nivel"] == dados.nivel:
+            conexao.rollback()
             return {
                 "mensagem": "A habilidade já possui este nível.",
                 "id_tag": id_tag,
@@ -1919,6 +1956,20 @@ def atualizar_nivel_habilidade_candidato(
                 id_candidato,
                 id_tag
             )
+        )
+
+        # GABRIEL-MATCH-HABILIDADES
+        cursor.execute(
+            "DELETE a FROM avaliacoes_ia AS a "
+            "INNER JOIN candidaturas AS c ON c.id_candidatura = a.id_candidatura "
+            "WHERE c.id_candidato = %s",
+            (id_candidato,)
+        )
+        cursor.execute(
+            "DELETE ct FROM controle_avaliacoes_ia AS ct "
+            "INNER JOIN candidaturas AS c ON c.id_candidatura = ct.id_candidatura "
+            "WHERE c.id_candidato = %s",
+            (id_candidato,)
         )
 
         conexao.commit()
@@ -2025,6 +2076,13 @@ def remover_habilidade_candidato(
 
         id_candidato = usuario["id_candidato"]
 
+        # Serializa a alteracao com o SELECT FOR UPDATE da avaliacao.
+        cursor.execute(
+            "UPDATE candidatos SET versao_habilidades = versao_habilidades + 1 "
+            "WHERE id_candidato = %s",
+            (id_candidato,)
+        )
+
         # Localiza a habilidade somente no perfil autenticado.
         cursor.execute(
             """
@@ -2065,6 +2123,28 @@ def remover_habilidade_candidato(
                 status_code=409,
                 detail="Não foi possível confirmar a remoção."
             )
+
+
+        # GABRIEL-MATCH-HABILIDADES
+        cursor.execute(
+            '''
+            DELETE a FROM avaliacoes_ia AS a
+            INNER JOIN candidaturas AS c
+                ON c.id_candidatura = a.id_candidatura
+            WHERE c.id_candidato = %s
+            ''',
+            (id_candidato,)
+        )
+
+        cursor.execute(
+            '''
+            DELETE ct FROM controle_avaliacoes_ia AS ct
+            INNER JOIN candidaturas AS c
+                ON c.id_candidatura = ct.id_candidatura
+            WHERE c.id_candidato = %s
+            ''',
+            (id_candidato,)
+        )
 
         conexao.commit()
 

@@ -15,6 +15,7 @@ def test_match_independente_ollama(score):
         "id_candidato": 2,
         "id_vaga": 3,
         "versao_avaliacao": 1,
+        "versao_habilidades": 1,
     }
 
     parecer = {
