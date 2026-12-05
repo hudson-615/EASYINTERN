@@ -1040,7 +1040,7 @@
 
             botao.append(
                 criar('strong', '', c.participante_nome),
-                previa, leitura, hora
+                previa, hora
             );
 
             botao.setAttribute(

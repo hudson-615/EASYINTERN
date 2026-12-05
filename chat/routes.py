@@ -847,3 +847,86 @@ def consultar_presenca_empresa(
         return consultar_presenca(
             cursor, participante
         )
+
+
+# V32.2 - CHAT PARTICIPANT PHOTO
+
+@router.get("/conversas/{id_chat}/foto-participante")
+def foto_participante_conversa(
+    id_chat: int,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    from fastapi.responses import Response
+    from social.imagens_routes import caminho_imagem
+
+    usuario = identificar_usuario(token)
+
+    with banco_chat() as (conn, cursor):
+        chat = obter_chat_autorizado(
+            cursor, id_chat, usuario
+        )
+
+        if usuario == chat["usuario_candidato"]:
+            cursor.execute("""
+                SELECT e.foto_perfil
+                FROM empresas e
+                JOIN usuarios u
+                    ON u.id_usuario = e.id_usuario
+                WHERE e.id_usuario = %s
+                  AND u.ativo = 1
+                  AND u.deletado_em IS NULL
+            """, (chat["usuario_empresa"],))
+
+        elif usuario == chat["usuario_empresa"]:
+            cursor.execute("""
+                SELECT c.foto_perfil
+                FROM candidatos c
+                JOIN usuarios u
+                    ON u.id_usuario = c.id_usuario
+                WHERE c.id_usuario = %s
+                  AND c.perfil_publico = 1
+                  AND u.ativo = 1
+                  AND u.deletado_em IS NULL
+            """, (chat["usuario_candidato"],))
+
+        else:
+            raise HTTPException(
+                403, "Acesso nao permitido."
+            )
+
+        registro = cursor.fetchone()
+
+    if not registro or not registro.get("foto_perfil"):
+        raise HTTPException(
+            404, "Imagem indisponivel."
+        )
+
+    try:
+        caminho = caminho_imagem(
+            registro["foto_perfil"]
+        )
+
+        if (
+            not caminho
+            or caminho.is_symlink()
+            or not caminho.is_file()
+        ):
+            raise HTTPException(
+                404, "Imagem indisponivel."
+            )
+
+        dados = caminho.read_bytes()
+
+    except OSError:
+        raise HTTPException(
+            404, "Imagem indisponivel."
+        )
+
+    return Response(
+        content=dados,
+        media_type="image/webp",
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff"
+        }
+    )
