@@ -918,6 +918,32 @@
     lista.classList.remove('em-sidebar-empty');
     lista.classList.add('sc-list');
 
+    // V43.01G - LIST RESET
+
+    const estiloLista = {
+        'display': 'flex',
+        'flex-direction': 'column',
+        'padding': '0px',
+        'margin': '8px 0px',
+        'gap': '0px',
+        'justify-content': 'flex-start',
+        'align-items': 'stretch',
+        'width': '100%',
+        'max-width': '100%',
+        'min-width': '0px',
+        'box-sizing': 'border-box',
+        'overflow-x': 'hidden'
+    };
+
+    for (const [propriedade, valor] of
+        Object.entries(estiloLista)) {
+
+        lista.style.setProperty(
+            propriedade, valor, 'important'
+        );
+    }
+
+
 
     /* V41.1 - SOCIAL CHAT PARITY */
 
@@ -1027,10 +1053,53 @@
             registros.set(Number(c.id_candidato), c);
         });
 
-        const filtrados = [...registros.values()].filter(c =>
-            String(c.participante_nome || '')
-                .toLowerCase().includes(termo)
-        );
+        // V43.01A - CONVERSATION ORDER
+
+        function atividade(c) {
+            const valor =
+                c.ultima_mensagem_em || c.criado_em;
+
+            if (!valor) return -Infinity;
+
+            const data = Date.parse(
+                String(valor).replace(' ', 'T')
+            );
+
+            return Number.isFinite(data)
+                ? data
+                : -Infinity;
+        }
+
+        const filtrados = [...registros.values()]
+            .filter(c =>
+                String(c.participante_nome || '')
+                    .toLowerCase().includes(termo)
+            )
+            .sort((a, b) => {
+                const conversaA = Boolean(a.id_chat);
+                const conversaB = Boolean(b.id_chat);
+
+                if (conversaA !== conversaB)
+                    return conversaA ? -1 : 1;
+
+                const dataA = atividade(a);
+                const dataB = atividade(b);
+
+                if (dataA !== dataB)
+                    return dataA > dataB ? -1 : 1;
+
+                const diferenca =
+                    Number(b.id_chat || 0) -
+                    Number(a.id_chat || 0);
+
+                if (diferenca) return diferenca;
+
+                return String(a.participante_nome || '')
+                    .localeCompare(
+                        String(b.participante_nome || ''),
+                        'pt-BR'
+                    );
+            });
 
         if (!filtrados.length) {
             const vazioLista = criar('div', 'mc-social-empty');
@@ -1064,7 +1133,10 @@
         }
 
         filtrados.forEach(c => {
-            const botao = criar('button', 'sc-contact');
+            const botao = criar(
+                'button',
+                'sc-contact ei-chat-conversa'
+            );
             botao.type = 'button';
 
             botao.dataset.mcUnread =

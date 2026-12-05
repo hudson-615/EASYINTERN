@@ -1,4 +1,4 @@
-﻿from contextlib import contextmanager
+from contextlib import contextmanager
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -155,6 +155,7 @@ def test_listagem_consulta_mensagens_nao_lidas():
     sql = cursor.execute.call_args.args[0]
 
     assert "AS nao_lidas" in sql
-    assert "n.id_usuario = p.id_usuario" in sql
-    assert "n.lida = 0" in sql
+    assert "m.id_chat = ch.id_chat" in sql
+    assert "m.id_remetente <> p.id_usuario" in sql
+    assert "m.id_mensagem > p.ultima_mensagem_lida" in sql
     assert "MAX(m.enviada_em)" in sql

@@ -5277,3 +5277,99 @@ button.mc-emoji-toggle {
         bottom: 110px;
     }
 }
+
+/* V43 - SIDEBAR UNREAD BADGE */
+
+body.dash-body #nav-chat #badge-chat:not([hidden]) {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-left: auto;
+    min-width: 22px;
+    min-height: 20px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #ede4fa !important;
+    color: #6427bd !important;
+    border: 1px solid #cbb4f0 !important;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+body.dash-body[data-theme="dark"]
+#nav-chat #badge-chat:not([hidden]) {
+    background: #3e285a !important;
+    color: #dfc6ff !important;
+    border-color: #7854ac !important;
+}
+
+body.dash-body
+#nav-chat.active #badge-chat:not([hidden]) {
+    background: #ffffff !important;
+    color: #6427bd !important;
+    border-color: #ffffff !important;
+}
+
+#badge-chat[hidden] {
+    display: none !important;
+}
+
+
+/* V43.01E - SHARED BUSINESS LIST */
+
+#section-chat#section-chat#section-chat
+#em-network-panel .em-sidebar > .sc-list {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    padding: 0 !important;
+    margin: 8px 0 !important;
+    gap: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+}
+
+#section-chat#section-chat#section-chat
+#em-network-panel .sc-list > .ei-chat-conversa {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* V43.01F - EXACT LIST PARITY */
+
+#section-chat#section-chat#section-chat#section-chat
+#em-network-panel .sc-list {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 !important;
+    margin: 8px 0 !important;
+    gap: 0 !important;
+    row-gap: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    align-self: stretch !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    flex: 1 1 auto !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+}
+
+#section-chat#section-chat#section-chat#section-chat
+#em-network-panel .sc-list > button.sc-contact {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    min-height: 84px !important;
+    flex: 0 0 auto !important;
+    box-sizing: border-box !important;
+}

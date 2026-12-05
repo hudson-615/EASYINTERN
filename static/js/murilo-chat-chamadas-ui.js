@@ -169,6 +169,76 @@
     acoesJanela.append(minimizar, expandir);
     barra.append(tipoChamada, acoesJanela);
 
+    // V43.03 - GLOBAL CALL PREVIEW
+
+    let chamadaApresentada = null;
+    let previaAtiva = false;
+
+    const previa = criar(
+        'button', 'mc-global-call-preview'
+    );
+
+    previa.type = 'button';
+    previa.hidden = true;
+
+    previa.setAttribute(
+        'aria-label',
+        'Abrir chamada recebida'
+    );
+
+    const previaAvatar = criar(
+        'span', 'mc-global-call-avatar'
+    );
+
+    const previaTexto = criar(
+        'span', 'mc-global-call-text'
+    );
+
+    const previaTipo = criar(
+        'small', '', 'Chamada recebida'
+    );
+
+    const previaNome = criar('strong');
+
+    const previaInstrucao = criar(
+        'small', '', 'Toque para atender'
+    );
+
+    previaTexto.append(
+        previaTipo,
+        previaNome,
+        previaInstrucao
+    );
+
+    previa.append(
+        previaAvatar,
+        previaTexto,
+        criar('i', 'bi bi-telephone-inbound-fill')
+    );
+
+    document.body.append(previa);
+
+    previa.onclick = () => {
+        const atual = motor.chamada;
+
+        if (
+            !atual ||
+            atual.minha ||
+            atual.status !== 'chamando'
+        ) {
+            previa.hidden = true;
+            return;
+        }
+
+        desbloquearToque();
+
+        previaAtiva = false;
+        previa.hidden = true;
+        minimizada = false;
+
+        atualizar(atual);
+    };
+
     let minimizada = false;
     let expandida = false;
 
@@ -296,6 +366,9 @@
 
         avatar.classList.remove('mc-call-real-photo');
         avatar.style.removeProperty('--mc-call-photo');
+        previaAvatar.style.removeProperty(
+            'background-image'
+        );
     }
 
     async function carregarFotoChamada(chamada) {
@@ -358,6 +431,11 @@
 
             avatar.classList.add('mc-call-real-photo');
 
+            previaAvatar.style.backgroundImage =
+                'url("' + fotoUrl + '")';
+
+            previaAvatar.textContent = '';
+
         } catch (_) {
             // Keep fallback avatar.
         } finally {
@@ -378,8 +456,37 @@
             limparFotoChamada();
     });
 
+    // V43.04 - MEDIA AVAILABILITY
+
+    const avisoMidia = criar(
+        'p', 'mc-call-media-warning'
+    );
+
+    avisoMidia.hidden = true;
+    avisoMidia.setAttribute('role', 'status');
+
+    erro.before(avisoMidia);
+
+    function traduzirErroChamada(mensagem) {
+        const texto = String(mensagem || '');
+
+        if (/requested device not found|notfounderror/i.test(texto))
+            return 'C\u00e2mera ou microfone n\u00e3o encontrado.';
+
+        if (/permission denied|notallowederror/i.test(texto))
+            return 'Acesso \u00e0 c\u00e2mera ou ao microfone negado.';
+
+        if (/notreadableerror|could not start|device in use/i.test(texto))
+            return 'Dispositivo indispon\u00edvel ou em uso.';
+
+        if (/overconstrainederror/i.test(texto))
+            return 'Dispositivo incompat\u00edvel com a configura\u00e7\u00e3o.';
+
+        return texto || 'N\u00e3o foi poss\u00edvel concluir a opera\u00e7\u00e3o.';
+    }
+
     function mostrarErro(mensagem) {
-        erro.textContent = mensagem;
+        erro.textContent = traduzirErroChamada(mensagem);
         erro.hidden = false;
     }
 
@@ -395,7 +502,16 @@
     }
 
     function limpar() {
+        avisoMidia.hidden = true;
+        avisoMidia.textContent = '';
+        microfone.disabled = false;
         pararToque();
+        previaAtiva = false;
+        chamadaApresentada = null;
+        previa.hidden = true;
+        previaAvatar.style.removeProperty(
+            'background-image'
+        );
         minimizada = false;
         expandida = false;
 
@@ -630,7 +746,42 @@
             chamada.status
         )) return;
 
-        abrir();
+        const recebidaGlobal =
+            !chamada.minha &&
+            chamada.status === 'chamando';
+
+        const identificador =
+            String(chamada.id_chamada);
+
+        if (chamadaApresentada !== identificador) {
+            chamadaApresentada = identificador;
+            previaAtiva = recebidaGlobal;
+        }
+
+        if (recebidaGlobal && previaAtiva) {
+            previaNome.textContent =
+                chamada.participante_nome ||
+                'Participante';
+
+            previaTipo.textContent =
+                chamada.tipo === 'video'
+                    ? 'Videochamada recebida'
+                    : 'Chamada de voz recebida';
+
+            previaAvatar.textContent =
+                previaNome.textContent.trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map(p => p.charAt(0))
+                    .join('')
+                    .toUpperCase();
+
+            previa.hidden = false;
+
+        } else {
+            previa.hidden = true;
+            abrir();
+        }
 
         // V31.3 - DYNAMIC VIDEO UI
 
@@ -708,6 +859,64 @@
 
         camera.hidden =
             chamada.status !== 'aceita';
+
+        const possuiMicrofone = Boolean(
+            motor.local?.getAudioTracks().some(
+                t => t.readyState === 'live'
+            )
+        );
+
+        microfoneAtivo = Boolean(
+            motor.local?.getAudioTracks().some(
+                t => t.readyState === 'live' && t.enabled
+            )
+        );
+
+        microfone.disabled = !possuiMicrofone;
+
+        microfone.querySelector('i').className =
+            microfoneAtivo
+                ? 'bi bi-mic-fill'
+                : 'bi bi-mic-mute-fill';
+
+        microfone.setAttribute(
+            'aria-pressed',
+            String(!microfoneAtivo)
+        );
+
+        microfone.title = possuiMicrofone
+            ? (
+                microfoneAtivo
+                    ? 'Silenciar microfone'
+                    : 'Ativar microfone'
+            )
+            : 'Microfone indispon\u00edvel';
+
+        microfone.setAttribute(
+            'aria-label', microfone.title
+        );
+
+        const avisos = [];
+
+        if (chamada.status === 'aceita' && motor.local) {
+            if (!possuiMicrofone)
+                avisos.push('Microfone indispon\u00edvel');
+
+            if (
+                chamada.tipo === 'video' &&
+                !motor.cameraLocalAtiva()
+            ) {
+                avisos.push('C\u00e2mera desligada ou indispon\u00edvel');
+            }
+        }
+
+        avisoMidia.textContent = avisos.length
+            ? avisos.join(' \u2022 ') +
+                '. Voc\u00ea pode continuar na chamada.'
+            : '';
+
+        avisoMidia.hidden = avisos.length === 0;
+
 
         camera.disabled =
             motor.alterandoCamera ||
@@ -836,6 +1045,7 @@
     };
 
     microfone.onclick = () => {
+        if (microfone.disabled) return;
         microfoneAtivo = !microfoneAtivo;
 
         motor.microfone(microfoneAtivo);

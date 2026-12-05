@@ -159,3 +159,62 @@
 
     posicionar();
 })();
+
+
+/* V43.05B - VLIBRAS MOBILE PLAYER */
+
+(() => {
+    const mobile = window.matchMedia('(max-width: 760px)');
+    let shadowAtual = null;
+
+    function ajustar() {
+        const host = document.getElementById(
+            'vlibras-app-root'
+        );
+
+        const shadow = host?.shadowRoot;
+
+        if (!shadow) return;
+
+        if (shadowAtual === shadow) return;
+
+        shadowAtual = shadow;
+
+        const estilo = document.createElement('style');
+
+        estilo.id = 'ei-v43-vlibras-player';
+
+        estilo.textContent = `
+            @media (max-width: 760px) {
+
+                iframe[title="vlibras-player"] {
+                    max-width: 100% !important;
+                    height: clamp(
+                        160px,
+                        32dvh,
+                        260px
+                    ) !important;
+                    max-height: 40dvh !important;
+                }
+
+            }
+        `;
+
+        if (!shadow.getElementById(estilo.id)) {
+            shadow.append(estilo);
+        }
+    }
+
+    const observer = new MutationObserver(ajustar);
+
+    observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true
+    });
+
+    mobile.addEventListener('change', ajustar);
+
+    window.addEventListener('load', ajustar);
+
+    ajustar();
+})();

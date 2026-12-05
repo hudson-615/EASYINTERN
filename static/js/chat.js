@@ -860,7 +860,7 @@
         const menu = el("btn-menu-toggle");
 
         const total = Math.max(0, Number(quantidade) || 0);
-        const texto = total >= 100 ? "100+" : String(total);
+        const texto = total > 99 ? "99+" : String(total);
 
         badge.textContent = texto;
         badge.hidden = total === 0;
@@ -908,12 +908,13 @@
         consultandoNotificacoes = true;
 
         try {
-            const dados = await api(
-                "/notificacoes?apenas_nao_lidas=true&limite=100"
-            );
+            const dados = await api("/contador");
 
-            if (token() === sessao && Array.isArray(dados)) {
-                atualizarBadge(dados.length);
+            if (
+                token() === sessao &&
+                Number.isFinite(Number(dados.nao_lidas))
+            ) {
+                atualizarBadge(dados.nao_lidas);
             }
 
         } catch (erro) {
