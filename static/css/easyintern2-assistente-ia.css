@@ -61,7 +61,7 @@
 #ei-ai-launch .eazy-avatar{width:100%;height:100%;object-fit:contain;}
 #ei-ai-log{padding:22px 20px;gap:18px;}
 #ei-ai-log p:not([data-role="user"]){position:relative;margin-left:48px;max-width:calc(100% - 48px);padding:15px 16px;line-height:1.65;border-radius:5px 18px 18px 18px;}
-#ei-ai-log p:not([data-role="user"])::before{content:'';position:absolute;left:-48px;top:0;width:38px;height:38px;border-radius:50%;background:#783bc52b url('/static/img/eazy-mascote.svg?v=1') center/contain no-repeat;}
+#ei-ai-log p:not([data-role="user"])::before{content:'';position:absolute;left:-48px;top:0;width:38px;height:38px;border-radius:50%;background:#783bc52b url('/static/img/sinho-mascote.webp?v=1') center/contain no-repeat;}
 #ei-ai-suggestions{display:grid;gap:10px;padding:0 20px 20px;}
 #ei-ai-suggestions button{min-height:44px;padding:12px 14px;gap:12px;border-radius:14px;}
 #ei-ai-suggestions button::after{content:'›';margin-left:auto;font-size:20px;color:var(--ei-highlight,#a78bfa);}
@@ -75,7 +75,7 @@
 #ei-ai-close{border:1px solid #ffffff35;border-radius:50%;width:38px;height:38px;}
 #ei-ai-log{padding:22px;gap:16px;}#ei-ai-log p{font-size:1rem;line-height:1.55;}
 #ei-ai-log p:not([data-role="user"]){border:1px solid #a66de5;background:var(--ei-surface);margin-left:52px;max-width:calc(100% - 52px);border-radius:16px;}
-#ei-ai-log p:not([data-role="user"])::before{left:-52px;width:42px;height:42px;background:#783bc52b url('/static/img/eazy-mascote-3d.png?v=2') center/contain no-repeat;}
+#ei-ai-log p:not([data-role="user"])::before{left:-52px;width:42px;height:42px;background:#783bc52b url('/static/img/sinho-mascote.webp?v=1') center/contain no-repeat;}
 #ei-ai-suggestions{gap:10px;padding:0 22px 20px;}#ei-ai-suggestions::before{content:'✦  Sugestões para você';font-size:1rem;text-transform:none;letter-spacing:0;color:var(--ei-text);}
 #ei-ai-suggestions button{font-size:.95rem;min-height:48px;border:1px solid #9762cf;border-radius:16px;gap:12px;}
 #ei-ai-suggestions button::before{font-family:bootstrap-icons;font-size:1.3rem;content:'\f5de';}#ei-ai-suggestions button:nth-of-type(2)::before{content:'\f38b';}#ei-ai-suggestions button:nth-of-type(3)::before{content:'\f1cc';}
@@ -210,4 +210,98 @@ html[data-ei-size="125"] #ei-ai-panel {
 #ei-ai-close:focus-visible {
     outline: 2px solid white;
     outline-offset: 3px;
+}
+/* MARCO - AVATAR SINHO FINAL */
+#ei-ai-panel header .eazy-avatar {
+    border-radius: 50%;
+    object-fit: cover;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    filter: none;
+}
+#ei-ai-launch {
+    padding: 0 !important;
+    border: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: transparent;
+    box-sizing: border-box;
+}
+#ei-ai-launch .eazy-avatar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    filter: none;
+}
+#ei-ai-panel #ei-ai-log p:not([data-role="user"])::before {
+    border-radius: 50%;
+    background-color: transparent;
+    background-size: cover;
+}
+
+
+
+/* MURILO - MOBILE WIDGET DOCK */
+
+@media (max-width: 700px) {
+
+    body {
+        --ei-widget-dock-height: 68px;
+        padding-bottom: calc(
+            var(--ei-widget-dock-height) +
+            env(safe-area-inset-bottom, 0px)
+        ) !important;
+    }
+
+    body::after {
+        content: "";
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: calc(
+            var(--ei-widget-dock-height) +
+            env(safe-area-inset-bottom, 0px)
+        );
+        background: var(--ei-card, Canvas);
+        border-top: 1px solid var(--ei-border, #8884);
+        z-index: 1000;
+        pointer-events: none;
+    }
+
+    #ei-ai-launch {
+        position: fixed !important;
+        top: auto !important;
+        left: auto !important;
+        right: 14px !important;
+        bottom: calc(
+            10px + env(safe-area-inset-bottom, 0px)
+        ) !important;
+        width: 48px !important;
+        height: 48px !important;
+        z-index: 1050 !important;
+    }
+
+    #ei-ai-panel {
+        bottom: calc(
+            78px + env(safe-area-inset-bottom, 0px)
+        ) !important;
+        max-height: calc(100dvh - 100px) !important;
+    }
+
+    .dash-main {
+        box-sizing: border-box;
+    }
 }

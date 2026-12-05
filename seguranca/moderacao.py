@@ -1,45 +1,60 @@
-"""Moderacao de linguagem para comunicacao profissional."""
+"""Moderacao de linguagem profissional."""
 
 import re
 import unicodedata
 
 
 TERMOS_BLOQUEADOS = (
-    "filho da puta",
-    "filha da puta",
-    "vai se foder",
-    "vai tomar no cu",
-    "arrombado",
-    "arrombada",
-    "imbecil",
-    "idiota",
-    "otario",
-    "otaria",
-    "babaca",
-    "desgracado",
-    "desgracada",
-    "retardado",
-    "retardada",
-    "cuz nao",
-    "cuzao",
-    "corno",
-    "fdp",
-    "vsf",
-    "vtnc",
-    "foda se",
-    "seu lixo",
-    "voce e um lixo",
-    "vou te matar",
-    "vou matar voce",
-    "vou te bater",
-    "vou te espancar",
-    "vai morrer",
-    "ninguem gosta de voce",
-    "voce nao presta",
-    "voce nao serve para nada",
-    "inutil",
-    "vai se ferrar",
-    "vai a merda",
+    'arrombada',
+    'arrombado',
+    'babaca',
+    'bosta',
+    'buceta',
+    'cacete',
+    'caralho',
+    'corno',
+    'cu',
+    'cuz nao',
+    'cuzao',
+    'desgracada',
+    'desgracado',
+    'fdp',
+    'filha da puta',
+    'filho da puta',
+    'foda se',
+    'foda-se',
+    'fodase',
+    'foder',
+    'idiota',
+    'imbecil',
+    'inutil',
+    'merda',
+    'ninguem gosta de voce',
+    'otaria',
+    'otario',
+    'pau no cu',
+    'porra',
+    'pqp',
+    'puta',
+    'puto',
+    'retardada',
+    'retardado',
+    'seu lixo',
+    'vai a merda',
+    'vai morrer',
+    'vai se ferrar',
+    'vai se foder',
+    'vai tomar no cu',
+    'viado',
+    'voce e um lixo',
+    'voce nao presta',
+    'voce nao serve para nada',
+    'vou matar voce',
+    'vou te bater',
+    'vou te espancar',
+    'vou te matar',
+    'vsf',
+    'vtnc',
 )
 
 SUBSTITUICOES = str.maketrans({
@@ -74,7 +89,9 @@ def normalizar_moderacao(texto):
 
 PADROES = tuple(
     re.compile(
-        r"(?<!\w)" + re.escape(termo) + r"(?!\w)"
+        r"(?<!\w)"
+        + re.escape(normalizar_moderacao(termo))
+        + r"(?!\w)"
     )
     for termo in TERMOS_BLOQUEADOS
 )
@@ -82,11 +99,15 @@ PADROES = tuple(
 PADROES_SEPARADOS = tuple(
     re.compile(
         r"(?<!\w)"
-        + r"[\W_]*".join(map(re.escape, termo))
+        + r"\s*".join(
+            map(
+                re.escape,
+                normalizar_moderacao(termo).replace(" ", "")
+            )
+        )
         + r"(?!\w)"
     )
     for termo in TERMOS_BLOQUEADOS
-    if " " not in termo
 )
 
 
@@ -99,8 +120,7 @@ def validar_conteudo_profissional(texto):
     ):
         raise ValueError(
             "Sua mensagem cont\u00e9m linguagem inadequada. "
-            "Reformule o conte\u00fado e mantenha "
-            "uma comunica\u00e7\u00e3o respeitosa."
+            "Mantenha uma comunica\u00e7\u00e3o profissional e respeitosa."
         )
 
     return texto

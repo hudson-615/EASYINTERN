@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170">
+  <defs>
+    <linearGradient id="p" x2="1" y2="1">
+      <stop stop-color="#c69aff"/>
+      <stop offset="1" stop-color="#7625dc"/>
+    </linearGradient>
+  </defs>
+  <path d="M15 151Q35 40 131 57Q190 29 266 151Z"
+        fill="#e8dcfa" opacity=".65"/>
+  <ellipse cx="164" cy="153" rx="105" ry="9" fill="#d9c6f5"/>
+  <g transform="rotate(-5 175 105)">
+    <path d="M130 72H260L243 146H116Z"
+          fill="#e1c5ff" stroke="#934be5" stroke-width="5"/>
+    <path d="M100 146H250L236 155H92Z" fill="url(#p)"/>
+    <text x="174" y="122" font-family="Arial"
+          font-size="40" font-style="italic" font-weight="900"
+          fill="#8d45e3">E</text>
+  </g>
+  <g transform="rotate(-9 131 35)">
+    <rect x="92" y="9" width="96" height="48" rx="14"
+          fill="url(#p)"/>
+    <path d="M110 52L104 67L130 53" fill="#bd91f7"/>
+    <path d="M111 23H171M111 33H164M111 43H145"
+          stroke="white" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(4 73 100)">
+    <rect x="27" y="80" width="78" height="39" rx="11"
+          fill="url(#p)"/>
+    <path d="M79 116L96 131L94 114" fill="#944ce8"/>
+    <path d="M41 94H89M41 104H80"
+          stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

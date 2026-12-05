@@ -234,15 +234,19 @@ def test_streaming_bloqueia_ofensa_fragmentada(ambiente):
 
 
 def test_streaming_bloqueia_entrada_ofensiva(ambiente):
+    from pydantic import ValidationError
+
     _, cliente = ambiente
 
-    with pytest.raises(HTTPException) as erro:
-        conversar_stream(
-            PerguntaIA(mensagem="Voce e um imbecil"),
-            TOKEN
+    with pytest.raises(ValidationError) as erro:
+        PerguntaIA(
+            mensagem="Voce e um imbecil"
         )
 
-    assert erro.value.status_code == 422
+    detalhes = erro.value.errors()
+
+    assert detalhes[0]["loc"] == ("mensagem",)
+    assert "linguagem inadequada" in str(erro.value)
     cliente.assert_not_called()
 
 

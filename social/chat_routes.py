@@ -200,6 +200,13 @@ def listar_conversas(
                         LIMIT 1
                     ) AS ultima_mensagem,
                     (
+                        SELECT m.enviada_em
+                        FROM mensagens_candidatos m
+                        WHERE m.id_chat = ch.id_chat
+                        ORDER BY m.id_mensagem DESC
+                        LIMIT 1
+                    ) AS ultima_mensagem_em,
+                    (
                         SELECT COUNT(*)
                         FROM mensagens_candidatos m
                         WHERE m.id_chat = ch.id_chat
@@ -533,6 +540,241 @@ def contar_mensagens_sociais(
             return {
                 "nao_lidas": int(cursor.fetchone()["total"])
             }
+
+    except Error:
+        raise banco_indisponivel()
+
+
+
+# MURILO V23 - ANEXOS SOCIAIS
+
+from chat.anexos_storage import (
+    listar_anexos as listar_arquivos_chat,
+    baixar_anexo as baixar_arquivo_chat,
+)
+
+
+@router.get("/conversas/{id_chat}/anexos")
+def consultar_anexos_social(
+    id_chat: Id,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    try:
+        with banco_conexoes() as cursor:
+            candidato = candidato_conexao(cursor, token)
+
+            autorizar_chat(
+                cursor, id_chat, candidato
+            )
+
+            return listar_arquivos_chat(
+                cursor, "social", id_chat
+            )
+
+    except Error:
+        raise banco_indisponivel()
+
+
+@router.get("/conversas/{id_chat}/anexos/{id_mensagem}")
+def download_anexo_social(
+    id_chat: Id,
+    id_mensagem: Id,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    try:
+        with banco_conexoes() as cursor:
+            candidato = candidato_conexao(cursor, token)
+
+            autorizar_chat(
+                cursor, id_chat, candidato
+            )
+
+            return baixar_arquivo_chat(
+                cursor, "social", id_chat, id_mensagem
+            )
+
+    except Error:
+        raise banco_indisponivel()
+
+
+
+# MURILO V23 - UPLOAD SOCIAL
+
+from fastapi import UploadFile, File, Form
+
+from chat.anexos_storage import (
+    preparar_arquivo,
+    verificar_cota,
+    gravar_anexo,
+)
+
+
+@router.post("/conversas/{id_chat}/anexos")
+def enviar_anexo_social(
+    id_chat: Id,
+    arquivo: UploadFile = File(...),
+    uuid_cliente: UUID = Form(...),
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    uuid = str(uuid_cliente)
+
+    try:
+        with banco_conexoes() as cursor:
+            candidato = candidato_conexao(cursor, token)
+            autorizar_chat(cursor, id_chat, candidato)
+
+        dados = preparar_arquivo(arquivo)
+
+        with banco_conexoes() as cursor:
+            candidato = candidato_conexao(cursor, token)
+            autorizar_chat(cursor, id_chat, candidato)
+
+            cursor.execute("""
+                SELECT m.id_mensagem, a.nome_original,
+                       a.mime_type, a.tamanho_bytes,
+                       a.dados_arquivo
+                FROM mensagens_candidatos m
+                LEFT JOIN chat_social_anexos a
+                    ON a.id_mensagem = m.id_mensagem
+                WHERE m.id_chat = %s
+                  AND m.id_remetente = %s
+                  AND m.uuid_cliente = %s
+                FOR UPDATE
+            """, (id_chat, candidato, uuid))
+
+            existente = cursor.fetchone()
+
+            if existente:
+                if (
+                    existente["dados_arquivo"] is None
+                    or existente["nome_original"] != dados["nome"]
+                    or bytes(existente["dados_arquivo"]) != dados["dados"]
+                ):
+                    raise HTTPException(
+                        409, "UUID ja utilizado."
+                    )
+
+                existente.pop("dados_arquivo")
+                return {**existente, "criado": False}
+
+            verificar_cota(
+                cursor, "social", id_chat,
+                dados["tamanho_bytes"]
+            )
+
+            cursor.execute("""
+                INSERT INTO mensagens_candidatos (
+                    id_chat, id_remetente,
+                    conteudo, uuid_cliente
+                )
+                VALUES (%s, %s, %s, %s)
+            """, (
+                id_chat, candidato,
+                dados["nome"], uuid
+            ))
+
+            id_mensagem = cursor.lastrowid
+
+            resultado = gravar_anexo(
+                cursor, "social", id_mensagem, dados
+            )
+
+            cursor.execute("""
+                INSERT INTO notificacoes_ws (
+                    id_usuario,
+                    tipo_evento,
+                    referencia_id,
+                    mensagem
+                )
+                SELECT
+                    u.id_usuario,
+                    'NOVA_MENSAGEM_SOCIAL',
+                    %s,
+                    'Voce recebeu um arquivo.'
+                FROM chat_candidatos ch
+                JOIN conexoes co
+                    ON co.id_conexao = ch.id_conexao
+                JOIN candidatos c
+                    ON c.id_candidato = CASE
+                        WHEN co.id_solicitante = %s
+                        THEN co.id_destinatario
+                        ELSE co.id_solicitante
+                    END
+                JOIN usuarios u
+                    ON u.id_usuario = c.id_usuario
+                LEFT JOIN preferencias_notificacoes p
+                    ON p.id_usuario = u.id_usuario
+                WHERE ch.id_chat = %s
+                  AND (
+                    co.id_solicitante = %s
+                    OR co.id_destinatario = %s
+                  )
+                  AND co.status = 'aceita'
+                  AND u.ativo = 1
+                  AND u.deletado_em IS NULL
+                  AND COALESCE(p.mensagens, 1) = 1
+            """, (
+                id_mensagem, candidato, id_chat,
+                candidato, candidato
+            ))
+
+            return {**resultado, "criado": True}
+
+    except Error:
+        raise banco_indisponivel()
+
+
+
+# MURILO V24 - PRESENCA SOCIAL
+
+from chat.presenca_service import consultar_presenca
+
+
+@router.get("/conversas/{id_chat}/presenca")
+def consultar_presenca_social(
+    id_chat: Id,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    try:
+        with banco_conexoes() as cursor:
+            candidato = candidato_conexao(cursor, token)
+
+            chat = autorizar_chat(
+                cursor, id_chat, candidato
+            )
+
+            cursor.execute("""
+                SELECT c.id_usuario
+                FROM conexoes co
+                JOIN candidatos c
+                  ON c.id_candidato = CASE
+                    WHEN co.id_solicitante = %s
+                    THEN co.id_destinatario
+                    ELSE co.id_solicitante
+                  END
+                WHERE co.id_conexao = %s
+                  AND co.status = 'aceita'
+                  AND (
+                    co.id_solicitante = %s
+                    OR co.id_destinatario = %s
+                  )
+            """, (
+                candidato,
+                chat["id_conexao"],
+                candidato,
+                candidato
+            ))
+
+            participante = cursor.fetchone()
+
+            if not participante:
+                raise HTTPException(
+                    404, "Participante indisponivel."
+                )
+
+            return consultar_presenca(
+                cursor, participante["id_usuario"]
+            )
 
     except Error:
         raise banco_indisponivel()

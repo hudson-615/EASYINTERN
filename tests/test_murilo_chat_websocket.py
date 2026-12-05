@@ -1,4 +1,4 @@
-﻿from unittest.mock import patch
+from unittest.mock import patch
 
 import pytest
 from fastapi import HTTPException
@@ -12,7 +12,7 @@ ROTA = "/api/chat/ws"
 
 
 def test_websocket_autenticado():
-    usuario = {"sub": "17"}
+    usuario = {"sub": "17", "versao_sessao": 1}
 
     notificacoes = [{
         "id_notificacao": 1,
@@ -99,7 +99,7 @@ def test_websocket_sessao_revogada():
     with patch(
         "chat.websocket.obter_usuario_autenticado",
         side_effect=[
-            {"sub": "17"},
+            {"sub": "17", "versao_sessao": 1},
             HTTPException(401)
         ]
     ):
@@ -118,7 +118,7 @@ def test_websocket_sessao_revogada():
 def test_websocket_sem_notificacoes():
     with patch(
         "chat.websocket.obter_usuario_autenticado",
-        return_value={"sub": "17"}
+        return_value={"sub": "17", "versao_sessao": 1}
     ), patch(
         "chat.websocket.listar_notificacoes",
         return_value=[]
@@ -133,3 +133,12 @@ def test_websocket_sem_notificacoes():
 
                 assert resposta["evento"] == "ATUALIZAR_CHAT"
                 assert resposta["notificacoes"] == []
+
+
+
+# MURILO V24 - PRESENCE TEST ISOLATION
+
+@pytest.fixture(autouse=True)
+def isolar_registro_presenca():
+    with patch("chat.websocket.atualizar_presenca") as registro:
+        yield registro

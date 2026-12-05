@@ -42,7 +42,7 @@ async function consultarStream(body, atualizar, url=endpoint+'/stream') {
     if (!resposta.ok) {
         if (resposta.status === 429) {
             throw new Error(
-                'Eazy esta ocupado. Tente novamente mais tarde.'
+                'Sinho esta ocupado. Tente novamente mais tarde.'
             );
         }
 
@@ -126,7 +126,8 @@ async function consultarStream(body, atualizar, url=endpoint+'/stream') {
 send.disabled=!endpoint;
 document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.preventDefault();if(!endpoint||send.disabled)return;const pergunta=input.value.trim();if(!pergunta)return;send.disabled=true;
     append(pergunta,'user');
-    status.textContent='Eazy está preparando sua resposta...';
+    input.value = '';
+    status.textContent='Sinho está preparando sua resposta...';
     try{const balao=document.createElement('p');
     balao.dataset.role='assistant';
     balao.textContent='Preparando resposta...';
@@ -139,7 +140,7 @@ document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.prev
                 balao.textContent=texto;
                 const scroll=document.getElementById('ei-ai-scroll');
                 scroll.scrollTop=scroll.scrollHeight;
-                status.textContent='Eazy está respondendo...';
+                status.textContent='Sinho está respondendo...';
             }
         );
     } catch (erro) {
@@ -147,7 +148,7 @@ document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.prev
         throw erro;
     }if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');balao.textContent=data.resposta;
     registrarHistorico('user',pergunta);
-    registrarHistorico('assistant',data.resposta);if(input.value.trim()===pergunta)input.value='';status.textContent='Respostas de IA podem conter erros.';}catch{status.textContent='Não foi possível consultar a IA. Tente novamente.';}finally{send.disabled=false;}});
+    registrarHistorico('assistant',data.resposta);status.textContent='Respostas de IA podem conter erros.';}catch{status.textContent='Não foi possível consultar a IA. Tente novamente.';}finally{send.disabled=false;}});
 
 document.addEventListener('click', async e => {
     const button = e.target.closest('[data-ai-feedback]');

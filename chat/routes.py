@@ -130,6 +130,23 @@ def listar_conversas(
                 ch.criado_em,
                 ca.status AS status_candidatura,
                 v.titulo AS vaga_titulo,
+                v.id_vaga,
+                v.modalidade AS vaga_modalidade,
+                v.nivel AS vaga_nivel,
+                (
+                    SELECT LEFT(m.conteudo, 160)
+                    FROM mensagens m
+                    WHERE m.id_chat = ch.id_chat
+                    ORDER BY m.id_mensagem DESC
+                    LIMIT 1
+                ) AS ultima_mensagem,
+                (
+                    SELECT m.enviada_em
+                    FROM mensagens m
+                    WHERE m.id_chat = ch.id_chat
+                    ORDER BY m.id_mensagem DESC
+                    LIMIT 1
+                ) AS ultima_mensagem_em,
                 (
                     SELECT COUNT(*)
                     FROM notificacoes_ws n
@@ -528,3 +545,305 @@ def alterar_status_chat(
             "status": novo_status,
             "alterado": True
         }
+
+# MURILO - CHAT PARTICIPANT PROFILE V12
+
+from chat.service import obter_chat_autorizado
+
+@router.get("/conversas/{id_chat}/perfil-empresa")
+def perfil_empresa_conversa(
+    id_chat: int,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    id_usuario = identificar_usuario(token)
+
+    with banco_chat() as (conn, cursor):
+        chat = obter_chat_autorizado(
+            cursor, id_chat, id_usuario
+        )
+
+        if chat["usuario_candidato"] != id_usuario:
+            raise HTTPException(403, "Acesso nao permitido.")
+
+        cursor.execute("""
+            SELECT
+                e.id_empresa,
+                COALESCE(
+                    NULLIF(e.nome_fantasia, ''),
+                    e.razao_social
+                ) AS nome,
+                e.descricao,
+                e.setor,
+                e.cidade,
+                e.uf,
+                (e.foto_perfil IS NOT NULL) AS tem_foto
+            FROM empresas e
+            JOIN usuarios u
+                ON u.id_usuario = e.id_usuario
+            WHERE e.id_usuario = %s
+              AND u.ativo = 1
+              AND u.deletado_em IS NULL
+        """, (chat["usuario_empresa"],))
+
+        perfil = cursor.fetchone()
+
+        if not perfil:
+            raise HTTPException(404, "Empresa indisponivel.")
+
+        return perfil
+
+
+@router.get("/conversas/{id_chat}/foto-empresa")
+def foto_empresa_conversa(
+    id_chat: int,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    from fastapi.responses import Response
+    from social.imagens_routes import caminho_imagem
+
+    id_usuario = identificar_usuario(token)
+
+    with banco_chat() as (conn, cursor):
+        chat = obter_chat_autorizado(
+            cursor, id_chat, id_usuario
+        )
+
+        if chat["usuario_candidato"] != id_usuario:
+            raise HTTPException(403, "Acesso nao permitido.")
+
+        cursor.execute("""
+            SELECT e.foto_perfil
+            FROM empresas e
+            JOIN usuarios u
+                ON u.id_usuario = e.id_usuario
+            WHERE e.id_usuario = %s
+              AND u.ativo = 1
+              AND u.deletado_em IS NULL
+        """, (chat["usuario_empresa"],))
+
+        registro = cursor.fetchone()
+
+        if not registro:
+            raise HTTPException(404, "Imagem indisponivel.")
+
+        caminho = caminho_imagem(registro["foto_perfil"])
+
+        if not caminho or caminho.is_symlink() or not caminho.is_file():
+            raise HTTPException(404, "Imagem indisponivel.")
+
+        try:
+            dados = caminho.read_bytes()
+        except OSError:
+            raise HTTPException(404, "Imagem indisponivel.")
+
+        return Response(
+            content=dados,
+            media_type="image/webp",
+            headers={
+                "Cache-Control": "private, no-store",
+                "X-Content-Type-Options": "nosniff"
+            }
+        )
+
+
+
+# MURILO V23 - ANEXOS EMPRESARIAIS
+
+from chat.anexos_storage import (
+    listar_anexos as listar_arquivos_chat,
+    baixar_anexo as baixar_arquivo_chat,
+)
+
+
+@router.get("/conversas/{id_chat}/anexos")
+def consultar_anexos_empresa(
+    id_chat: int,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    usuario = identificar_usuario(token)
+
+    with banco_chat() as (conn, cursor):
+        obter_chat_autorizado(cursor, id_chat, usuario)
+
+        return listar_arquivos_chat(
+            cursor, "empresa", id_chat
+        )
+
+
+@router.get("/conversas/{id_chat}/anexos/{id_mensagem}")
+def download_anexo_empresa(
+    id_chat: int,
+    id_mensagem: int,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    usuario = identificar_usuario(token)
+
+    with banco_chat() as (conn, cursor):
+        obter_chat_autorizado(cursor, id_chat, usuario)
+
+        return baixar_arquivo_chat(
+            cursor, "empresa", id_chat, id_mensagem
+        )
+
+
+
+# MURILO V23 - UPLOAD EMPRESARIAL
+
+from uuid import UUID
+from fastapi import UploadFile, File, Form
+
+from chat.anexos_storage import (
+    preparar_arquivo,
+    verificar_cota,
+    gravar_anexo,
+)
+
+
+@router.post("/conversas/{id_chat}/anexos")
+def enviar_anexo_empresa(
+    id_chat: int,
+    arquivo: UploadFile = File(...),
+    uuid_cliente: UUID = Form(...),
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    usuario = identificar_usuario(token)
+    uuid = str(uuid_cliente)
+
+    with banco_chat() as (conn, cursor):
+        obter_chat_autorizado(cursor, id_chat, usuario)
+
+    dados = preparar_arquivo(arquivo)
+
+    with banco_chat() as (conn, cursor):
+        chat = obter_chat_autorizado(
+            cursor, id_chat, usuario, bloquear=True
+        )
+
+        verificar_chat_aberto(chat)
+
+        cursor.execute("""
+            SELECT m.id_mensagem, a.nome_original,
+                   a.mime_type, a.tamanho_bytes,
+                   a.dados_arquivo
+            FROM mensagens m
+            LEFT JOIN chat_anexos a
+                ON a.id_mensagem = m.id_mensagem
+            WHERE m.id_chat = %s
+              AND m.id_remetente = %s
+              AND m.uuid_cliente = %s
+        """, (id_chat, usuario, uuid))
+
+        existente = cursor.fetchone()
+
+        if existente:
+            if (
+                existente["dados_arquivo"] is None
+                or existente["nome_original"] != dados["nome"]
+                or bytes(existente["dados_arquivo"]) != dados["dados"]
+            ):
+                raise HTTPException(409, "UUID ja utilizado.")
+
+            existente.pop("dados_arquivo")
+            return {**existente, "criado": False}
+
+        verificar_cota(
+            cursor, "empresa", id_chat,
+            dados["tamanho_bytes"]
+        )
+
+        destinatario = (
+            chat["usuario_empresa"]
+            if usuario == chat["usuario_candidato"]
+            else chat["usuario_candidato"]
+        )
+
+        cursor.execute("""
+            SELECT u.id_usuario
+            FROM usuarios u
+            JOIN chat_participantes p
+                ON p.id_usuario = u.id_usuario
+            WHERE p.id_chat = %s
+              AND u.id_usuario = %s
+              AND u.ativo = 1
+              AND u.deletado_em IS NULL
+            FOR UPDATE
+        """, (id_chat, destinatario))
+
+        if not cursor.fetchone():
+            raise HTTPException(
+                409, "Destinatario indisponivel."
+            )
+
+        tipo = (
+            "imagem"
+            if dados["mime_type"].startswith("image/")
+            else "arquivo"
+        )
+
+        try:
+            cursor.execute("""
+                INSERT INTO mensagens (
+                    id_chat, id_remetente,
+                    conteudo, tipo, uuid_cliente
+                )
+                VALUES (%s, %s, %s, %s, %s)
+            """, (
+                id_chat, usuario, dados["nome"],
+                tipo, uuid
+            ))
+        except IntegrityError as erro:
+            if erro.errno == 1062:
+                raise HTTPException(
+                    409, "UUID ja utilizado."
+                ) from erro
+            raise
+
+        id_mensagem = cursor.lastrowid
+
+        resultado = gravar_anexo(
+            cursor, "empresa", id_mensagem, dados
+        )
+
+        cursor.execute("""
+            INSERT INTO notificacoes_ws (
+                id_usuario, tipo_evento,
+                referencia_id, mensagem
+            )
+            VALUES (
+                %s, 'NOVA_MENSAGEM', %s,
+                'Voce recebeu um arquivo.'
+            )
+        """, (destinatario, id_mensagem))
+
+        conn.commit()
+
+        return {**resultado, "criado": True}
+
+
+
+# MURILO V24 - PRESENCA EMPRESARIAL
+
+from chat.presenca_service import consultar_presenca
+
+
+@router.get("/conversas/{id_chat}/presenca")
+def consultar_presenca_empresa(
+    id_chat: int,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    usuario = identificar_usuario(token)
+
+    with banco_chat() as (conn, cursor):
+        chat = obter_chat_autorizado(
+            cursor, id_chat, usuario
+        )
+
+        participante = (
+            chat["usuario_empresa"]
+            if usuario == chat["usuario_candidato"]
+            else chat["usuario_candidato"]
+        )
+
+        return consultar_presenca(
+            cursor, participante
+        )

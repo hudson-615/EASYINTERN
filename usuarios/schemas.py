@@ -1,3 +1,4 @@
+from seguranca.moderacao import validar_conteudo_profissional
 from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
@@ -275,7 +276,13 @@ class CandidatoPerfilAtualizacao(BaseModel):
     def normalizar_texto(cls, valor):
         if valor is None:
             return None
-        return valor.strip() or None
+
+        valor = valor.strip()
+
+        if valor:
+            validar_conteudo_profissional(valor)
+
+        return valor or None
 
 
 class CandidatoHabilidadeCadastro(BaseModel):

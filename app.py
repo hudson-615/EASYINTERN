@@ -24,6 +24,7 @@ from dashboard.curriculo_routes import router as curriculo_router
 from dashboard.feedback_routes import router as feedback_router
 from chat.routes import router as chat_router
 from chat.websocket import router as chat_ws_router
+from chat.chamadas_routes import router as chat_chamadas_router
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -76,7 +77,50 @@ async def tratar_erro_validacao(
                 "Dados inv\u00e1lidos. Verifique os campos informados."
             )
 
+
+        # MURILO - SAFE VALIDATION MESSAGES
+
+        mensagens_seguras = {
+            "Mensagem contem linguagem inadequada. Mantenha uma comunicacao profissional.":
+                "Utilize uma linguagem profissional e respeitosa.",
+            "Informe o link direto de um video demonstrativo.":
+                "Informe o link direto de um v\u00eddeo demonstrativo.",
+            "Informe um video valido.":
+                "Informe um v\u00eddeo v\u00e1lido.",
+            "Informe o link direto do repositorio.":
+                "Informe o link direto do reposit\u00f3rio.",
+            "Informe o link direto do projeto ou arquivo.":
+                "Informe o link direto do projeto ou arquivo.",
+            "Informe um link especifico relacionado ao projeto.":
+                "Informe um link diretamente relacionado ao projeto.",
+            "Protocolo de link invalido.":
+                "Utilize um endere\u00e7o HTTP ou HTTPS.",
+            "Endereco de projeto invalido.":
+                "Informe um endere\u00e7o de projeto v\u00e1lido.",
+            "Informe uma URL HTTP ou HTTPS valida.":
+                "Informe um link HTTP ou HTTPS v\u00e1lido."
+        }
+
+        if erro.get("type") == "value_error":
+            causa = erro.get("ctx", {}).get("error")
+            mensagem = mensagens_seguras.get(str(causa), mensagem)
+
+        if request.url.path.startswith("/api/social/meus-projetos"):
+            campos_projeto = {
+                "titulo": "Nome do projeto",
+                "descricao": "Descri\u00e7\u00e3o",
+                "categoria": "Categoria",
+                "tecnologias": "Tecnologias",
+                "url": "Link do projeto"
+            }
+
+            rotulo = campos_projeto.get(campo[0]) if campo else None
+
+            if rotulo:
+                mensagem = f"{rotulo}: {mensagem}"
+
         detalhe.append({"msg": mensagem})
+
 
     return JSONResponse(
         status_code=422,
@@ -112,6 +156,7 @@ app.include_router(curriculo_router)
 app.include_router(feedback_router)
 app.include_router(chat_router)
 app.include_router(chat_ws_router)
+app.include_router(chat_chamadas_router)
 
 app.include_router(social_router)
 app.include_router(chat_social_router)

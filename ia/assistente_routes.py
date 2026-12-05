@@ -1,3 +1,4 @@
+from pydantic import field_validator
 
 import json
 from fastapi.responses import StreamingResponse
@@ -30,7 +31,7 @@ from ia.ia_eazyintern import (
 
 router = APIRouter(
     prefix="/dashboard/api/candidato/ia",
-    tags=["Assistente Eazy"]
+    tags=["Assistente Sinho"]
 )
 
 
@@ -40,6 +41,21 @@ class MensagemHistorico(BaseModel):
 
 
 class PerguntaIA(BaseModel):
+
+    @field_validator("mensagem")
+    @classmethod
+    def moderar_pergunta_eazy(cls, valor):
+        return validar_conteudo_profissional(valor)
+
+    @field_validator("historico")
+    @classmethod
+    def moderar_historico_eazy(cls, historico):
+        for mensagem in historico:
+            if mensagem.papel == "user":
+                validar_conteudo_profissional(mensagem.texto)
+
+        return historico
+
     historico: list[MensagemHistorico] = Field(
         default_factory=list, max_length=6
     )
@@ -79,7 +95,7 @@ def _conversar(dados, token, streaming=False):
 
                 respostas_locais = {
                     chave: (
-                        "Olá! Sou o Eazy, seu assistente profissional. "
+                        "Olá! Sou o Sinho, seu assistente profissional. "
                         "Posso ajudar com currículos, vagas, habilidades "
                         "e entrevistas. Como posso ajudar?"
                     )
@@ -96,7 +112,7 @@ def _conversar(dados, token, streaming=False):
                     "o que você faz"
                 ):
                     respostas_locais[chave] = (
-                        "Sou o Eazy, assistente profissional do EasyIntern. "
+                        "Sou o Sinho, assistente profissional do EasyIntern. "
                         "Ajudo você a melhorar seu perfil, currículo, "
                         "compatibilidade com vagas e preparação "
                         "para entrevistas."
@@ -192,7 +208,7 @@ def _conversar(dados, token, streaming=False):
         ) from exc
 
     sistema = (
-        "Voce e Eazy, assistente profissional do EasyIntern. "
+        "Voce e Sinho, assistente profissional do EasyIntern. "
         "Responda em portugu\u00eas brasileiro correto e natural. "
         "Mantenha um tom profissional, acolhedor e contemporaneo. "
         "Compreenda girias, abreviacoes e erros de digitacao. "

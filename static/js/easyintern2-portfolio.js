@@ -52,7 +52,12 @@
             throw new Error(
                 typeof detalhe === 'string'
                     ? detalhe
-                    : 'Nao foi possivel concluir a operacao.'
+                    : Array.isArray(detalhe)
+                        ? detalhe.map(item =>
+                            String(item.msg || '')
+                                .replace(/^Value error, /, '')
+                          ).filter(Boolean).join('\n')
+                        : 'Nao foi possivel concluir a operacao.'
             );
         }
 
@@ -269,21 +274,60 @@
         )];
     }
 
+
     function linkSeguro(valor) {
         try {
-            const url = new URL(valor);
-            return ['http:', 'https:'].includes(url.protocol)
-                ? url.href : null;
+            let endereco = String(valor || '').trim();
+
+            if (!endereco || /[\s\\]/.test(endereco)) return null;
+
+            if (/^(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?::[0-9]+)?(?:[/?#]|$)/.test(endereco)) {
+                endereco = 'https://' + endereco;
+            }
+
+            const url = new URL(endereco);
+
+            if (!['http:', 'https:'].includes(url.protocol)) return null;
+            if (!url.hostname || url.username || url.password) return null;
+
+            return url.href;
+
         } catch {
             return null;
         }
     }
+
+
+    function mostrarErroProjeto(texto) {
+        let aviso = document.getElementById('ep-validation-error');
+
+        if (!aviso) {
+            aviso = document.createElement('div');
+            aviso.id = 'ep-validation-error';
+            aviso.setAttribute('role', 'alert');
+
+            const acoes = form.querySelector('.ep-form-actions');
+            if (acoes) acoes.before(aviso);
+            else form.append(aviso);
+        }
+
+        aviso.textContent = texto;
+        aviso.hidden = false;
+        aviso.scrollIntoView({block: 'nearest'});
+    }
+
+    form.addEventListener('input', () => {
+        const aviso = document.getElementById('ep-validation-error');
+        if (aviso) aviso.hidden = true;
+    });
 
     function abrir(projeto = null) {
         if (ocupado || !carregado) return;
         editando = projeto ? projeto.id : null;
 
         form.reset();
+        const avisoAnterior = document.getElementById('ep-validation-error');
+        if (avisoAnterior) avisoAnterior.hidden = true;
 
         $('ep-dialog-title').textContent = projeto
             ? 'Editar projeto' : 'Novo projeto';
@@ -410,7 +454,7 @@
         const url = $('ep-url').value.trim();
 
         if (url && !linkSeguro(url)) {
-            alert('Informe um link HTTP ou HTTPS valido.');
+            mostrarErroProjeto('Informe um link HTTP ou HTTPS valido.');
             return;
         }
 
@@ -419,11 +463,11 @@
             categoria: $('ep-category').value,
             descricao: $('ep-description').value.trim(),
             tecnologias: $('ep-technologies').value.trim(),
-            url
+            url: url ? linkSeguro(url) : ''
         };
 
         if (!projeto.titulo || !projeto.descricao) {
-            alert('Preencha o nome e a descricao.');
+            mostrarErroProjeto('Preencha o nome e a descricao.');
             return;
         }
 
@@ -447,7 +491,7 @@
             renderizar();
 
         } catch (erro) {
-            alert(erro.message);
+            mostrarErroProjeto(erro.message);
 
         } finally {
             definirOcupado(false);
