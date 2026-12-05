@@ -15,10 +15,42 @@
   function status(text, error = false) {
     const el = $('ei-perfil-educacao-status');
     if (!el) return;
+
     el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
-    el.textContent = text;
-    el.style.color = error ? 'var(--danger, #c92a2a)' : '';
+    el.replaceChildren();
+    el.style.removeProperty('color');
+
+    if (!text) {
+      el.hidden = true;
+      return;
+    }
+
+    el.hidden = false;
+
+    const loading = /^(Salvando|Carregando|Atualizando)/i.test(text);
+
+    const tipo = error ? 'error' : loading ? 'loading' : 'success';
+
+    el.dataset.status = tipo;
+
+    const icon = document.createElement('i');
+
+    icon.className = 'bi ' + (
+      error ? 'bi-exclamation-circle' :
+      loading ? 'bi-arrow-repeat' :
+      'bi-check-circle-fill'
+    );
+
+    icon.setAttribute('aria-hidden', 'true');
+
+    const mensagem = document.createElement('span');
+
+    mensagem.textContent = text === 'Salvando...'
+      ? 'Salvando alteracoes...'
+      : text;
+
+    el.append(icon, mensagem);
   }
   const el = (tag, text, className) => {
     const node = document.createElement(tag);
@@ -128,7 +160,7 @@
       const nome = idioma
         ? item.nome.replace(/\s+(?:b[a\u00e1]sico|intermedi[a\u00e1]rio|avan[c\u00e7]ado|fluente)$/i, '')
         : item.nome;
-      const name = el('span', idioma ? nome : `${nome} (${item.categoria})`);
+      const name = el('span', nome);
       if (idioma) {
         name.title = item.nome;
       }

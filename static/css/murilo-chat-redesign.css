@@ -4176,6 +4176,181 @@ body[data-theme="dark"] #section-chat
     place-items: center;
 }
 
+/* MARCO - VIS-21 CHAT ALERTS */
+
+#section-chat #chat-aviso:not(:empty),
+#section-chat .sc-status:not(:empty) {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: auto !important;
+    min-height: 48px;
+    margin: 12px 16px !important;
+    padding: 12px 16px !important;
+    border: 1px solid #ef444445 !important;
+    border-radius: 12px !important;
+    background: #ef444410 !important;
+    color: var(--ei-text, inherit) !important;
+    font-size: 14px !important;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#section-chat #chat-aviso:not(:empty)::before,
+#section-chat .sc-status:not(:empty)::before {
+    content: "!";
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    border-radius: 50%;
+    background: #ef444420;
+    color: #dc2626;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+[data-theme="dark"] #section-chat #chat-aviso::before,
+[data-theme="dark"] #section-chat .sc-status::before {
+    color: #fca5a5;
+}
+
+#section-chat #chat-aviso:empty,
+#section-chat .sc-status:empty {
+    display: none !important;
+}
+
+@media (max-width: 700px) {
+    #section-chat #chat-aviso:not(:empty),
+    #section-chat .sc-status:not(:empty) {
+        margin: 8px 10px !important;
+        padding: 10px 12px !important;
+        font-size: 13px !important;
+        gap: 8px;
+    }
+}
+
+/* MARCO - VIS-22 CHAT EMPTY STATES */
+
+#section-chat #chat-conversas .ec-empty,
+#section-chat .em-sidebar-empty,
+#section-chat .sc-list .sc-empty {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 12px !important;
+    padding: 24px 14px !important;
+    text-align: center;
+    border: 0 !important;
+    border-radius: 14px;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#section-chat #chat-conversas .ec-empty > i,
+#section-chat .em-sidebar-empty > i,
+#section-chat .sc-list .sc-empty > i {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 6px;
+    border-radius: 15px;
+    background: #8b5cf620;
+    color: var(--ei-highlight, #9563db);
+    font-size: 24px;
+}
+
+#section-chat #chat-conversas .ec-empty strong,
+#section-chat .em-sidebar-empty strong,
+#section-chat .sc-list .sc-empty strong {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ei-text);
+    line-height: 1.5;
+}
+
+#section-chat #chat-conversas .ec-empty p,
+#section-chat .em-sidebar-empty p,
+#section-chat .sc-list .sc-empty p {
+    max-width: 240px;
+    margin: 0 !important;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ei-muted);
+    overflow-wrap: anywhere;
+}
+
+#section-chat #ec-search-feedback:not([hidden]) {
+    margin: 16px 12px;
+    padding: 14px;
+    text-align: center;
+    border-radius: 10px;
+    background: #8b5cf610;
+    color: var(--ei-muted);
+    font-size: 13px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-ei-motion])
+    #chat-conversas .ec-empty > .bi-arrow-repeat::before {
+        animation: ei-chat-loading-spin 1.2s linear infinite;
+    }
+}
+
+@keyframes ei-chat-loading-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* MARCO - SOCIAL EMPTY FIX */
+
+body .em-sidebar .em-sidebar-empty {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 10px !important;
+    padding: 28px 16px !important;
+    margin: 16px 10px !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+body .em-sidebar .em-sidebar-empty > i {
+    display: grid !important;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    margin-bottom: 6px;
+    border-radius: 15px;
+    background: #8b5cf620;
+    color: var(--ei-highlight, #9563db);
+    font-size: 24px !important;
+}
+
+body .em-sidebar .em-sidebar-empty > strong {
+    font-size: 14px !important;
+    font-weight: 700;
+    color: var(--ei-text);
+}
+
+body .em-sidebar .em-sidebar-empty > p {
+    max-width: 240px;
+    margin: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+    color: var(--ei-muted);
+    text-align: center !important;
+}
 
 /* V42.1D - SOCIAL FINISHING */
 

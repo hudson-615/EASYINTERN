@@ -181,6 +181,15 @@
     }
 
     function atualizarLista() {
+        if (lista.textContent.trim() === 'Carregando conversas...') {
+            estadoVazio(
+                lista,
+                'bi-arrow-repeat',
+                'Carregando conversas',
+                'Buscando suas mensagens...'
+            );
+        }
+
         if (lista.textContent.trim() === 'Nenhuma conversa iniciada.') {
             estadoVazio(
                 lista,

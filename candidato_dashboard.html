@@ -152,14 +152,14 @@
 <link rel="stylesheet" href="/static/css/easyintern2-navigation-fixes.css?v=20261202-modal-saida">
 <link rel="stylesheet" href="/static/css/easyintern2-acessibilidade.css?v=20261205-vlibras-original-v10">
 <script src="/static/js/easyintern2-acessibilidade.js?v=20261205-final-v17"></script>
-<link rel="stylesheet" href="/static/css/easyintern2-assistente-ia.css?v=404">
+<link rel="stylesheet" href="/static/css/easyintern2-assistente-ia.css?v=20261205-headerfix2">
 <link rel="stylesheet" href="/static/css/marco-municipios.css?v=3">
 <link rel="stylesheet" href="/static/css/marco-acessibilidade.css?v=1">
-<link rel="stylesheet" href="/static/css/marco-refinamento-visual.css?v=20261204-3">
-<link rel="stylesheet" href="/static/css/gabriel-layout-final.css?v=20261204-layout62">
+<link rel="stylesheet" href="/static/css/marco-refinamento-visual.css?v=20261205-profile-v26">
+<link rel="stylesheet" href="/static/css/gabriel-layout-final.css?v=20261205-logout-mobile">
 <link rel="stylesheet" href="/static/css/murilo-candidaturas.css?v=4">
-<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=443">
-<link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=437">
+<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261205-v42-integracao">
+<link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=20261205-v42-integracao">
 </head>
 
 <body class="dash-body" data-panel="candidato">
@@ -1024,9 +1024,19 @@ document.addEventListener('DOMContentLoaded', () => {
               <i class="bi bi-pencil-square"></i>
               Editar perfil
             </button>
-<div class="ei-profile-visibility"
-     style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px">
-    <label for="ei-perfil-visibilidade">Visibilidade do perfil</label>
+<div class="ei-profile-visibility">
+
+<div class="ei-privacy-heading">
+    <i class="bi bi-shield-check" aria-hidden="true"></i>
+    <label for="ei-perfil-visibilidade">
+        Privacidade
+    </label>
+</div>
+<p class="ei-privacy-description">
+    Escolha quem pode encontrar seu perfil
+    na rede profissional.
+</p>
+
     <select id="ei-perfil-visibilidade"
         class="btn btn-ghost" disabled>
 <option value="true">P&uacute;blico</option>
@@ -1278,7 +1288,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="glass-card" id="ei-perfil-educacao" style="margin-top:24px;padding:24px;">
         <div class="card-header"><h3><i class="bi bi-mortarboard"></i> Habilidades e formações</h3></div>
         <p id="ei-perfil-educacao-status" role="status" aria-live="polite"></p>
-        <h4>Minhas habilidades</h4>
+        <section id="ei-skills-panel" class="ei-education-panel"><h4>Minhas habilidades</h4>
         <div id="ei-lista-habilidades"></div>
         <form id="ei-form-habilidade" class="ei-inline-form" style="margin-top:12px;">
           <label>Categoria
@@ -1294,7 +1304,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <label>Nível <select id="ei-nivel-habilidade" required><option value="" disabled selected>Selecione seu nivel</option><option>Básico</option><option>Intermediário</option><option>Avançado</option></select></label>
           <button class="btn btn-primary" type="submit">Adicionar habilidade</button>
         </form>
-        <hr style="margin:24px 0;opacity:.3;">
+        </section><section id="ei-formations-panel" class="ei-education-panel">
         <h4>Minhas formações</h4>
         <div id="ei-lista-formacoes"></div>
         <form id="ei-form-formacao" class="ei-inline-form" style="margin-top:12px;">
@@ -1304,7 +1314,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <label>Ano de conclusão <input id="ei-ano-formacao" type="number" min="1901" max="2155" placeholder="AAAA"></label>
           <button class="btn btn-primary" type="submit">Adicionar formação</button>
         </form>
-        <button class="btn btn-ghost" id="ei-atualizar-educacao" type="button" style="margin-top:14px;">Atualizar listas</button>
+        <button class="btn btn-ghost" id="ei-atualizar-educacao" type="button" style="margin-top:14px;">Atualizar listas</button></section>
       </div>
       <!-- EI-M04-M06-FIM -->
       <!-- EASYINTERN-M08-UI -->
@@ -1835,10 +1845,53 @@ document.addEventListener('DOMContentLoaded', () => {
                aria-label="Buscar conversas"
                disabled>
 
-        <div class="em-sidebar-empty">
-            <i class="bi bi-chat-left-text"></i>
-            <p>Mensagens entre estudantes em desenvolvimento.</p>
-        </div>
+        <div class="em-sidebar-empty"
+     style="display:flex!important;
+            flex-direction:column!important;
+            align-items:center!important;
+            text-align:center!important;
+            justify-content:center!important;
+            padding:30px 18px!important;
+            margin:16px 10px!important;
+            gap:12px!important;
+        flex:0 0 auto!important;
+        align-self:stretch!important;
+        justify-content:flex-start!important;
+        height:auto!important;
+        min-height:0!important;
+        margin:20px 12px auto!important;
+        padding:24px 14px!important;
+        gap:10px!important;
+    ">
+
+    <i class="bi bi-chat-left-text"
+       aria-hidden="true"
+       style="display:grid!important;
+              place-items:center;
+              width:56px;
+              height:56px;
+              border-radius:16px;
+              background:#8b5cf620;
+              color:var(--ei-highlight,#9563db);
+              font-size:25px;">
+    </i>
+
+    <strong style="font-size:14px;
+                   font-weight:700;
+                   color:var(--ei-text);">
+        Conversas da rede
+    </strong>
+
+    <p style="font-size:13px;
+              line-height:1.6;
+              max-width:240px;
+              margin:0;
+              text-align:center;
+              color:var(--ei-muted);">
+        Suas conversas com conex&otilde;es
+        profissionais aparecer&atilde;o aqui.
+    </p>
+</div>
 
     </aside>
 
@@ -2034,7 +2087,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   <script type="module" src="https://esm.sh/number-flow"></script>
   <script src="/static/js/dashboard.js?v=20261205-sinho2"></script>
-  <script src="/static/js/perfil-formacoes-habilidades.js?v=20261204-integrado-final"></script>
+  <script src="/static/js/perfil-formacoes-habilidades.js?v=20261205-education-v22"></script>
   <script defer src="/static/js/curriculo-perfil.js?v=20261202-bug019"></script>
   <script defer src="/static/js/chat.js?v=434"></script>
 
@@ -2087,9 +2140,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
-<script defer src="/static/js/conexoes-integradas.js?v=443"></script>
+<script defer src="/static/js/conexoes-integradas.js?v=20261205-v42-integracao"></script>
 <script defer src="/static/js/easyintern2-portfolio.js?v=20261205-final-v13"></script>
-<script defer src="/static/js/easyintern2-mensagens.js?v=434"></script>
+<script defer src="/static/js/easyintern2-mensagens.js?v=20261205-v42-integracao"></script>
 
 <!-- EI2-FINAL-METRICS-SYNC -->
 <script>
@@ -2145,7 +2198,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <script src="/static/js/perfil-imagens.js" defer></script>
 <!-- EI2-ASSISTENTE-IA -->
 <aside id="ei-ai-panel" aria-labelledby="ei-ai-title" hidden>
-  <header><img class="eazy-avatar" src="/static/img/sinho-mascote.webp?v=1" alt="" width="64" height="64"><div><h2 id="ei-ai-title">Sinho</h2><small>Seu assistente de carreira</small></div><button type="button" id="ei-ai-close" aria-label="Recolher assistente">−</button></header>
+  <header><img class="eazy-avatar" src="/static/img/sinho-header.webp?v=3" alt="" width="64" height="64"><div><h2 id="ei-ai-title">Sinho</h2><small>Seu assistente de carreira</small></div><button type="button" id="ei-ai-close" aria-label="Recolher assistente">−</button></header>
   <div id="ei-ai-scroll"><div id="ei-ai-log" role="log" aria-live="polite"><p data-role="assistant">Olá! 👋 Eu sou o Sinho, seu assistente de carreira. Estou aqui para ajudar você a melhorar seu perfil, preparar entrevistas e encontrar novas oportunidades.</p></div>
   <div id="ei-ai-suggestions"><button type="button">Como melhorar meu Match?</button><button type="button">Como melhorar meu currículo?</button><button type="button">Como me preparar para entrevistas?</button></div></div>
   <form id="ei-ai-form" autocomplete="off"><label for="ei-ai-input">Sua pergunta</label><div><input id="ei-ai-input" maxlength="1000" placeholder="Digite sua pergunta..." required autocomplete="off"><button type="submit" id="ei-ai-send" aria-label="Enviar pergunta"><i class="bi bi-send-fill" aria-hidden="true"></i></button></div></form>
@@ -2153,8 +2206,8 @@ document.addEventListener('DOMContentLoaded', () => {
 </aside>
 <button type="button" id="ei-ai-launch" aria-label="Abrir Sinho, assistente de carreira" aria-controls="ei-ai-panel" aria-expanded="false"><img class="eazy-avatar" src="/static/img/sinho-mascote.webp?v=1" alt="" width="64" height="64"></button>
 <script src="/static/js/easyintern2-assistente-ia.js?v=404" defer></script>
-<script src="/static/js/murilo-chat-redesign.js?v=439"></script>
+<script src="/static/js/murilo-chat-redesign.js?v=20261205-v42-integracao"></script>
 <script src="/static/js/murilo-chat-webrtc.js?v=314"></script>
-<script src="/static/js/murilo-chat-chamadas-ui.js?v=425"></script>
+<script src="/static/js/murilo-chat-chamadas-ui.js?v=20261205-v42-integracao"></script>
 </body>
 </html>
