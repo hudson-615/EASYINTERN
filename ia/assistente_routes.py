@@ -29,7 +29,7 @@ from ia.ia_eazyintern import (
 
 router = APIRouter(
     prefix="/dashboard/api/candidato/ia",
-    tags=["Assistente Eazy"]
+    tags=["Assistente Sinho"]
 )
 
 
@@ -73,7 +73,7 @@ def _conversar(dados, token, streaming=False):
 
                 respostas_locais = {
                     chave: (
-                        "Olá! Sou o Eazy, seu assistente profissional. "
+                        "Olá! Sou o Sinho, seu assistente profissional. "
                         "Posso ajudar com currículos, vagas, habilidades "
                         "e entrevistas. Como posso ajudar?"
                     )
@@ -90,7 +90,7 @@ def _conversar(dados, token, streaming=False):
                     "o que você faz"
                 ):
                     respostas_locais[chave] = (
-                        "Sou o Eazy, assistente profissional do EasyIntern. "
+                        "Sou o Sinho, assistente profissional do EasyIntern. "
                         "Ajudo você a melhorar seu perfil, currículo, "
                         "compatibilidade com vagas e preparação "
                         "para entrevistas."
@@ -186,7 +186,7 @@ def _conversar(dados, token, streaming=False):
         ) from exc
 
     sistema = (
-        "Voce e Eazy, assistente profissional do EasyIntern. "
+        "Voce e Sinho, assistente profissional do EasyIntern. "
         "Responda em portugues brasileiro. "
         "Seja direto e evite repeticoes. "
         "Para perguntas simples, responda em uma a tres frases. "

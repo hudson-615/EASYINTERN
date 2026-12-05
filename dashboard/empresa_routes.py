@@ -2679,7 +2679,7 @@ def gerar_analise_ia_empresa(
     }
 
     sistema = (
-        "Voce e Eazy, assistente de recrutamento do EasyIntern. "
+        "Voce e Sinho, assistente de recrutamento do EasyIntern. "
         "Responda em portugues brasileiro. "
         "Analise somente requisitos profissionais verificaveis. "
         "Apresente correspondencias e lacunas do perfil. "
