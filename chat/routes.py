@@ -940,7 +940,6 @@ def foto_participante_conversa(
                 JOIN usuarios u
                     ON u.id_usuario = c.id_usuario
                 WHERE c.id_usuario = %s
-                  AND c.perfil_publico = 1
                   AND u.ativo = 1
                   AND u.deletado_em IS NULL
             """, (chat["usuario_candidato"],))
@@ -990,3 +989,5 @@ def foto_participante_conversa(
 # V37.3 - INTEGRATED LIST PRESENCE
 
 # V39.4 - REAL READ RECEIPTS
+
+# V42.8B - AUTHORIZED CHAT PHOTO

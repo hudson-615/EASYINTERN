@@ -450,7 +450,6 @@ def foto_participante_chamada(cursor, id_usuario):
         SELECT
             CASE
                 WHEN u.tipo_usuario = 'Candidato'
-                     AND c.perfil_publico = 1
                     THEN c.foto_perfil
 
                 WHEN u.tipo_usuario = 'Empresa'
@@ -627,3 +626,5 @@ def receber_sinais(
         conn.commit()
 
         return resultado
+
+# V42.8B - AUTHORIZED CALL PHOTO

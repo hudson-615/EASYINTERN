@@ -831,8 +831,12 @@
     const lista = lateral.querySelector('.em-sidebar-empty');
     const vazio = principal.querySelector('.em-empty');
     const compositor = principal.querySelector('.em-composer');
-    const campo = compositor.querySelector('input');
-    const enviar = compositor.querySelector('button');
+    const campo = compositor.querySelector(
+        'textarea, input:not([type="file"])'
+    );
+    const enviar = compositor.querySelector(
+        'button[aria-label="Enviar mensagem"]'
+    );
 
     if (!busca || !lista || !vazio || !campo || !enviar)
         return;
@@ -1198,7 +1202,22 @@
         cabecalho.hidden = false;
         mensagens.hidden = false;
         anteriores.hidden = true;
-        cabecalho.textContent = c.participante_nome || c.nome;
+        // V42.1A - SOCIAL CONTACT IDENTITY
+
+        const contatoReal = contatos.find(item =>
+            Number(item.id_candidato) === Number(c.id_candidato)
+        );
+
+        const nomeReal =
+            contatoReal?.nome ||
+            contatoReal?.participante_nome ||
+            c.participante_nome ||
+            c.nome ||
+            'Contato';
+
+        atual.participante_nome = nomeReal;
+
+        cabecalho.textContent = nomeReal;
 
         mensagens.replaceChildren();
 
@@ -1264,6 +1283,57 @@
         });
     }
 
+    // V42.17A - SOCIAL DATE SEPARATORS
+
+    function dataSocial(valor) {
+        if (!valor) return '';
+
+        const data = new Date(valor);
+
+        if (Number.isNaN(data.getTime())) return '';
+
+        return data.toLocaleDateString('pt-BR');
+    }
+
+    function atualizarSeparadoresSocial() {
+        const hoje = new Date();
+        const ontem = new Date();
+
+        ontem.setDate(ontem.getDate() - 1);
+
+        const diaHoje = hoje.toLocaleDateString('pt-BR');
+        const diaOntem = ontem.toLocaleDateString('pt-BR');
+
+        mensagens.querySelectorAll(':scope > .mc-date')
+            .forEach(el => el.remove());
+
+        let ultimoDia = '';
+
+        mensagens.querySelectorAll(':scope > .sc-message[data-id]')
+            .forEach(item => {
+                const dia = item.dataset.mcDate;
+
+                if (!dia || dia === ultimoDia) return;
+
+                ultimoDia = dia;
+
+                const separador = document.createElement('div');
+                const etiqueta = document.createElement('span');
+
+                separador.className = 'mc-date';
+
+                etiqueta.textContent =
+                    dia === diaHoje
+                        ? 'Hoje'
+                        : dia === diaOntem
+                            ? 'Ontem'
+                            : dia;
+
+                separador.append(etiqueta);
+                item.before(separador);
+            });
+    }
+
     function balao(m) {
         const item = criar(
             'article',
@@ -1271,6 +1341,7 @@
         );
 
         item.dataset.id = String(m.id_mensagem);
+        item.dataset.mcDate = dataSocial(m.enviada_em);
 
         if (!m.minha) {
             item.dataset.mcSocialSender = String(
@@ -1320,6 +1391,10 @@
             novas++;
         });
 
+        if (inicial || novas) {
+            atualizarSeparadoresSocial();
+        }
+
         sincronizarLeituraSocial(dados);
 
         if (inicial || novas)
@@ -1363,7 +1438,11 @@
 
         const id = atual.id_chat;
         const versao = geracao;
-        const primeiro = mensagens.firstElementChild.dataset.id;
+        const primeiro = mensagens.querySelector(
+            '.sc-message[data-id]'
+        )?.dataset.id;
+
+        if (!primeiro) return;
 
         anteriores.disabled = true;
 
@@ -1379,6 +1458,8 @@
             mensagens.prepend(
                 ...(dados.items || []).map(balao)
             );
+
+            atualizarSeparadoresSocial();
 
             mensagens.scrollTop +=
                 mensagens.scrollHeight - altura;

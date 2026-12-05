@@ -158,8 +158,8 @@
 <link rel="stylesheet" href="/static/css/marco-refinamento-visual.css?v=20261205-profile-v26">
 <link rel="stylesheet" href="/static/css/gabriel-layout-final.css?v=20261205-logout-mobile">
 <link rel="stylesheet" href="/static/css/murilo-candidaturas.css?v=4">
-<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261205-chat-states-v23">
-<link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=383">
+<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261205-v42-integracao">
+<link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=20261205-v42-integracao">
 </head>
 
 <body class="dash-body" data-panel="candidato">
@@ -1039,9 +1039,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     <select id="ei-perfil-visibilidade"
         class="btn btn-ghost" disabled>
-        <option value="true">P&uacute;blico</option>
-        <option value="false">Privado</option>
-    </select>
+<option value="true">P&uacute;blico</option>
+<option value="false" disabled>Privado (perfil anterior)</option>
+</select>
     <small id="ei-perfil-visibilidade-status"
         role="status" aria-live="polite"></small>
 </div>
@@ -1427,7 +1427,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <article class="es-panel" data-es-panel="privacidade" hidden>
     <h2>Privacidade</h2>
-    <p>Controle sua visibilidade na rede profissional.</p>
+    <p>Seu perfil profissional pode ser encontrado por outros candidatos.</p>
 
     <div class="es-row">
         <div>
@@ -1437,14 +1437,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <select id="privacidade-publico"
     aria-label="Visibilidade do perfil" disabled>
-    <option value="true">P&uacute;blico</option>
-    <option value="false">Privado</option>
+<option value="true">P&uacute;blico</option>
+<option value="false" disabled>Privado (perfil anterior)</option>
 </select>
     </div>
 
     <button type="button" class="es-button"
             id="privacidade-salvar" disabled>
-        Salvar privacidade
+        Publicar perfil
     </button>
 
     <p id="privacidade-feedback" role="status"></p>
@@ -1923,13 +1923,13 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="em-composer" hidden>
 
             <input type="text"
-                   placeholder="Escreva uma mensagem..."
+                   placeholder="Digite sua mensagem..."
                    aria-label="Mensagem"
                    disabled>
 
             <button type="button" disabled
                     aria-label="Enviar mensagem">
-                <i class="bi bi-send"></i>
+                <i class="bi bi-send-fill"></i>
             </button>
 
         </div>
@@ -2038,7 +2038,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       <div class="modal-header">
         <div class="mc-icon">
-          <i class="bi bi-send"></i>
+          <i class="bi bi-send-fill"></i>
         </div>
         <button class="modal-close" id="modal-cand-close"
                 aria-label="Fechar">
@@ -2089,7 +2089,7 @@ document.addEventListener('DOMContentLoaded', () => {
   <script src="/static/js/dashboard.js?v=20261205-sinho2"></script>
   <script src="/static/js/perfil-formacoes-habilidades.js?v=20261205-education-v22"></script>
   <script defer src="/static/js/curriculo-perfil.js?v=20261202-bug019"></script>
-  <script defer src="/static/js/chat.js?v=395"></script>
+  <script defer src="/static/js/chat.js?v=434"></script>
 
 
 
@@ -2140,9 +2140,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
-<script defer src="/static/js/conexoes-integradas.js?v=20261205-final-v5"></script>
+<script defer src="/static/js/conexoes-integradas.js?v=20261205-v42-integracao"></script>
 <script defer src="/static/js/easyintern2-portfolio.js?v=20261205-final-v13"></script>
-<script defer src="/static/js/easyintern2-mensagens.js?v=20261205-chat-states-v23"></script>
+<script defer src="/static/js/easyintern2-mensagens.js?v=20261205-v42-integracao"></script>
 
 <!-- EI2-FINAL-METRICS-SYNC -->
 <script>
@@ -2201,13 +2201,13 @@ document.addEventListener('DOMContentLoaded', () => {
   <header><img class="eazy-avatar" src="/static/img/sinho-header.webp?v=3" alt="" width="64" height="64"><div><h2 id="ei-ai-title">Sinho</h2><small>Seu assistente de carreira</small></div><button type="button" id="ei-ai-close" aria-label="Recolher assistente">−</button></header>
   <div id="ei-ai-scroll"><div id="ei-ai-log" role="log" aria-live="polite"><p data-role="assistant">Olá! 👋 Eu sou o Sinho, seu assistente de carreira. Estou aqui para ajudar você a melhorar seu perfil, preparar entrevistas e encontrar novas oportunidades.</p></div>
   <div id="ei-ai-suggestions"><button type="button">Como melhorar meu Match?</button><button type="button">Como melhorar meu currículo?</button><button type="button">Como me preparar para entrevistas?</button></div></div>
-  <form id="ei-ai-form" autocomplete="off"><label for="ei-ai-input">Sua pergunta</label><div><input id="ei-ai-input" maxlength="1000" placeholder="Digite sua pergunta..." required autocomplete="off"><button type="submit" id="ei-ai-send" aria-label="Enviar pergunta"><i class="bi bi-send" aria-hidden="true"></i></button></div></form>
+  <form id="ei-ai-form" autocomplete="off"><label for="ei-ai-input">Sua pergunta</label><div><input id="ei-ai-input" maxlength="1000" placeholder="Digite sua pergunta..." required autocomplete="off"><button type="submit" id="ei-ai-send" aria-label="Enviar pergunta"><i class="bi bi-send-fill" aria-hidden="true"></i></button></div></form>
   <small id="ei-ai-status" role="status">Respostas de IA podem conter erros.</small>
 </aside>
 <button type="button" id="ei-ai-launch" aria-label="Abrir Sinho, assistente de carreira" aria-controls="ei-ai-panel" aria-expanded="false"><img class="eazy-avatar" src="/static/img/sinho-mascote.webp?v=1" alt="" width="64" height="64"></button>
 <script src="/static/js/easyintern2-assistente-ia.js?v=404" defer></script>
-<script src="/static/js/murilo-chat-redesign.js?v=397"></script>
+<script src="/static/js/murilo-chat-redesign.js?v=20261205-v42-integracao"></script>
 <script src="/static/js/murilo-chat-webrtc.js?v=314"></script>
-<script src="/static/js/murilo-chat-chamadas-ui.js?v=381"></script>
+<script src="/static/js/murilo-chat-chamadas-ui.js?v=20261205-v42-integracao"></script>
 </body>
 </html>
