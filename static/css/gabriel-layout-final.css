@@ -487,3 +487,19 @@ html[data-ei-contrast]
         transition: none;
     }
 }
+
+
+/* MARCO - LOGOUT MOBILE FIX */
+
+@media (max-width: 768px) {
+    body #dash-sidebar .sidebar-footer {
+        padding-bottom: calc(
+            88px + env(safe-area-inset-bottom, 0px)
+        ) !important;
+    }
+
+    body #dash-sidebar #btn-logout {
+        min-height: 44px !important;
+        flex-shrink: 0 !important;
+    }
+}
