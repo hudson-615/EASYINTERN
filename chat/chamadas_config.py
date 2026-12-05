@@ -1,5 +1,10 @@
 import os
 import json
+import time
+import hmac
+import hashlib
+import base64
+from threading import Lock
 
 from fastapi import HTTPException
 
@@ -19,7 +24,95 @@ def exigir_chamadas_ativas():
         )
 
 
-def configuracao_ice():
+# V27.9 - TURN CREDENTIAL RATE LIMIT
+
+_turn_lock = Lock()
+_turn_emissoes = {}
+
+
+def limitar_credenciais_turn(id_usuario):
+    agora = time.monotonic()
+
+    with _turn_lock:
+        expirados = [
+            usuario
+            for usuario, dados in _turn_emissoes.items()
+            if agora - dados[0] >= 60
+        ]
+
+        for usuario in expirados:
+            del _turn_emissoes[usuario]
+
+        inicio, quantidade = _turn_emissoes.get(
+            id_usuario, (agora, 0)
+        )
+
+        if quantidade >= 20:
+            raise HTTPException(
+                429,
+                "Limite de credenciais TURN atingido.",
+                headers={
+                    "Retry-After": str(
+                        max(1, int(60 - (agora - inicio)))
+                    )
+                }
+            )
+
+        if (
+            id_usuario not in _turn_emissoes
+            and len(_turn_emissoes) >= 10000
+        ):
+            raise HTTPException(
+                503,
+                "Servidor temporariamente ocupado."
+            )
+
+        _turn_emissoes[id_usuario] = (
+            inicio,
+            quantidade + 1
+        )
+
+
+def credenciais_turn(id_usuario):
+    segredo = os.getenv("CHAT_TURN_SECRET", "").strip()
+
+    if len(segredo) < 32:
+        raise HTTPException(
+            503,
+            "Servidor TURN indisponivel."
+        )
+
+    if (
+        not isinstance(id_usuario, int)
+        or isinstance(id_usuario, bool)
+        or id_usuario <= 0
+    ):
+        raise HTTPException(
+            401,
+            "Sessao indisponivel."
+        )
+
+    limitar_credenciais_turn(id_usuario)
+
+    expiracao = int(time.time()) + 10800
+
+    username = f"{expiracao}:{id_usuario}"
+
+    assinatura = hmac.new(
+        segredo.encode("utf-8"),
+        username.encode("utf-8"),
+        hashlib.sha1
+    ).digest()
+
+    return {
+        "username": username,
+        "credential": base64.b64encode(
+            assinatura
+        ).decode("ascii")
+    }
+
+
+def configuracao_ice(id_usuario=None):
     valor = os.getenv(
         "CHAT_ICE_SERVERS",
         "[]"
@@ -78,9 +171,8 @@ def configuracao_ice():
             url.startswith(("turn:", "turns:"))
             for url in urls
         ):
-            raise HTTPException(
-                503,
-                "TURN requer configuracao de credenciais temporarias."
+            item.update(
+                credenciais_turn(id_usuario)
             )
 
         resultado.append(item)
