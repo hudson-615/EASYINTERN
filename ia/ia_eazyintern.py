@@ -141,7 +141,7 @@ def obter_candidatura(id_candidatura: int):
         with closing(conn.cursor(dictionary=True)) as cursor:
             cursor.execute(
                 """SELECT c.id_candidatura, c.id_candidato, c.id_vaga, c.status,
-                          v.versao_avaliacao
+                          v.versao_avaliacao, cand.versao_habilidades
                    FROM candidaturas AS c
                    JOIN candidatos AS cand ON cand.id_candidato = c.id_candidato
                    JOIN usuarios AS uc
@@ -422,6 +422,7 @@ def avaliar_candidatura(id_candidatura: int) -> dict:
     dados["id_candidato"] = candidato_id
     dados["id_vaga"] = vaga_id
     dados["versao_avaliacao"] = candidatura["versao_avaliacao"]
+    dados["versao_habilidades"] = candidatura["versao_habilidades"]
     return dados
 
 
@@ -460,6 +461,7 @@ def avaliar_match_objetivo(id_candidatura: int) -> dict:
         "id_candidato": candidato_id,
         "id_vaga": vaga_id,
         "versao_avaliacao": candidatura["versao_avaliacao"],
+        "versao_habilidades": candidatura["versao_habilidades"],
         "modelo": "match-objetivo-v1",
     }
 
@@ -483,7 +485,8 @@ def salvar_avaliacao_no_banco(id_candidatura: int, avaliacao: dict | str) -> Non
         try:
             with closing(conn.cursor(dictionary=True)) as cursor:
                 cursor.execute(
-                    """SELECT c.id_candidato, c.id_vaga, v.versao_avaliacao
+                    """SELECT c.id_candidato, c.id_vaga, v.versao_avaliacao,
+                              cand.versao_habilidades
                        FROM candidaturas AS c
                        JOIN candidatos AS cand ON cand.id_candidato = c.id_candidato
                        JOIN usuarios AS uc
@@ -502,6 +505,9 @@ def salvar_avaliacao_no_banco(id_candidatura: int, avaliacao: dict | str) -> Non
                     != vinculo["versao_avaliacao"]
                 ):
                     raise ValueError("Avaliacao desatualizada ou sem versao.")
+
+                if avaliacao.get("versao_habilidades") != vinculo["versao_habilidades"]:
+                    raise ValueError("Avaliacao desatualizada: habilidades alteradas ou sem versao.")
 
                 if isinstance(avaliacao, dict):
                     if ("id_candidato" in avaliacao and
@@ -576,7 +582,7 @@ def main() -> int:
         for candidatura in candidaturas:
             id_candidatura = int(candidatura["id_candidatura"])
             try:
-                dados = avaliar_candidatura(id_candidatura)
+                dados = avaliar_match_objetivo(id_candidatura)
                 print(f"\nCandidatura {id_candidatura}: {dados['match_score']}/100")
                 print("Pontos fortes:", dados["pontos_fortes"])
                 print("Pontos de atenção:", dados["pontos_atencao"])

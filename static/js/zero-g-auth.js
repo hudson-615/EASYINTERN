@@ -189,6 +189,7 @@
     }
   });
 
+
   function switchPanel(name) {
     if (!panels[name] || name === activePanel) return;
 
@@ -196,57 +197,36 @@
       limparSenhaLogin();
     }
 
-    const current = panels[activePanel];
+    activePanel = name;
 
-    if (current) {
-      current.style.opacity = '0';
-      current.style.transform = 'translateY(12px) scale(0.98)';
-      current.style.transition =
-        'opacity 200ms ease, transform 200ms ease';
+    Object.entries(panels).forEach(([key, panel]) => {
+      if (!panel) return;
 
-      setTimeout(() => {
-        current.hidden = true;
-        current.style.opacity = '';
-        current.style.transform = '';
-        current.style.transition = '';
-      }, 200);
-    }
+      const ativo = key === name;
 
-    setTimeout(() => {
-      const next = panels[name];
-
-      next.hidden = false;
-      next.style.opacity = '0';
-      next.style.transform = 'translateY(20px) scale(0.97)';
-      next.style.transition =
-        'opacity 350ms cubic-bezier(0.34,1.56,0.64,1), transform 350ms cubic-bezier(0.34,1.56,0.64,1)';
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          next.style.opacity = '1';
-          next.style.transform = 'translateY(0) scale(1)';
-        });
-      });
-
-      setTimeout(() => {
-        next.style.transition = '';
-        next.style.opacity = '';
-        next.style.transform = '';
-      }, 400);
-    }, 180);
+      panel.hidden = !ativo;
+      panel.classList.toggle('active', ativo);
+      panel.style.opacity = '';
+      panel.style.transform = '';
+      panel.style.transition = '';
+    });
 
     Object.entries(tabs).forEach(([key, tab]) => {
       if (!tab) return;
-      const isActive = key === name;
-      tab.classList.toggle('active', isActive);
-      tab.setAttribute('aria-selected', String(isActive));
+
+      const ativo = key === name;
+
+      tab.classList.toggle('active', ativo);
+      tab.setAttribute('aria-selected', String(ativo));
     });
 
-    activePanel = name;
+    requestAnimationFrame(() => {
+      if (activePanel !== name) return;
 
-    setTimeout(() => {
-      panels[name]?.querySelector('input')?.focus();
-    }, 380);
+      panels[name]?.querySelector(
+        'input:not([type="hidden"])'
+      )?.focus({preventScroll: true});
+    });
   }
 
   Object.entries(tabs).forEach(([name, tab]) => {

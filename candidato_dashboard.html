@@ -160,6 +160,8 @@
 <link rel="stylesheet" href="/static/css/murilo-candidaturas.css?v=4">
 <link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261205-v42-integracao">
 <link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=20261205-v42-integracao">
+<link rel="stylesheet" href="/static/css/sinho-final.css?v=3">
+<link rel="stylesheet" href="/static/css/sinho-experiencia.css?v=acabamento-02">
 </head>
 
 <body class="dash-body" data-panel="candidato">
@@ -424,15 +426,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <!-- EI2-HYBRID-OVERVIEW -->
 
-<div class="ei2-home-heading">
-    <div>
-        <h1 id="ei2-home-greeting">Ol&aacute;, estudante!</h1>
-        <p>Aqui est&aacute; um resumo da sua jornada.</p>
-    </div>
+<div class="ei2-home-heading sx-dashboard sx-scene">
+  <div class="sx-dash-copy">
     <time id="ei2-home-date"></time>
+    <h1 id="ei2-home-greeting">Olá, estudante!</h1>
+    <p id="sx-dash-description">Continue sua jornada e acompanhe suas oportunidades.</p>
+    <div class="sx-dash-actions">
+      <button type="button" data-sx-nav="recomendadas" class="sx-primary"><i class="bi bi-search" aria-hidden="true"></i> Explorar vagas</button>
+      <button type="button" data-sx-nav="perfil" class="sx-secondary"><i class="bi bi-person" aria-hidden="true"></i> Ver meu perfil</button>
+    </div>
+  </div>
+  <div class="sx-dash-visual">
+    <div class="sx-dash-mascot-frame"><img class="sx-mascot" src="/static/img/sinho-recorte.webp" alt="Sinho, mascote e assistente de IA" decoding="async"></div>
+    <div class="sx-bubble"><div class="sx-bubble-content"><i aria-hidden="true">👋</i><p><strong id="sx-dash-bubble-title">Que bom ter você aqui!</strong><span id="sx-dash-bubble-text"> Vamos continuar sua jornada?</span></p></div></div>
+  </div>
 </div>
-
-
 
 <div class="ei2-final-metrics">
 
@@ -909,7 +917,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <section class="dash-section" id="section-recomendadas">
 
       <!-- EI2-VAGAS-HERO -->
-      <div class="ei2-jobs-hero">
+      <div class="ei2-jobs-hero sx-jobs-hero sx-scene">
         <div>
           <span class="ei2-jobs-eyebrow">
             OPORTUNIDADES PROFISSIONAIS
@@ -921,7 +929,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </p>
         </div>
         <div class="ei2-jobs-art" aria-hidden="true">
-          <i class="bi bi-briefcase"></i>
+          <img class="sx-mascot" src="/static/img/sinho-recorte.webp" alt="" width="856" height="1389" decoding="async">
         </div>
       </div>
 
@@ -2198,16 +2206,19 @@ document.addEventListener('DOMContentLoaded', () => {
 <script src="/static/js/perfil-imagens.js" defer></script>
 <!-- EI2-ASSISTENTE-IA -->
 <aside id="ei-ai-panel" aria-labelledby="ei-ai-title" hidden>
-  <header><img class="eazy-avatar" src="/static/img/sinho-header.webp?v=3" alt="" width="64" height="64"><div><h2 id="ei-ai-title">Sinho</h2><small>Seu assistente de carreira</small></div><button type="button" id="ei-ai-close" aria-label="Recolher assistente">−</button></header>
+  <header><img class="eazy-avatar" src="/static/img/sinho-avatar-original.webp" alt="" width="64" height="64"><div><h2 id="ei-ai-title">Sinho</h2><small>Mascote e IA do EasyIntern</small></div><button type="button" id="ei-ai-close" aria-label="Recolher assistente">−</button></header>
   <div id="ei-ai-scroll"><div id="ei-ai-log" role="log" aria-live="polite"><p data-role="assistant">Olá! 👋 Eu sou o Sinho, seu assistente de carreira. Estou aqui para ajudar você a melhorar seu perfil, preparar entrevistas e encontrar novas oportunidades.</p></div>
   <div id="ei-ai-suggestions"><button type="button">Como melhorar meu Match?</button><button type="button">Como melhorar meu currículo?</button><button type="button">Como me preparar para entrevistas?</button></div></div>
   <form id="ei-ai-form" autocomplete="off"><label for="ei-ai-input">Sua pergunta</label><div><input id="ei-ai-input" maxlength="1000" placeholder="Digite sua pergunta..." required autocomplete="off"><button type="submit" id="ei-ai-send" aria-label="Enviar pergunta"><i class="bi bi-send-fill" aria-hidden="true"></i></button></div></form>
   <small id="ei-ai-status" role="status">Respostas de IA podem conter erros.</small>
 </aside>
-<button type="button" id="ei-ai-launch" aria-label="Abrir Sinho, assistente de carreira" aria-controls="ei-ai-panel" aria-expanded="false"><img class="eazy-avatar" src="/static/img/sinho-mascote.webp?v=1" alt="" width="64" height="64"></button>
+<button type="button" id="ei-ai-launch" aria-label="Abrir Sinho, assistente de carreira" aria-controls="ei-ai-panel" aria-expanded="false"><img class="eazy-avatar" src="/static/img/sinho-avatar-original.webp" alt="" width="64" height="64"></button>
 <script src="/static/js/easyintern2-assistente-ia.js?v=404" defer></script>
 <script src="/static/js/murilo-chat-redesign.js?v=20261205-v42-integracao"></script>
 <script src="/static/js/murilo-chat-webrtc.js?v=314"></script>
 <script src="/static/js/murilo-chat-chamadas-ui.js?v=20261205-v42-integracao"></script>
+
+
+<script src="/static/js/sinho-experiencia.js?v=20261205-1" defer></script>
 </body>
 </html>
