@@ -1,4 +1,4 @@
-﻿from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -11,6 +11,7 @@ def preparar_avaliacao(versao=1):
         "id_candidato": 2,
         "id_vaga": 5,
         "versao_avaliacao": versao,
+        "versao_habilidades": 1,
         "match_score": 80,
         "pontos_fortes": "Conhecimento em Python",
         "pontos_atencao": "Pouca experiencia",
@@ -26,7 +27,8 @@ def preparar_banco(versao):
         {
             "id_candidato": 2,
             "id_vaga": 5,
-            "versao_avaliacao": versao
+            "versao_avaliacao": versao,
+            "versao_habilidades": 1,
         },
         None
     ]
@@ -181,5 +183,24 @@ def test_e04_falha_na_invalidacao_desfaz_edicao():
     conexao, chamadas = executar_edicao(
         peso=5, falhar=True
     )
+    conexao.rollback.assert_called_once()
+    conexao.commit.assert_not_called()
+
+
+@pytest.mark.parametrize("versao", [None, 1])
+def test_e04_rejeita_versao_habilidades_invalida(versao):
+    conexao = preparar_banco(2)
+    conexao.cursor.return_value.fetchone.side_effect = [
+        {"id_candidato": 2, "id_vaga": 5,
+         "versao_avaliacao": 2, "versao_habilidades": 2},
+    ]
+    avaliacao = preparar_avaliacao(2)
+    if versao is None:
+        avaliacao.pop("versao_habilidades", None)
+    else:
+        avaliacao["versao_habilidades"] = versao
+    with patch("ia.ia_eazyintern.conectar_banco", return_value=conexao):
+        with pytest.raises(ValueError, match="habilidades"):
+            salvar_avaliacao_no_banco(10, avaliacao)
     conexao.rollback.assert_called_once()
     conexao.commit.assert_not_called()

@@ -22,6 +22,8 @@
 
   <script src="/static/js/easyintern2-landing.js?v=2" defer></script>
   <link rel="icon" type="image/svg+xml" href="/static/img/easyintern-logo.svg?v=2">
+
+<link rel="stylesheet" href="/static/css/sinho-experiencia.css?v=20261205-1">
 </head>
 
 <body>
@@ -63,60 +65,31 @@
 
   <main>
 
-    <section class="landing-hero" id="inicio">
-
-      <div class="landing-container hero-grid">
-
-        <div class="hero-content">
-
-          <span class="hero-eyebrow">
-            <i class="bi bi-stars"></i>
-            SUA CARREIRA COMEÇA AQUI
-          </span>
-
-          <h1>
-            Conecte talentos.
-            <br>
-            Construa seu
-            <span>futuro profissional.</span>
-          </h1>
-
-          <p>
-            Encontre oportunidades de estágio, desenvolva
-            seu perfil profissional e conecte-se com estudantes
-            e empresas em um único lugar.
-          </p>
-
-          <div class="hero-actions">
-
-            <a href="/auth?cadastro=candidato" class="ei-button ei-button-primary">
-              Comece agora
-              <i class="bi bi-arrow-right"></i>
-            </a>
-
-            <a href="#recursos" class="ei-button ei-button-outline">
-              Conheça a plataforma
-            </a>
-
-          </div>
-
-        </div>
-
-        <div class="hero-art">
-
-          <img class="landing-art-dark"
-               src="/static/img/cadastro-dark.png"
-               alt="Estudante utilizando um notebook">
-
-          <img class="landing-art-light"
-               src="/static/img/cadastro-light.png"
-               alt="Estudante utilizando um notebook">
-
-        </div>
-
+    <section class="landing-hero sx-landing sx-scene" id="inicio">
+  <div class="landing-container hero-grid">
+    <div class="hero-content">
+      <span class="hero-eyebrow"><i class="bi bi-rocket-takeoff" aria-hidden="true"></i> Plataforma de Estágios</span>
+      <h1>Seu futuro começa<br>com a <span>EasyIntern</span></h1>
+      <p>Conectamos estudantes a vagas de estágio reais, empresas e oportunidades de desenvolvimento para impulsionar a sua carreira.</p>
+      <div class="hero-actions">
+        <a href="/auth?cadastro=candidato" class="ei-button ei-button-primary sx-primary"><i class="bi bi-person-plus" aria-hidden="true"></i> Criar conta gratuita</a>
+        <a href="#recursos" class="ei-button ei-button-outline sx-secondary"><i class="bi bi-play-circle" aria-hidden="true"></i> Conheça a plataforma</a>
       </div>
-
-    </section>
+      <div class="sx-benefits">
+        <div class="sx-benefit"><i class="bi bi-mortarboard" aria-hidden="true"></i><div><strong>Vagas reais</strong><small>Oportunidades de estágio na sua área</small></div></div>
+        <div class="sx-benefit"><i class="bi bi-bar-chart" aria-hidden="true"></i><div><strong>Evolução na carreira</strong><small>Desenvolva habilidades e ganhe experiência</small></div></div>
+        <div class="sx-benefit"><i class="bi bi-people" aria-hidden="true"></i><div><strong>Conexões profissionais</strong><small>Aproxime-se de empresas e recrutadores</small></div></div>
+      </div>
+    </div>
+    <div class="sx-landing-visual">
+      <img class="sx-mascot sinho-original-art" src="/static/img/sinho-recorte.webp" alt="Sinho, mascote oficial do EasyIntern" decoding="async" fetchpriority="high">
+      <section class="sx-bubble" id="sinho-welcome-popup" aria-label="Boas-vindas do Sinho" hidden>
+        <button class="sinho-popup-close" type="button" aria-label="Fechar boas-vindas">×</button>
+        <div class="sx-bubble-content"><i class="bi bi-hand-wave" aria-hidden="true">👋</i><p><strong>Olá! Eu sou o Sinho,</strong> mascote e IA do EasyIntern. Boas-vindas ao nosso site.</p></div>
+      </section>
+    </div>
+  </div>
+</section>
 
     <section class="landing-resources" id="recursos">
 
@@ -220,5 +193,10 @@
 
   </footer>
 
+
+
+
+
+<script src="/static/js/sinho-experiencia.js?v=20261205-1" defer></script>
 </body>
 </html>

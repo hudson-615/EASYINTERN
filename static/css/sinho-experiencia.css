@@ -1,0 +1,187 @@
+/* EasyIntern - experiencia Sinho. Somente landing, auth e overview. */
+:root { --sx-ink:#17112d; --sx-muted:#514664; --sx-accent:#7600e4; --sx-border:#d2bce9; --sx-surface:rgba(255,255,255,.86); --sx-hero:radial-gradient(ellipse at 66% 40%,#fff 0%,transparent 48%),linear-gradient(145deg,#ead9fb 0%,#faf7ff 43%,#e5d6fa 100%); --sx-wave:rgba(174,120,237,.15); --sx-glow:#b68bf5; }
+html[data-theme="dark"],body[data-theme="dark"] { --sx-ink:#fff; --sx-muted:#dcc9ef; --sx-accent:#d16aff; --sx-border:#a756e8; --sx-surface:rgba(37,14,64,.94); --sx-hero:radial-gradient(ellipse at 69% 52%,#50089b 0%,transparent 47%),linear-gradient(155deg,#15052e,#1b0739 49%,#100721); --sx-wave:rgba(135,32,241,.18); --sx-glow:#a62aff; }
+/* Curvas pertencem ao painel, nao ao arquivo da imagem. */
+.sx-scene {position:relative;isolation:isolate;overflow:hidden;background:var(--sx-hero);color:var(--sx-ink);}
+.sx-scene::before,.sx-scene::after {content:"";position:absolute;z-index:-1;pointer-events:none;width:110%;height:85%;border-radius:50%;background:var(--sx-wave);border:1px solid color-mix(in srgb,var(--sx-glow) 48%,transparent);box-shadow:0 0 34px color-mix(in srgb,var(--sx-glow) 35%,transparent);transform:rotate(-25deg);}
+.sx-scene::before{top:-76%;left:-32%}.sx-scene::after{bottom:-69%;right:-35%;transform:rotate(-29deg)}
+.sx-mascot{display:block;max-width:100%;height:auto;object-fit:contain;filter:none;mask:none;-webkit-mask:none;border:0;border-radius:0;background:transparent;box-shadow:none;}
+.sx-scene .sx-primary{color:#fff!important;background:linear-gradient(180deg,#b53df4,#7600e9)!important;border:1px solid #c374fa!important;box-shadow:0 8px 22px #7200dd29;font-weight:700;text-decoration:none;}
+.sx-scene .sx-secondary{color:var(--sx-ink)!important;background:transparent!important;border:1px solid var(--sx-border)!important;text-decoration:none;font-weight:600;}
+.sx-scene :is(a,button):focus-visible{outline:3px solid var(--sx-accent);outline-offset:4px;}
+.sx-scene .sx-bubble{position:relative;padding:18px 36px 18px 19px;border:1px solid var(--sx-border);border-radius:24px;background:var(--sx-surface);color:var(--sx-ink);font-size:clamp(14px,1.35vw,20px);line-height:1.42;box-shadow:0 12px 30px #5712a523;max-width:100%;}
+.sx-bubble[hidden]{display:none!important}.sx-bubble p{margin:0!important;color:inherit!important;font:inherit!important}.sx-bubble strong{font-weight:800}.sx-bubble i{color:var(--sx-accent);font-size:1.55em;flex:none}.sx-bubble-content{display:flex;gap:13px;align-items:center}.sx-bubble .sinho-popup-close{position:absolute;right:9px;top:7px;display:grid;place-items:center;width:28px;height:28px;border:0;background:transparent;color:inherit;cursor:pointer;font:24px/1 sans-serif;padding:0;}
+/* Landing: mesma geometria nos dois temas. */
+html .landing-hero.sx-landing{padding:clamp(34px,4vw,70px) 0!important;background:var(--sx-hero)!important;min-height:calc(100svh - 84px);display:flex;align-items:center;}
+html .landing-hero.sx-landing::before,html .landing-hero.sx-landing::after{z-index:-1;}
+html .landing-hero.sx-landing::before{width:110%;height:85%;top:-76%;left:-32%;right:auto;transform:rotate(-25deg);background:var(--sx-wave);border-radius:50%;}
+html .sx-landing .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(20px,3vw,48px);align-items:center;width:min(100% - 64px,1440px);max-width:none;margin-inline:auto;padding:0;}
+html .sx-landing .hero-content{min-width:0;position:relative;z-index:1;text-align:left;}
+html .sx-landing .hero-eyebrow{display:inline-flex;gap:9px;align-items:center;padding:9px 20px;border-radius:100px;background:color-mix(in srgb,var(--sx-glow) 16%,transparent);border:1px solid color-mix(in srgb,var(--sx-border) 60%,transparent);color:var(--sx-accent);text-transform:none;font-size:clamp(15px,1.4vw,20px);font-weight:700;letter-spacing:0;}
+html .sx-landing h1{color:var(--sx-ink);font-size:clamp(36px,4.55vw,76px);line-height:1.04;letter-spacing:-.045em;margin:28px 0 25px;font-weight:850;}
+html .sx-landing h1 span{color:var(--sx-accent);background:linear-gradient(100deg,#bc18f5,var(--sx-accent));background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+html .sx-landing .hero-content>p{font-size:clamp(17px,1.52vw,25px);line-height:1.42;color:var(--sx-muted);max-width:660px;margin:0 0 36px;}
+html .sx-landing .hero-actions{display:flex;flex-wrap:wrap;gap:16px;margin:0;}
+html .sx-landing .hero-actions a{min-height:58px;padding:14px 23px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:13px;font-size:clamp(15px,1.15vw,19px);}
+.sx-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:clamp(34px,5vw,76px);}
+.sx-benefit{display:flex;align-items:flex-start;gap:9px;min-width:0;}.sx-benefit i{display:grid;place-items:center;background:color-mix(in srgb,var(--sx-glow) 18%,transparent);border-radius:12px;width:43px;height:43px;flex:none;color:var(--sx-accent);font-size:24px;}.sx-benefit strong{display:block;font-size:14px;line-height:1.2;}.sx-benefit small{display:block;color:var(--sx-muted);font-size:12px;line-height:1.4;margin-top:4px;}
+html .sx-landing .sx-landing-visual{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.85fr);align-items:start;gap:12px;min-width:0;position:relative;}
+.sx-landing-visual .sx-mascot{width:100%;max-height:clamp(440px,72vh,790px);height:100%;object-fit:contain;object-position:center bottom;align-self:end;filter:drop-shadow(0 15px 17px #600db932);}
+.sx-landing-visual .sx-bubble{margin-top:18px;}.sx-landing-visual .sx-bubble::before{content:"";position:absolute;left:-12px;top:60%;width:20px;height:20px;transform:rotate(45deg);background:var(--sx-surface);border-left:1px solid var(--sx-border);border-bottom:1px solid var(--sx-border);z-index:-1;}
+/* Auth: sem mensagem de apresentacao, sem tocar nos formularios. */
+html .ei2-auth .ei2-auth-visual.sx-auth-scene{background:var(--sx-hero)!important;color:var(--sx-ink);position:relative;isolation:isolate;overflow:hidden;}
+.sx-auth-scene :is(.ei2-auth-logo,.ei2-auth-intro,.ei2-register-promo,.ei2-auth-caption){position:relative;z-index:1;}
+html .sx-auth-scene .ei2-register-promo h2,html .sx-auth-scene .ei2-auth-intro h1{color:var(--sx-ink)!important;}
+html .sx-auth-scene :is(.ei2-register-description,.ei2-benefit p,.ei2-auth-intro p){color:var(--sx-muted)!important;}
+html .sx-auth-scene .ei2-benefit strong{color:var(--sx-ink)!important;}
+html .ei2-auth .sx-auth-scene :is(.ei2-register-art,.ei2-auth-art){width:100%;margin:12px auto 0;padding:0;min-width:0;position:relative;}
+html .ei2-auth .sx-auth-scene :is(.ei2-register-art,.ei2-auth-art)>img.sx-mascot{width:100%!important;max-height:440px;height:auto!important;object-fit:contain!important;object-position:center bottom!important;mask:none!important;-webkit-mask:none!important;filter:drop-shadow(0 12px 14px #7d2ad630)!important;opacity:1!important;}
+@media(min-width:1200px){html .ei2-auth:has(#panel-login[hidden]) .sx-auth-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);grid-template-rows:auto 1fr;align-content:center;gap:14px;}html .ei2-auth:has(#panel-login[hidden]) .sx-auth-scene .ei2-auth-logo{grid-column:1/-1;}html .ei2-auth:has(#panel-login[hidden]) .sx-auth-scene .ei2-register-promo{grid-column:1;grid-row:2;align-self:center;}html .ei2-auth:has(#panel-login[hidden]) .sx-auth-scene .ei2-register-art{grid-column:2;grid-row:2;align-self:center;margin:0;}html .sx-auth-scene .ei2-register-promo h2{font-size:clamp(26px,2.7vw,46px);}}
+/* Dashboard: fluxo normal, nunca por cima dos indicadores ou botoes. */
+html body #section-overview .ei2-home-heading.sx-dashboard{display:grid!important;grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);align-items:center;position:relative!important;min-height:270px;height:auto!important;margin:0 0 20px!important;padding:24px clamp(22px,4vw,68px)!important;border:1px solid var(--sx-border);border-radius:24px;overflow:hidden!important;gap:22px;background:var(--sx-hero)!important;box-shadow:none;}
+.sx-dashboard .sx-dash-copy{min-width:0;position:relative;z-index:1;}.sx-dashboard #ei2-home-greeting{font-size:clamp(28px,3.1vw,56px)!important;letter-spacing:-.035em;line-height:1.12;color:var(--sx-ink)!important;margin:0 0 10px!important;}.sx-dashboard #sx-dash-description{color:var(--sx-muted)!important;font-size:clamp(16px,1.6vw,24px);line-height:1.35;margin:0 0 22px;}.sx-dashboard #ei2-home-date{display:block;color:var(--sx-muted);font-size:12px;margin-bottom:14px;}
+.sx-dash-actions{display:flex;flex-wrap:wrap;gap:12px;}.sx-dash-actions button{cursor:pointer;min-height:46px;border-radius:12px;padding:11px 18px;font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.sx-dash-visual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;min-width:0;}.sx-dash-visual .sx-mascot{width:100%;height:250px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 12px #55149a36);}.sx-dash-visual .sx-bubble{padding:15px;font-size:clamp(13px,1.16vw,18px);}
+@media(max-width:1100px){html .sx-landing .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;}html .sx-landing .sx-landing-visual{grid-template-columns:minmax(0,1fr);justify-items:center;}.sx-landing-visual .sx-bubble{grid-row:1;margin:0;width:min(100%,330px);}.sx-landing-visual .sx-mascot{height:auto;max-height:470px;}.sx-benefits{grid-template-columns:1fr;gap:14px;}.sx-dash-visual{grid-template-columns:1fr;}.sx-dash-visual .sx-bubble{grid-row:1;}.sx-dash-visual .sx-mascot{height:175px;}}
+@media(max-width:760px){html .landing-hero.sx-landing{min-height:0;padding:36px 0!important;}html .sx-landing .hero-grid{grid-template-columns:1fr;width:calc(100% - 36px);gap:24px;}.sx-landing .hero-actions a{flex:1 1 210px;}.sx-landing-visual .sx-mascot{max-height:420px;}.sx-benefits{margin-top:26px;}html body #section-overview .ei2-home-heading.sx-dashboard{grid-template-columns:1fr;padding:20px!important;gap:16px;}.sx-dash-visual{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.sx-dash-visual .sx-bubble{grid-row:auto;}.sx-dash-visual .sx-mascot{height:180px;}.sx-dash-actions button{flex:1 1 130px;}}
+@media(prefers-reduced-motion:reduce){.sx-scene *, .sx-scene{animation:none!important;transition:none!important;}}
+@media(forced-colors:active){.sx-scene{background:Canvas!important;color:CanvasText!important;}.sx-scene::before,.sx-scene::after{display:none;}.sx-scene :is(h1,p,strong,small,time,.sx-bubble){color:CanvasText!important;}.sx-scene .sx-bubble{background:Canvas;border:1px solid CanvasText;}}
+/* Somente a ilustracao correspondente ao tema ocupa a celula. */
+html[data-theme="dark"] .ei2-auth .sx-auth-scene :is(.ei2-art-light,.ei2-register-art-light),html:not([data-theme="dark"]) .ei2-auth .sx-auth-scene :is(.ei2-art-dark,.ei2-register-art-dark){display:none!important;}
+.sx-dash-mascot-frame{height:260px;overflow:hidden;display:flex;justify-content:center;align-items:flex-start;min-width:0;}
+.sx-dash-mascot-frame .sx-mascot{width:min(100%,300px);height:auto;max-height:none;object-fit:contain;align-self:flex-start;}
+@media(max-width:1100px){.sx-dash-mascot-frame{height:200px;}.sx-dash-mascot-frame .sx-mascot{width:min(100%,205px);}}
+@media(max-width:760px){.sx-dash-mascot-frame{height:180px;}.sx-dash-mascot-frame .sx-mascot{width:min(100%,175px);}}
+
+/* SX-ACABAMENTO-02 INICIO */
+/* Reservar espaco REAL para a imagem, sem margens negativas do CSS antigo. */
+html body .ei2-auth .sx-auth-scene :is(.ei2-register-art,.ei2-auth-art) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  overflow: visible !important;
+  justify-self: stretch;
+  align-items: center;
+  justify-items: center;
+}
+html body .ei2-auth .sx-auth-scene :is(.ei2-register-art,.ei2-auth-art) > img.sx-mascot {
+  box-sizing: border-box !important;
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  max-height: 480px !important;
+  aspect-ratio: 856 / 1389;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  mask: none !important;
+  -webkit-mask: none !important;
+}
+@media (min-width: 1200px) {
+  html body .ei2-auth:has(#panel-login[hidden]) .sx-auth-scene {
+    display: grid !important;
+    grid-template-columns: minmax(0,1.16fr) minmax(0,.84fr) !important;
+    grid-template-rows: auto 1fr !important;
+    align-items: center !important;
+    align-content: center !important;
+    gap: 14px 8px !important;
+    padding: 28px 22px !important;
+  }
+  html body .ei2-auth:has(#panel-login[hidden]) .sx-auth-scene .ei2-auth-logo {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  html body .ei2-auth:has(#panel-login[hidden]) .sx-auth-scene .ei2-register-promo {
+    grid-area: 2 / 1;
+    min-width: 0;
+    margin: 0 !important;
+    align-self: center;
+  }
+  html body .ei2-auth:has(#panel-login[hidden]) .sx-auth-scene .ei2-register-promo h2 {
+    max-width: none !important;
+    font-size: clamp(26px, 2.05vw, 36px) !important;
+    line-height: 1.10 !important;
+    letter-spacing: -.035em;
+    margin: 16px 0 14px !important;
+    overflow-wrap: normal;
+  }
+  html body .ei2-auth:has(#panel-login[hidden]) .sx-auth-scene .ei2-register-art {
+    grid-area: 2 / 2 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    align-self: center !important;
+    margin: 0 !important;
+  }
+}
+@media (min-width: 851px) and (max-width: 1199px) {
+  html body .ei2-auth:has(#panel-login[hidden]) .sx-auth-scene .ei2-register-art > img.sx-mascot {
+    max-height: 300px !important;
+  }
+}
+/* Vagas recomendadas: arte em uma coluna propria, sem alterar a busca. */
+html body #section-recomendadas .ei2-jobs-hero.sx-jobs-hero {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(110px,190px) !important;
+  align-items: center !important;
+  gap: 16px !important;
+  min-height: 180px;
+  height: auto !important;
+  padding: 16px clamp(18px,2.5vw,34px) !important;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--sx-hero) !important;
+  border: 1px solid var(--sx-border);
+  border-radius: 20px;
+  color: var(--sx-ink);
+}
+html body #section-recomendadas .sx-jobs-hero > div:first-child {min-width:0;position:relative;z-index:1;}
+html body #section-recomendadas .sx-jobs-hero h1 {color:var(--sx-ink)!important;}
+html body #section-recomendadas .sx-jobs-hero p {color:var(--sx-muted)!important;}
+html body #section-recomendadas .sx-jobs-hero .ei2-jobs-eyebrow {color:var(--sx-accent)!important;}
+html body #section-recomendadas .sx-jobs-hero .ei2-jobs-art {
+  display: grid !important;
+  place-items: center;
+  width: 100% !important;
+  height: 170px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  position: static !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+html body #section-recomendadas .sx-jobs-hero .ei2-jobs-art .sx-mascot {
+  width:100% !important;height:100% !important;max-height:162px !important;
+  object-fit:contain !important;object-position:center bottom;
+  filter:drop-shadow(0 8px 10px #6e22ba36);mask:none!important;
+  -webkit-mask:none!important;transform:none!important;
+}
+@media(max-width:600px) {
+  html body #section-recomendadas .ei2-jobs-hero.sx-jobs-hero {
+    grid-template-columns: minmax(0,1fr) minmax(70px,96px) !important;
+    gap:8px!important;min-height:0;padding:16px!important;
+  }
+  html body #section-recomendadas .sx-jobs-hero h1 {font-size:clamp(20px,5vw,26px)!important;}
+  html body #section-recomendadas .sx-jobs-hero .ei2-jobs-art {height:126px!important;}
+  html body #section-recomendadas .sx-jobs-hero .ei2-jobs-art .sx-mascot {max-height:118px!important;}
+}
+@media(max-width:340px) {
+  html body #section-recomendadas .ei2-jobs-hero.sx-jobs-hero {grid-template-columns:minmax(0,1fr)!important;}
+}
+@media(forced-colors:active) {
+  html body #section-recomendadas .ei2-jobs-hero.sx-jobs-hero {background:Canvas!important;border-color:CanvasText!important;}
+}
+/* SX-ACABAMENTO-02 FIM */

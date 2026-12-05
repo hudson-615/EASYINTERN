@@ -565,7 +565,8 @@ def usuario_atual(
 
         cursor.execute(
             """
-            SELECT tipo_usuario, ativo, deletado_em
+            SELECT tipo_usuario, ativo, deletado_em,
+                   (criado_em >= CURRENT_TIMESTAMP - INTERVAL 1 DAY) AS conta_recente
             FROM usuarios
             WHERE id_usuario = %s
             """,
@@ -580,7 +581,7 @@ def usuario_atual(
                 detail="Usuário não encontrado."
             )
 
-        tipo_usuario, ativo, deletado_em = usuario
+        tipo_usuario, ativo, deletado_em, conta_recente = usuario
 
         if not ativo or deletado_em is not None:
             raise HTTPException(
@@ -618,7 +619,8 @@ def usuario_atual(
         return {
             "id_usuario": id_usuario,
             "nome": perfil[0],
-            "tipo": tipo_usuario.lower()
+            "tipo": tipo_usuario.lower(),
+            "conta_recente": bool(conta_recente)
         }
 
     except HTTPException:

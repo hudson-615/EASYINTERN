@@ -59,6 +59,7 @@ def test_motor_real_sem_ollama(habilidades, esperado):
         "id_candidato": 2,
         "id_vaga": 3,
         "versao_avaliacao": 1,
+        "versao_habilidades": 1,
     }
 
     with patch.object(
