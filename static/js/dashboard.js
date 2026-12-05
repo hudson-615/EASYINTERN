@@ -1605,7 +1605,7 @@ function renderCandidaturas(filtro = 'todos') {
               class="ei-ai-action murilo-ai-secundario"
               data-ai-candidatura="${Number(candidatura.id)}">
               <i class="bi bi-chat-dots" aria-hidden="true"></i>
-              Conversar com Eazy
+              Conversar com Sinho
             </button>
           </div>
 
@@ -3326,7 +3326,7 @@ async function loadCandidatosVaga(
                 class="btn btn-outline"
                 data-analisar-ia="${Number(candidato.candidatura_id)}"
                 style="margin-top:8px;">
-                Analisar com Eazy
+                Analisar com Sinho
               </button>
 
               <p data-resultado-ia
@@ -3404,7 +3404,7 @@ async function loadCandidatosVaga(
 
               resultadoIA.hidden = false;
               resultadoIA.textContent =
-                'Eazy esta preparando a analise profissional...';
+                'Sinho esta preparando a analise profissional...';
 
               try {
                 const dados = await apiFetch(
@@ -3423,7 +3423,7 @@ async function loadCandidatosVaga(
 
               } finally {
                 botao.disabled = false;
-                botao.textContent = 'Analisar com Eazy';
+                botao.textContent = 'Analisar com Sinho';
               }
             });
 
