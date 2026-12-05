@@ -208,7 +208,28 @@
             vaga.className = "mc-list-context";
             detalhes.className = "mc-list-context";
 
-            botao.append(nome, vaga, previa, detalhes, hora);
+            botao.append(nome, vaga, previa, hora);
+
+            // V37.3 - IMMEDIATE PRESENCE
+
+            const rotulosPresenca = {
+                online: 'Online',
+                ausente: 'Ausente',
+                offline: 'Offline'
+            };
+
+            if (Object.hasOwn(rotulosPresenca, item.presenca)) {
+                const ponto = document.createElement("span");
+
+                ponto.className = "mc-list-presence";
+                ponto.dataset.estado = item.presenca;
+                ponto.title = rotulosPresenca[item.presenca];
+
+                ponto.setAttribute("role", "img");
+                ponto.setAttribute("aria-label", ponto.title);
+
+                botao.append(ponto);
+            }
 
             botao.addEventListener("click", () => {
                 abrirConversa(item).catch(e => aviso(e.message));
@@ -280,6 +301,72 @@
         );
     }
 
+    // V39.5 - REAL READ INDICATORS
+
+    function atualizarIndicadorLeitura(bloco, mensagem) {
+        if (!mensagem.minha) return;
+
+        const horario = bloco.querySelector('time');
+
+        if (!horario) return;
+
+        let indicador = horario.querySelector('.mc-read-receipt');
+
+        if (!indicador) {
+            indicador = document.createElement('i');
+            horario.append(indicador);
+        }
+
+        const lida = mensagem.lida === true ||
+            mensagem.lida === 1;
+
+        indicador.className = lida
+            ? 'bi bi-check2-all mc-read-receipt mc-read-confirmed'
+            : 'bi bi-check2 mc-read-receipt';
+
+        indicador.title = lida
+            ? 'Mensagem lida'
+            : 'Mensagem enviada';
+
+        indicador.setAttribute('role', 'img');
+        indicador.setAttribute(
+            'aria-label', indicador.title
+        );
+    }
+
+    function sincronizarLeituras(dados) {
+        const limite = Number(
+            dados.ultimo_lido_destinatario
+        );
+
+        if (!Number.isSafeInteger(limite) || limite < 0)
+            return;
+
+        const painel = el("chat-mensagens");
+
+        const blocos = new Map(
+            [...painel.querySelectorAll(
+                '.ei-chat-mensagem.minha[data-mc-message-id]'
+            )].map(bloco => [
+                Number(bloco.dataset.mcMessageId), bloco
+            ])
+        );
+
+        for (const mensagem of mensagens) {
+            if (!mensagem.minha) continue;
+
+            const id = Number(mensagem.id_mensagem);
+
+            if (id <= limite)
+                mensagem.lida = true;
+
+            const bloco = blocos.get(id);
+
+            if (bloco)
+                atualizarIndicadorLeitura(bloco, mensagem);
+        }
+    }
+
     function renderizarMensagens(rolar = true) {
         const painel = el("chat-mensagens");
 
@@ -308,10 +395,18 @@
 
                     separador.className = "mc-date";
 
+                    // V42.17A - BUSINESS DATE LABELS
+
+                    const ontem = new Date();
+
+                    ontem.setDate(ontem.getDate() - 1);
+
                     etiqueta.textContent =
                         dia === new Date().toLocaleDateString("pt-BR")
                             ? "Hoje"
-                            : dia;
+                            : dia === ontem.toLocaleDateString("pt-BR")
+                                ? "Ontem"
+                                : dia;
 
                     separador.append(etiqueta);
                     painel.append(separador);
@@ -337,6 +432,7 @@
                 : data.toLocaleString("pt-BR");
 
             bloco.append(texto, horario);
+            atualizarIndicadorLeitura(bloco, mensagem);
             painel.append(bloco);
         }
 
@@ -392,6 +488,7 @@
             if (atual !== versao) return;
 
             mensagens = unirMensagens([], dados.items);
+            sincronizarLeituras(dados);
 
             renderizarMensagens();
 
@@ -432,6 +529,7 @@
                     alterou = true;
                 }
 
+                sincronizarLeituras(dados);
                 temMais = dados.tem_mais && dados.items.length > 0;
             }
 
@@ -472,6 +570,7 @@
         const posicaoAnterior = painel.scrollTop;
 
         mensagens = unirMensagens(dados.items, mensagens);
+        sincronizarLeituras(dados);
 
         renderizarMensagens(false);
 
@@ -706,7 +805,55 @@
         desenharBadge();
     }
 
+    // V39.1 - CHAT TAB COUNTERS
+
+    function atualizarBadgeAba(id, quantidade) {
+        const aba = document.getElementById(id);
+
+        if (!aba) return;
+
+        let badge = aba.querySelector(
+            '.mc-tab-unread, .ei2-notif-tab-badge'
+        );
+
+        if (!badge) {
+            badge = document.createElement('span');
+            aba.append(badge);
+        }
+
+        badge.classList.add('mc-tab-unread');
+
+        const total = Math.max(
+            0, Number(quantidade) || 0
+        );
+
+        const texto = total > 99
+            ? '99+'
+            : String(total);
+
+        if (badge.textContent !== texto)
+            badge.textContent = texto;
+
+        badge.hidden = total === 0;
+
+        badge.title = total + ' mensagens nao lidas';
+
+        badge.setAttribute(
+            'aria-label',
+            badge.title
+        );
+    }
+
     function desenharBadge() {
+
+        atualizarBadgeAba(
+            'em-recruiters', totalEmpresarial
+        );
+
+        atualizarBadgeAba(
+            'em-network', totalSocial
+        );
+
         const quantidade = totalEmpresarial + totalSocial;
 
         const badge = el("badge-chat");

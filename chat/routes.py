@@ -102,6 +102,18 @@ def listar_conversas(
                 ON ue.id_usuario = e.id_usuario
                 AND ue.ativo = 1
                 AND ue.deletado_em IS NULL
+
+            LEFT JOIN chat_presenca cp
+                ON cp.id_usuario = CASE
+                    WHEN c.id_usuario = p.id_usuario
+                    THEN e.id_usuario
+                    ELSE c.id_usuario
+                END
+                AND cp.versao_sessao = CASE
+                    WHEN c.id_usuario = p.id_usuario
+                    THEN ue.versao_sessao
+                    ELSE uc.versao_sessao
+                END
             WHERE p.id_usuario = %s
               AND (
                   c.id_usuario = %s
@@ -164,7 +176,22 @@ def listar_conversas(
                         e.razao_social
                     )
                     ELSE c.nome_completo
-                END AS participante_nome
+                END AS participante_nome,
+                CASE
+                    WHEN cp.ultima_atividade IS NULL
+                        THEN 'offline'
+                    WHEN TIMESTAMPDIFF(
+                        SECOND,
+                        cp.ultima_atividade,
+                        UTC_TIMESTAMP(3)
+                    ) <= 60 THEN 'online'
+                    WHEN TIMESTAMPDIFF(
+                        SECOND,
+                        cp.ultima_atividade,
+                        UTC_TIMESTAMP(3)
+                    ) <= 300 THEN 'ausente'
+                    ELSE 'offline'
+                END AS presenca
         ''' + base_sql + '''
             ORDER BY COALESCE(
                 (
@@ -314,7 +341,7 @@ def listar_mensagens(
         raise HTTPException(422, "Cursores incompat?veis.")
 
     with banco_chat() as (conn, cursor):
-        obter_chat_autorizado(cursor, id_chat, id_usuario)
+        chat = obter_chat_autorizado(cursor, id_chat, id_usuario)
 
         sql = '''
             SELECT id_mensagem, id_chat,
@@ -356,7 +383,33 @@ def listar_mensagens(
                 registro["id_remetente"] == id_usuario
             )
 
+        destinatario = (
+            chat["usuario_empresa"]
+            if id_usuario == chat["usuario_candidato"]
+            else chat["usuario_candidato"]
+        )
+
+        cursor.execute('''
+            SELECT ultima_mensagem_lida
+            FROM chat_participantes
+            WHERE id_chat = %s
+              AND id_usuario = %s
+        ''', (id_chat, destinatario))
+
+        leitura = cursor.fetchone() or {}
+
+        ultimo_lido = int(
+            leitura.get("ultima_mensagem_lida") or 0
+        )
+
+        for registro in registros:
+            registro["lida"] = (
+                registro["minha"] and
+                registro["id_mensagem"] <= ultimo_lido
+            )
+
         return {
+            "ultimo_lido_destinatario": ultimo_lido,
             "items": registros,
             "tem_mais": tem_mais,
             "primeiro_id": (
@@ -410,10 +463,13 @@ def marcar_leitura(
 
         cursor.execute('''
             UPDATE chat_participantes
-            SET ultima_leitura_em = NOW()
+            SET ultima_leitura_em = NOW(),
+                ultima_mensagem_lida = GREATEST(
+                    ultima_mensagem_lida, %s
+                )
             WHERE id_chat = %s
               AND id_usuario = %s
-        ''', (id_chat, id_usuario))
+        ''', (ate_id, id_chat, id_usuario))
 
         conn.commit()
 
@@ -847,3 +903,91 @@ def consultar_presenca_empresa(
         return consultar_presenca(
             cursor, participante
         )
+
+
+# V32.2 - CHAT PARTICIPANT PHOTO
+
+@router.get("/conversas/{id_chat}/foto-participante")
+def foto_participante_conversa(
+    id_chat: int,
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    from fastapi.responses import Response
+    from social.imagens_routes import caminho_imagem
+
+    usuario = identificar_usuario(token)
+
+    with banco_chat() as (conn, cursor):
+        chat = obter_chat_autorizado(
+            cursor, id_chat, usuario
+        )
+
+        if usuario == chat["usuario_candidato"]:
+            cursor.execute("""
+                SELECT e.foto_perfil
+                FROM empresas e
+                JOIN usuarios u
+                    ON u.id_usuario = e.id_usuario
+                WHERE e.id_usuario = %s
+                  AND u.ativo = 1
+                  AND u.deletado_em IS NULL
+            """, (chat["usuario_empresa"],))
+
+        elif usuario == chat["usuario_empresa"]:
+            cursor.execute("""
+                SELECT c.foto_perfil
+                FROM candidatos c
+                JOIN usuarios u
+                    ON u.id_usuario = c.id_usuario
+                WHERE c.id_usuario = %s
+                  AND u.ativo = 1
+                  AND u.deletado_em IS NULL
+            """, (chat["usuario_candidato"],))
+
+        else:
+            raise HTTPException(
+                403, "Acesso nao permitido."
+            )
+
+        registro = cursor.fetchone()
+
+    if not registro or not registro.get("foto_perfil"):
+        raise HTTPException(
+            404, "Imagem indisponivel."
+        )
+
+    try:
+        caminho = caminho_imagem(
+            registro["foto_perfil"]
+        )
+
+        if (
+            not caminho
+            or caminho.is_symlink()
+            or not caminho.is_file()
+        ):
+            raise HTTPException(
+                404, "Imagem indisponivel."
+            )
+
+        dados = caminho.read_bytes()
+
+    except OSError:
+        raise HTTPException(
+            404, "Imagem indisponivel."
+        )
+
+    return Response(
+        content=dados,
+        media_type="image/webp",
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff"
+        }
+    )
+
+# V37.3 - INTEGRATED LIST PRESENCE
+
+# V39.4 - REAL READ RECEIPTS
+
+# V42.8B - AUTHORIZED CHAT PHOTO

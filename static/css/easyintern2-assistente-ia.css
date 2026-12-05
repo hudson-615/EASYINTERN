@@ -305,3 +305,103 @@ html[data-ei-size="125"] #ei-ai-panel {
         box-sizing: border-box;
     }
 }
+
+
+/* V40.3 - DRAGGABLE SINHO */
+
+html body #ei-ai-launch,
+html body:has(#section-chat.active) #ei-ai-launch {
+    position: fixed !important;
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    min-height: 64px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    box-sizing: border-box;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#ei-ai-launch .eazy-avatar {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    border-radius: 50%;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+
+html body #ei-ai-launch.mc-sinho-dragging {
+    cursor: grabbing !important;
+    transition: none !important;
+    animation: none !important;
+}
+
+@media (max-width: 760px) {
+
+    html body #ei-ai-launch,
+    html body:has(#section-chat.active) #ei-ai-launch {
+        width: 56px !important;
+        height: 56px !important;
+        min-width: 56px !important;
+        min-height: 56px !important;
+    }
+
+}
+
+
+/* V40.4 - MOBILE FIXED SINHO */
+
+@media (max-width: 760px) {
+
+    html body #ei-ai-launch,
+    html body:has(#section-chat.active) #ei-ai-launch {
+        position: fixed !important;
+        left: auto !important;
+        top: auto !important;
+        right: 14px !important;
+        bottom: calc(
+            10px + env(safe-area-inset-bottom, 0px)
+        ) !important;
+        width: 56px !important;
+        height: 56px !important;
+        cursor: pointer !important;
+        touch-action: manipulation !important;
+    }
+
+}
+
+/* MARCO - HEADER SINHO */
+
+#ei-ai-panel header {
+    padding: 0 18px 0 8px !important;
+    gap: 12px;
+    overflow: hidden;
+}
+
+#ei-ai-panel header .eazy-avatar {
+    width: 120px !important;
+    height: 120px !important;
+    flex: 0 0 120px;
+    object-fit: contain !important;
+    object-position: center bottom;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    filter: none !important;
+    box-shadow: none !important;
+}
+
+@media (max-width: 700px), (max-height: 650px) {
+    #ei-ai-panel header .eazy-avatar {
+        width: 80px !important;
+        height: 80px !important;
+        flex-basis: 80px;
+    }
+}

@@ -442,6 +442,112 @@ def consultar_chamada(
         return resultado
 
 
+
+# V28.4 - AUTHORIZED PARTICIPANT PHOTO
+
+def foto_participante_chamada(cursor, id_usuario):
+    cursor.execute("""
+        SELECT
+            CASE
+                WHEN u.tipo_usuario = 'Candidato'
+                    THEN c.foto_perfil
+
+                WHEN u.tipo_usuario = 'Empresa'
+                    THEN e.foto_perfil
+
+                ELSE NULL
+            END AS imagem
+
+        FROM usuarios u
+
+        LEFT JOIN candidatos c
+            ON c.id_usuario = u.id_usuario
+
+        LEFT JOIN empresas e
+            ON e.id_usuario = u.id_usuario
+
+        WHERE u.id_usuario = %s
+          AND u.ativo = 1
+          AND u.deletado_em IS NULL
+    """, (id_usuario,))
+
+    registro = cursor.fetchone()
+
+    return registro.get("imagem") if registro else None
+
+
+@router.get("/{id_chamada}/foto-participante")
+def consultar_foto_participante(
+    id_chamada: int = Path(gt=0),
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    from social.imagens_routes import caminho_imagem
+
+    with banco_chat() as (conn, cursor):
+        usuario = verificar_sessao(cursor, token)
+
+        expirar_chamadas(cursor, usuario)
+        limpar_chamadas_invalidas(cursor, usuario)
+
+        usuario, chamada = autorizar_chamada(
+            cursor, id_chamada, token
+        )
+
+        if chamada["status"] not in (
+            "chamando", "aceita"
+        ):
+            conn.commit()
+
+            raise HTTPException(
+                404, "Imagem indisponivel."
+            )
+
+        participante = (
+            chamada["id_usuario_destino"]
+            if usuario == chamada["id_usuario_origem"]
+            else chamada["id_usuario_origem"]
+        )
+
+        imagem = foto_participante_chamada(
+            cursor, participante
+        )
+
+        conn.commit()
+
+    if not imagem:
+        raise HTTPException(
+            404, "Imagem indisponivel."
+        )
+
+    try:
+        caminho = caminho_imagem(imagem)
+
+        if (
+            not caminho
+            or caminho.is_symlink()
+            or not caminho.is_file()
+        ):
+            raise HTTPException(
+                404, "Imagem indisponivel."
+            )
+
+        conteudo = caminho.read_bytes()
+
+    except OSError:
+        raise HTTPException(
+            404, "Imagem indisponivel."
+        )
+
+    return Response(
+        content=conteudo,
+        media_type="image/webp",
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff"
+        }
+    )
+
+
 @router.patch("/{id_chamada}")
 def atualizar_chamada(
     dados: AcaoChamada,
@@ -520,3 +626,5 @@ def receber_sinais(
         conn.commit()
 
         return resultado
+
+# V42.8B - AUTHORIZED CALL PHOTO

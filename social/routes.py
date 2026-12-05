@@ -7,7 +7,7 @@ from pydantic import BaseModel, StrictBool, ConfigDict
 from database.connection import conectar
 from usuarios.routes import obter_usuario_autenticado
 
-router = APIRouter(prefix="/api/social", tags=["Conex?es"])
+router = APIRouter(prefix="/api/social", tags=["Conexões"])
 
 
 class Privacidade(BaseModel):
@@ -77,7 +77,7 @@ def buscar_candidatos(
         return {"items": cursor.fetchall()}
 
     except (Error, RuntimeError):
-        raise HTTPException(503, "Banco indispon?vel ou migra??o pendente.")
+        raise HTTPException(503, "Banco indisponível ou migração pendente.")
     finally:
         if cursor:
             cursor.close()
@@ -93,6 +93,13 @@ def alterar_visibilidade(
     if str(token.get("tipo_usuario", "")).lower() != "candidato":
         raise HTTPException(403, "Acesso exclusivo para candidatos.")
 
+    # V42.10A - PUBLIC PROFILE POLICY
+    if not dados.perfil_publico:
+        raise HTTPException(
+            422,
+            "Novos perfis privados não são permitidos."
+        )
+
     conexao = cursor = None
     try:
         conexao = conectar()
@@ -102,7 +109,7 @@ def alterar_visibilidade(
             (int(token["sub"]),)
         )
         if cursor.fetchone() is None:
-            raise HTTPException(404, "Candidato n?o encontrado.")
+            raise HTTPException(404, "Candidato não encontrado.")
 
         cursor.execute(
             "UPDATE candidatos SET perfil_publico = %s WHERE id_usuario = %s",
@@ -114,7 +121,7 @@ def alterar_visibilidade(
     except (Error, RuntimeError):
         if conexao:
             conexao.rollback()
-        raise HTTPException(503, "Banco indispon?vel ou migra??o pendente.")
+        raise HTTPException(503, "Banco indisponível ou migração pendente.")
     finally:
         if cursor:
             cursor.close()
@@ -143,12 +150,12 @@ def consultar_visibilidade(
         resultado = cursor.fetchone()
 
         if resultado is None:
-            raise HTTPException(404, "Perfil n?o encontrado.")
+            raise HTTPException(404, "Perfil não encontrado.")
 
         return {"perfil_publico": bool(resultado["perfil_publico"])}
 
     except (Error, RuntimeError):
-        raise HTTPException(503, "Banco temporariamente indispon?vel.")
+        raise HTTPException(503, "Banco temporariamente indisponível.")
     finally:
         if cursor:
             cursor.close()
@@ -199,12 +206,12 @@ def consultar_perfil_publico(
         resultado = cursor.fetchone()
 
         if resultado is None:
-            raise HTTPException(404, "Perfil p?blico indispon?vel.")
+            raise HTTPException(404, "Perfil público indisponível.")
 
         return resultado
 
     except (Error, RuntimeError):
-        raise HTTPException(503, "Banco temporariamente indispon?vel.")
+        raise HTTPException(503, "Banco temporariamente indisponível.")
     finally:
         if cursor:
             cursor.close()

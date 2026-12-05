@@ -268,8 +268,26 @@ def visualizar_imagem(
                   AND (
                     c.perfil_publico = 1
                     OR c.id_candidato = %s
+                    OR (
+                        %s = 'perfil'
+                        AND EXISTS (
+                            SELECT 1
+                            FROM conexoes co
+                            WHERE co.status = 'aceita'
+                              AND (
+                                (
+                                    co.id_solicitante = %s
+                                    AND co.id_destinatario = c.id_candidato
+                                )
+                                OR (
+                                    co.id_destinatario = %s
+                                    AND co.id_solicitante = c.id_candidato
+                                )
+                              )
+                        )
+                    )
                   )
-            """, (id_candidato, origem))
+            """, (id_candidato, origem, tipo, origem, origem))
 
             registro = cursor.fetchone()
 
@@ -294,3 +312,5 @@ def visualizar_imagem(
 
     except (Error, RuntimeError, OSError):
         raise HTTPException(503, "Nao foi possivel consultar a imagem.")
+
+# V42.8A - CONNECTED PROFILE PHOTO

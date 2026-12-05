@@ -194,6 +194,11 @@ def test_listar_mensagens(cliente, banco):
     _, cursor = banco
     autorizar(cursor)
 
+    cursor.fetchone.side_effect = [
+        *list(cursor.fetchone.side_effect),
+        {"ultimo": 20}
+    ]
+
     cursor.fetchall.return_value = [
         {"id_mensagem": 21, "id_remetente": 8},
         {"id_mensagem": 20, "id_remetente": 5}
@@ -201,6 +206,8 @@ def test_listar_mensagens(cliente, banco):
 
     r = cliente.get(MSG)
     assert r.status_code == 200
+
+    assert r.json()["ultimo_lido_destinatario"] == 20
 
     items = r.json()["items"]
     assert items[0]["id_mensagem"] == 20
