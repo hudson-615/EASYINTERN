@@ -64,9 +64,12 @@ def obter_configuracao_chamadas(
 ):
     response.headers["Cache-Control"] = "private, no-store"
 
-    return {
-        "iceServers": configuracao_ice()
-    }
+    with banco_chat() as (conn, cursor):
+        usuario = verificar_sessao(cursor, token)
+
+        return {
+            "iceServers": configuracao_ice(usuario)
+        }
 
 
 
@@ -238,9 +241,58 @@ def autorizar_chamada(cursor, id_chamada, token):
     return usuario, chamada
 
 
-def serializar_chamada(chamada, usuario):
+# V26.2 - IDENTIDADE DO PARTICIPANTE
+
+def nome_participante_chamada(cursor, id_usuario):
+    cursor.execute("""
+        SELECT
+            CASE
+                WHEN u.tipo_usuario = 'Candidato'
+                    THEN c.nome_completo
+                WHEN u.tipo_usuario = 'Empresa'
+                    THEN COALESCE(
+                        NULLIF(e.nome_fantasia, ''),
+                        e.razao_social
+                    )
+            END AS nome
+        FROM usuarios u
+        LEFT JOIN candidatos c
+            ON c.id_usuario = u.id_usuario
+        LEFT JOIN empresas e
+            ON e.id_usuario = u.id_usuario
+        WHERE u.id_usuario = %s
+          AND u.ativo = 1
+          AND u.deletado_em IS NULL
+    """, (id_usuario,))
+
+    registro = cursor.fetchone()
+
+    return (
+        (registro or {}).get("nome")
+        or "Participante"
+    )
+
+
+def outro_participante(chamada, usuario):
+    origem = chamada["id_usuario_origem"]
+    destino = chamada["id_usuario_destino"]
+
+    if usuario == origem:
+        return destino
+
+    if usuario == destino:
+        return origem
+
+    raise HTTPException(403, "Chamada indisponivel.")
+
+
+def serializar_chamada(chamada, usuario, cursor):
     return {
         "id_chamada": chamada["id_chamada"],
+        "participante_nome": nome_participante_chamada(
+            cursor,
+            outro_participante(chamada, usuario)
+        ),
         "modalidade": chamada["modalidade"],
         "id_chat": chamada["id_chat"],
         "tipo": chamada["tipo"],
@@ -304,6 +356,10 @@ def criar_chamada(
             dados.tipo
         )
 
+        resultado["participante_nome"] = (
+            nome_participante_chamada(cursor, destino)
+        )
+
         conn.commit()
 
         return resultado
@@ -349,9 +405,7 @@ def consultar_chamadas_ativas(
                     "chamando", "aceita"
                 ):
                     items.append(
-                        serializar_chamada(
-                            chamada, usuario
-                        )
+                        serializar_chamada(chamada, usuario, cursor)
                     )
 
             except HTTPException as erro:
@@ -381,9 +435,7 @@ def consultar_chamada(
             cursor, id_chamada, token
         )
 
-        resultado = serializar_chamada(
-            chamada, usuario
-        )
+        resultado = serializar_chamada(chamada, usuario, cursor)
 
         conn.commit()
 
@@ -406,6 +458,13 @@ def atualizar_chamada(
             id_chamada,
             usuario,
             dados.acao
+        )
+
+        resultado["participante_nome"] = (
+            nome_participante_chamada(
+                cursor,
+                outro_participante(chamada, usuario)
+            )
         )
 
         conn.commit()

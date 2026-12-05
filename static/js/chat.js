@@ -124,9 +124,14 @@
         el("chat-nome").textContent =
             conversa.participante_nome || "Conversa";
 
-        el("chat-status").textContent = conversa.expirado
+        const estadoConversa = el("chat-status");
+
+        estadoConversa.textContent = conversa.expirado
             ? "Conversa expirada"
             : conversa.status;
+
+        estadoConversa.dataset.mcEstadoConversa =
+            conversa.expirado ? "expirada" : conversa.status;
 
         atualizarControles();
     }
