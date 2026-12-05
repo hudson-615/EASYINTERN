@@ -342,7 +342,7 @@
 
     function formatarHorarios() {
         secao.querySelectorAll(
-            '.ei-chat-mensagem time, .sc-message small'
+            '.ei-chat-mensagem > time, .sc-message > small'
         ).forEach(el => {
             const original = el.dataset.mcOriginalTime ||
                 el.textContent.trim();
@@ -356,9 +356,22 @@
             el.dataset.mcOriginalTime = original;
             el.title = original;
 
-            if (el.textContent !== horario[1]) {
-                el.textContent = horario[1];
+            let texto = el.querySelector('.mc-time-text');
+
+            if (!texto) {
+                texto = document.createElement('span');
+                texto.className = 'mc-time-text';
+
+                for (const no of [...el.childNodes]) {
+                    if (no.nodeType === Node.TEXT_NODE)
+                        no.remove();
+                }
+
+                el.prepend(texto);
             }
+
+            if (texto.textContent !== horario[1])
+                texto.textContent = horario[1];
         });
     }
 
@@ -3022,193 +3035,7 @@
 })();
 
 
-/* V34.1 - LIST PRESENCE */
-
-(() => {
-    const secao = document.getElementById('section-chat');
-    if (!secao) return;
-
-    const cache = new Map();
-    const pendentes = new Map();
-
-    let sessao = null;
-    let geracao = 0;
-    let consultando = false;
-
-    function token() {
-        return localStorage.getItem('easyintern_token')
-            || localStorage.getItem('ag_token');
-    }
-
-    function limpar() {
-        geracao++;
-
-        for (const controller of pendentes.values())
-            controller.abort();
-
-        pendentes.clear();
-        cache.clear();
-
-        secao.querySelectorAll('.mc-list-presence')
-            .forEach(el => el.remove());
-    }
-
-    function aplicar(botao, estado) {
-        let ponto = botao.querySelector('.mc-list-presence');
-
-        if (!['online', 'ausente', 'offline'].includes(estado)) {
-            ponto?.remove();
-            return;
-        }
-
-        if (!ponto) {
-            ponto = document.createElement('span');
-            ponto.className = 'mc-list-presence';
-            botao.append(ponto);
-        }
-
-        if (ponto.dataset.estado !== estado) {
-            ponto.dataset.estado = estado;
-
-            ponto.title = {
-                online: 'Online',
-                ausente: 'Ausente',
-                offline: 'Offline'
-            }[estado];
-
-            ponto.setAttribute('role', 'img');
-            ponto.setAttribute('aria-label', ponto.title);
-        }
-    }
-
-    async function atualizar() {
-        if (sessao !== token()) {
-            limpar();
-            sessao = token();
-        }
-
-        if (
-            consultando ||
-            !sessao ||
-            document.visibilityState !== 'visible' ||
-            !secao.getClientRects().length
-        ) return;
-
-        consultando = true;
-
-        const versao = geracao;
-        const credencial = sessao;
-
-        try {
-            const contatos = [...secao.querySelectorAll(
-                '.ei-chat-conversa[data-mc-chat-id]'
-            )].filter(el => {
-                const r = el.getBoundingClientRect();
-                return r.height && r.bottom > 0 &&
-                    r.top < window.innerHeight;
-            }).slice(0, 20);
-
-            for (const botao of contatos) {
-                if (
-                    versao !== geracao ||
-                    credencial !== token() ||
-                    document.visibilityState !== 'visible'
-                ) break;
-
-                const id = Number(botao.dataset.mcChatId);
-
-                if (!Number.isSafeInteger(id) || id <= 0)
-                    continue;
-
-                const anterior = cache.get(id);
-
-                if (anterior && anterior.expira > Date.now()) {
-                    aplicar(botao, anterior.estado);
-                    continue;
-                }
-
-                aplicar(botao, null);
-
-                const controller = new AbortController();
-
-                pendentes.set(id, controller);
-
-                const timeout = setTimeout(
-                    () => controller.abort(), 8000
-                );
-
-                try {
-                    const resposta = await fetch(
-                        '/api/chat/conversas/' + id + '/presenca',
-                        {
-                            cache: 'no-store',
-                            signal: controller.signal,
-                            headers: {
-                                Authorization: 'Bearer ' + credencial
-                            }
-                        }
-                    );
-
-                    if (!resposta.ok) continue;
-
-                    const dados = await resposta.json();
-
-                    if (
-                        versao !== geracao ||
-                        credencial !== token()
-                    ) break;
-
-                    if (cache.size >= 100)
-                        cache.delete(cache.keys().next().value);
-
-                    cache.set(id, {
-                        estado: dados.estado,
-                        expira: Date.now() + 30000
-                    });
-
-                    secao.querySelectorAll(
-                        '.ei-chat-conversa[data-mc-chat-id]'
-                    ).forEach(el => {
-                        if (Number(el.dataset.mcChatId) === id)
-                            aplicar(el, dados.estado);
-                    });
-
-                } catch (_) {
-                    aplicar(botao, null);
-                } finally {
-                    clearTimeout(timeout);
-                    pendentes.delete(id);
-                }
-            }
-        } finally {
-            consultando = false;
-        }
-    }
-
-    let timer = setInterval(atualizar, 10000);
-
-    window.addEventListener('storage', atualizar);
-
-    document.addEventListener(
-        'visibilitychange', atualizar
-    );
-
-    window.addEventListener('pagehide', () => {
-        clearInterval(timer);
-        limpar();
-    });
-
-    window.addEventListener('pageshow', evento => {
-        if (evento.persisted) {
-            clearInterval(timer);
-            timer = setInterval(atualizar, 10000);
-            atualizar();
-        }
-    });
-
-    atualizar();
-})();
-
+/* V37.3 - Presence integrated into list API */
 
 /* V34.2 - COMPANY IDENTITY */
 
@@ -3275,6 +3102,62 @@
         attributeFilter: [
             'class', 'hidden', 'data-mc-participant-photo'
         ]
+    });
+
+    agendar();
+})();
+
+
+/* V37.2 - SHARED CONTENT */
+
+(() => {
+    const secao = document.getElementById('section-chat');
+    if (!secao) return;
+
+    function atualizar() {
+        secao.querySelectorAll('.mc-details').forEach(painel => {
+            const arquivos = painel.querySelector('.mc-shared-files');
+            const links = painel.querySelector('.mc-shared-links');
+
+            if (!arquivos || !links) return;
+
+            let grupo = painel.querySelector('.mc-shared-content');
+
+            if (!grupo) {
+                grupo = document.createElement('details');
+                grupo.className = 'mc-shared-content';
+                grupo.open = true;
+
+                const titulo = document.createElement('summary');
+                titulo.textContent = 'Arquivos e links compartilhados';
+
+                grupo.append(titulo);
+                arquivos.before(grupo);
+            }
+
+            if (arquivos.parentElement !== grupo)
+                grupo.append(arquivos);
+
+            if (links.parentElement !== grupo)
+                grupo.append(links);
+        });
+    }
+
+    let agendado = false;
+
+    function agendar() {
+        if (agendado) return;
+        agendado = true;
+
+        requestAnimationFrame(() => {
+            agendado = false;
+            atualizar();
+        });
+    }
+
+    new MutationObserver(agendar).observe(secao, {
+        childList: true,
+        subtree: true
     });
 
     agendar();

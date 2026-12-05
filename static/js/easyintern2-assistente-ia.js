@@ -258,3 +258,226 @@ document.addEventListener('click', async e => {
     }
 });
 })();
+
+
+/* V40.3 - DRAGGABLE SINHO */
+
+(() => {
+    const botao = document.getElementById('ei-ai-launch');
+
+    if (!botao || botao.dataset.mcDragReady) return;
+
+    botao.dataset.mcDragReady = 'true';
+
+    const margem = 12;
+    const media = matchMedia('(max-width: 760px)');
+
+    let gesto = null;
+    let bloquearClique = false;
+    let posicaoManual = false;
+
+    function chave() {
+        return 'easyintern-sinho-position-v1-' +
+            (media.matches ? 'mobile' : 'desktop');
+    }
+
+    function limites() {
+        return {
+            x: Math.max(margem,
+                document.documentElement.clientWidth -
+                botao.offsetWidth - margem),
+            y: Math.max(margem,
+                window.innerHeight -
+                botao.offsetHeight - margem)
+        };
+    }
+
+    function posicionar(x, y) {
+        const max = limites();
+
+        x = Math.max(margem, Math.min(max.x, x));
+        y = Math.max(margem, Math.min(max.y, y));
+
+        botao.style.setProperty(
+            'left', x + 'px', 'important'
+        );
+
+        botao.style.setProperty(
+            'top', y + 'px', 'important'
+        );
+
+        botao.style.setProperty(
+            'right', 'auto', 'important'
+        );
+
+        botao.style.setProperty(
+            'bottom', 'auto', 'important'
+        );
+    }
+
+    function salvar() {
+        const rect = botao.getBoundingClientRect();
+        const max = limites();
+
+        const dados = {
+            lado: rect.left < max.x / 2
+                ? 'esquerda'
+                : 'direita',
+            altura: Math.max(0, Math.min(1,
+                (rect.top - margem) /
+                Math.max(1, max.y - margem)
+            ))
+        };
+
+        try {
+            localStorage.setItem(
+                chave(), JSON.stringify(dados)
+            );
+        } catch {}
+    }
+
+    function restaurar() {
+
+        if (media.matches) {
+            posicaoManual = false;
+            gesto = null;
+            bloquearClique = false;
+
+            botao.classList.remove('mc-sinho-dragging');
+
+            for (const propriedade of [
+                'left', 'right', 'top', 'bottom'
+            ]) {
+                botao.style.removeProperty(propriedade);
+            }
+
+            return;
+        }
+
+        let dados;
+
+        try {
+            dados = JSON.parse(
+                localStorage.getItem(chave()) || 'null'
+            );
+        } catch {}
+
+        if (!dados ||
+            !Number.isFinite(dados.altura) ||
+            !['esquerda', 'direita'].includes(dados.lado)) {
+            posicaoManual = false;
+
+            for (const propriedade of [
+                'left', 'right', 'top', 'bottom'
+            ]) {
+                botao.style.removeProperty(propriedade);
+            }
+
+            return;
+        }
+
+        posicaoManual = true;
+
+        const max = limites();
+
+        posicionar(
+            dados.lado === 'esquerda'
+                ? margem : max.x,
+            margem + dados.altura * (max.y - margem)
+        );
+    }
+
+    botao.addEventListener('pointerdown', evento => {
+        if (media.matches ||
+            !evento.isPrimary || evento.button !== 0)
+            return;
+
+        bloquearClique = false;
+
+        const rect = botao.getBoundingClientRect();
+
+        gesto = {
+            id: evento.pointerId,
+            inicioX: evento.clientX,
+            inicioY: evento.clientY,
+            x: rect.left,
+            y: rect.top,
+            arrastando: false
+        };
+
+        botao.setPointerCapture(evento.pointerId);
+    });
+
+    botao.addEventListener('pointermove', evento => {
+        if (!gesto || gesto.id !== evento.pointerId)
+            return;
+
+        const dx = evento.clientX - gesto.inicioX;
+        const dy = evento.clientY - gesto.inicioY;
+
+        if (!gesto.arrastando &&
+            Math.hypot(dx, dy) < 8)
+            return;
+
+        gesto.arrastando = true;
+        posicaoManual = true;
+
+        botao.classList.add('mc-sinho-dragging');
+
+        posicionar(gesto.x + dx, gesto.y + dy);
+    });
+
+    function finalizar(evento) {
+        if (!gesto || gesto.id !== evento.pointerId)
+            return;
+
+        const arrastou = gesto.arrastando;
+
+        gesto = null;
+
+        botao.classList.remove('mc-sinho-dragging');
+
+        if (arrastou) {
+            bloquearClique = true;
+
+            const rect = botao.getBoundingClientRect();
+            const max = limites();
+
+            posicionar(
+                rect.left < max.x / 2 ? margem : max.x,
+                rect.top
+            );
+
+            salvar();
+        }
+
+        if (botao.hasPointerCapture(evento.pointerId))
+            botao.releasePointerCapture(evento.pointerId);
+    }
+
+    botao.addEventListener('pointerup', finalizar);
+    botao.addEventListener('pointercancel', finalizar);
+    botao.addEventListener('lostpointercapture', finalizar);
+
+    botao.addEventListener('click', evento => {
+        if (!bloquearClique || evento.detail === 0)
+            return;
+
+        bloquearClique = false;
+
+        evento.preventDefault();
+        evento.stopImmediatePropagation();
+
+    }, true);
+
+    window.addEventListener('resize', () => {
+        if (gesto) return;
+        if (posicaoManual) restaurar();
+    });
+
+    media.addEventListener('change', restaurar);
+
+    restaurar();
+})();
+
+/* V40.4 - MOBILE FIXED SINHO */
