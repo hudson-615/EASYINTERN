@@ -668,7 +668,8 @@
             ? 'Videochamada'
             : 'Chamada de voz';
 
-        expandir.hidden = !video || minimizada;
+        expandir.hidden = !video || minimizada ||
+                chamada.status !== 'aceita';
         minimizar.hidden = chamada.status !== 'aceita';
 
         titulo.textContent =
@@ -1386,3 +1387,5 @@
 
     ativar();
 })();
+
+/* V38.1 - EXPAND ONLY CONNECTED VIDEO */

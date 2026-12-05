@@ -905,6 +905,46 @@
     lista.classList.remove('em-sidebar-empty');
     lista.classList.add('sc-list');
 
+
+    /* V41.1 - SOCIAL CHAT PARITY */
+
+    const linhaBusca = criar('div', 'mc-search-row');
+    const caixaBusca = criar('div', 'ec-search');
+
+    const iconeBusca = criar('i', 'bi bi-search');
+    iconeBusca.setAttribute('aria-hidden', 'true');
+
+    const atualizarLista = criar(
+        'button', 'mc-social-refresh'
+    );
+
+    atualizarLista.type = 'button';
+    atualizarLista.title = 'Atualizar conversas';
+
+    atualizarLista.setAttribute(
+        'aria-label', 'Atualizar conversas'
+    );
+
+    atualizarLista.append(
+        criar('i', 'bi bi-arrow-clockwise')
+    );
+
+    busca.before(linhaBusca);
+    caixaBusca.append(iconeBusca, busca);
+    linhaBusca.append(caixaBusca, atualizarLista);
+
+    atualizarLista.addEventListener('click', async () => {
+        if (carregando) return;
+
+        atualizarLista.disabled = true;
+
+        try {
+            await atualizar();
+        } finally {
+            atualizarLista.disabled = false;
+        }
+    });
+
     busca.disabled = false;
     campo.maxLength = 2000;
 
@@ -934,6 +974,7 @@
         mensagens.hidden = true;
         anteriores.hidden = true;
         cabecalho.hidden = true;
+        delete cabecalho.dataset.mcCandidateId;
         vazio.hidden = false;
         bloquearCampo(true);
     }
@@ -1045,7 +1086,11 @@
 
             botao.setAttribute(
                 'aria-pressed',
-                String(Boolean(atual && atual.id_chat === c.id_chat))
+                String(Boolean(
+                    atual &&
+                    Number(atual.id_candidato) ===
+                    Number(c.id_candidato)
+                ))
             );
 
             botao.onclick = async () => {
@@ -1056,7 +1101,35 @@
                 }
             };
 
+
+            // V37.1 - SOCIAL LIST PRESENCE
+
+            const contatoPresenca = contatos.find(
+                item => Number(item.id_candidato) ===
+                    Number(c.id_candidato)
+            );
+
+            const estadoPresenca = contatoPresenca?.presenca;
+
+            const rotulosPresenca = {
+                online: 'Online',
+                ausente: 'Ausente',
+                offline: 'Offline'
+            };
+
+            if (Object.hasOwn(rotulosPresenca, estadoPresenca)) {
+                const ponto = criar('span', 'mc-list-presence');
+
+                ponto.dataset.estado = estadoPresenca;
+                ponto.title = rotulosPresenca[estadoPresenca];
+                ponto.setAttribute('role', 'img');
+                ponto.setAttribute('aria-label', ponto.title);
+
+                botao.append(ponto);
+            }
+
             lista.append(botao);
+
         });
     }
 
@@ -1133,6 +1206,55 @@
         }
     }
 
+    // V39.7 - SOCIAL READ INDICATORS
+
+    function indicadorSocial(item, lida) {
+        if (!item.classList.contains('minha')) return;
+
+        const horario = item.querySelector(':scope > small');
+        if (!horario) return;
+
+        let indicador = horario.querySelector('.mc-read-receipt');
+
+        if (!indicador) {
+            indicador = document.createElement('i');
+            horario.append(indicador);
+        }
+
+        const confirmada = lida ||
+            indicador.classList.contains('mc-read-confirmed');
+
+        const classe = confirmada
+            ? 'bi bi-check2-all mc-read-receipt mc-read-confirmed'
+            : 'bi bi-check2 mc-read-receipt';
+
+        if (indicador.className !== classe)
+            indicador.className = classe;
+
+        indicador.title = confirmada
+            ? 'Mensagem lida'
+            : 'Mensagem enviada';
+
+        indicador.setAttribute('role', 'img');
+        indicador.setAttribute('aria-label', indicador.title);
+    }
+
+    function sincronizarLeituraSocial(dados) {
+        const limite = Number(dados.ultimo_lido_destinatario);
+
+        if (!Number.isSafeInteger(limite) || limite <= 0)
+            return;
+
+        mensagens.querySelectorAll(
+            '.sc-message.minha[data-id]'
+        ).forEach(item => {
+            const id = Number(item.dataset.id);
+
+            if (Number.isSafeInteger(id) && id <= limite)
+                indicadorSocial(item, true);
+        });
+    }
+
     function balao(m) {
         const item = criar(
             'article',
@@ -1154,6 +1276,8 @@
                 String(m.enviada_em || '').replace('T', ' ')
             )
         );
+
+        indicadorSocial(item, Boolean(m.lida_em));
 
         return item;
     }
@@ -1186,6 +1310,8 @@
             ultimo = Number(m.id_mensagem);
             novas++;
         });
+
+        sincronizarLeituraSocial(dados);
 
         if (inicial || novas)
             mensagens.scrollTop = mensagens.scrollHeight;

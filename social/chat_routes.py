@@ -53,6 +53,9 @@ BASE_CONEXOES = """
       END
     JOIN usuarios u
       ON u.id_usuario = c.id_usuario
+    LEFT JOIN chat_presenca p
+      ON p.id_usuario = u.id_usuario
+     AND p.versao_sessao = u.versao_sessao
     WHERE (co.id_solicitante = %s
         OR co.id_destinatario = %s)
       AND co.status = 'aceita'
@@ -103,7 +106,18 @@ def listar_disponiveis(
             candidato = candidato_conexao(cursor, token)
 
             cursor.execute("""
-                SELECT c.id_candidato,
+                SELECT
+        CASE
+            WHEN p.ultima_atividade IS NULL THEN 'offline'
+            WHEN TIMESTAMPDIFF(
+                SECOND, p.ultima_atividade, UTC_TIMESTAMP(3)
+            ) <= 60 THEN 'online'
+            WHEN TIMESTAMPDIFF(
+                SECOND, p.ultima_atividade, UTC_TIMESTAMP(3)
+            ) <= 300 THEN 'ausente'
+            ELSE 'offline'
+        END AS presenca,
+     c.id_candidato,
                        c.nome_completo AS nome,
                        co.id_conexao
             """ + BASE_CONEXOES + """
@@ -422,8 +436,20 @@ def listar_mensagens(
                 mensagem["minha"] = (
                     mensagem["id_remetente"] == candidato
                 )
+            cursor.execute("""
+                SELECT COALESCE(MAX(id_mensagem), 0) AS ultimo
+                FROM mensagens_candidatos
+                WHERE id_chat = %s
+                  AND id_remetente = %s
+                  AND lida_em IS NOT NULL
+            """, (id_chat, candidato))
+
+            leitura = cursor.fetchone() or {}
 
             return {
+                "ultimo_lido_destinatario": int(
+                    leitura.get("ultimo") or 0
+                ),
                 "items": registros,
                 "tem_mais": tem_mais,
                 "primeiro_id": (
@@ -778,3 +804,7 @@ def consultar_presenca_social(
 
     except Error:
         raise banco_indisponivel()
+
+# V37.1 - SOCIAL LIST PRESENCE
+
+# V39.7 - SOCIAL READ RECEIPTS
