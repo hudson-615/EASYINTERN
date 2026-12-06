@@ -51,8 +51,7 @@ class PerguntaIA(BaseModel):
     @classmethod
     def moderar_historico_eazy(cls, historico):
         for mensagem in historico:
-            if mensagem.papel == "user":
-                validar_conteudo_profissional(mensagem.texto)
+            validar_conteudo_profissional(mensagem.texto)
 
         return historico
 
@@ -123,17 +122,15 @@ def _conversar(dados, token, streaming=False):
                     and saudacao in respostas_locais
                 ):
                     try:
-                        with protecao_ia.controle_ia.reservar(
-                            token["sub"]
-                        ):
-                            return {
-                                "resposta": respostas_locais[saudacao],
-                                "origem": "local",
-                                "match_score": None,
-                                "requisitos_atendidos": [],
-                                "requisitos_nao_identificados": [],
-                                "feedback_recrutador": None,
-                            }
+                        protecao_ia.controle_ia.registrar(str(token["sub"]))
+                        return {
+                            "resposta": respostas_locais[saudacao],
+                            "origem": "local",
+                            "match_score": None,
+                            "requisitos_atendidos": [],
+                            "requisitos_nao_identificados": [],
+                            "feedback_recrutador": None,
+                        }
                     except LimiteIA as exc:
                         raise HTTPException(
                             429,
@@ -282,10 +279,16 @@ def _conversar(dados, token, streaming=False):
                     )
                     try:
                         fragmentos = []
+                        total_caracteres = 0
 
                         for parte in fluxo:
                             texto = parte["message"]["content"]
                             if texto:
+                                if not isinstance(texto, str):
+                                    raise ValueError("Fragmento de IA invalido.")
+                                total_caracteres += len(texto)
+                                if total_caracteres > protecao_ia.MAX_CARACTERES_SAIDA:
+                                    raise ValueError("Resposta da IA excede o limite permitido.")
                                 fragmentos.append(texto)
 
                         resposta_completa = "".join(fragmentos)
@@ -302,6 +305,11 @@ def _conversar(dados, token, streaming=False):
                                 "Vamos manter uma conversa respeitosa. "
                                 "Posso ajudar com seu perfil, vagas e carreira."
                             ]
+
+                        texto_moderado = "".join(fragmentos)
+                        texto_protegido = protecao_ia.proteger_saida_ia(texto_moderado)
+                        if texto_protegido != texto_moderado:
+                            fragmentos = [texto_protegido]
 
                         for fragmento in fragmentos:
                             yield json.dumps(
@@ -362,6 +370,8 @@ def _conversar(dados, token, streaming=False):
         )
 
         texto = resposta["message"]["content"].strip()
+        if len(texto) > protecao_ia.MAX_CARACTERES_SAIDA:
+            raise ValueError("Resposta da IA excede o limite permitido.")
 
         try:
             validar_conteudo_profissional(texto)
@@ -371,6 +381,7 @@ def _conversar(dados, token, streaming=False):
                 "Posso ajudar com seu perfil, vagas e carreira."
             )
 
+        texto = protecao_ia.proteger_saida_ia(texto)
         if not texto:
             raise ValueError("Resposta vazia.")
 

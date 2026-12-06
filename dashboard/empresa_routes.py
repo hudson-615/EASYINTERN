@@ -2676,6 +2676,7 @@ def gerar_analise_ia_empresa(
         inferir,
         LimiteIA,
         minimizar_texto,
+        proteger_saida_ia,
     )
 
     # Reutiliza a autorizacao e o Match existentes.
@@ -2741,6 +2742,16 @@ def gerar_analise_ia_empresa(
         if not texto:
             raise ValueError("Resposta vazia.")
 
+        try:
+            validar_conteudo_profissional(texto)
+        except ValueError:
+            texto = (
+                "A análise gerada não atende aos critérios de comunicação "
+                "profissional. Consulte a compatibilidade objetiva "
+                "e os requisitos da vaga."
+            )
+
+        texto = proteger_saida_ia(texto)
         return {
             "resposta": texto,
             "match_score": match["score"],

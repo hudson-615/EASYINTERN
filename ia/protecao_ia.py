@@ -133,7 +133,7 @@ def inferir(cliente, usuario=None, **kwargs):
 def minimizar_texto(valor, limite=2000):
     """Redacao complementar; nao garante anonimato."""
 
-    texto = str(valor or "")[:limite]
+    texto = str(valor or "")
 
     texto = re.sub(
         r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
@@ -154,7 +154,20 @@ def minimizar_texto(valor, limite=2000):
         texto,
     )
 
-    return texto
+    return texto[:limite]
+
+
+MAX_CARACTERES_SAIDA = 12000
+
+
+def proteger_saida_ia(texto: str) -> str:
+    """Limite de resposta e redacao complementar de contatos/documentos.
+
+    Nao garante anonimato: nomes e outros dados livres ainda podem existir.
+    """
+    if not isinstance(texto, str) or len(texto) > MAX_CARACTERES_SAIDA:
+        raise ValueError("Resposta da IA excede o limite permitido ou e invalida.")
+    return minimizar_texto(texto, MAX_CARACTERES_SAIDA)
 
 
 def minimizar_contexto(contexto):

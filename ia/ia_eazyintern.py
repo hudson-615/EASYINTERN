@@ -450,7 +450,13 @@ def avaliar_match_objetivo(id_candidatura: int) -> dict:
             "Vaga sem requisitos estruturados."
         )
 
-    perfil = montar_perfil_candidato(candidato_id)
+    perfil = ""
+    if score == 100 and not any(
+        int(req["id_tag"]) in tags
+        and str(req.get("nome") or req.get("habilidade") or "").strip()
+        for req in requisitos
+    ):
+        perfil = montar_perfil_candidato(candidato_id)
 
     return {
         "match_score": score,

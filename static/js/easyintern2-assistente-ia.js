@@ -27,9 +27,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-candida
 document.querySelectorAll('#ei-ai-suggestions button').forEach(b=>b.addEventListener('click',()=>{input.value=b.textContent;input.focus();}));
 
 async function consultarStream(body, atualizar, url=endpoint+'/stream') {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 150000);
+    try {
+        return await consultarStreamInterno(body, atualizar, url, controller.signal);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function consultarStreamInterno(body, atualizar, url, signal) {
     const token = getToken();
 
     const resposta = await fetch(url, {
+        signal,
         method: 'POST',
         headers: {
             'Authorization': 'Bearer ' + token,
@@ -46,9 +57,15 @@ async function consultarStream(body, atualizar, url=endpoint+'/stream') {
             );
         }
 
-        throw new Error(
-            'Consulta indisponivel (HTTP ' + resposta.status + ').'
-        );
+        const mensagens = {
+            401: 'Sua sessão expirou. Entre novamente.',
+            403: 'Você não tem permissão para esta consulta.',
+            404: 'A candidatura solicitada não está disponível.',
+            422: 'Revise a pergunta e mantenha uma linguagem profissional.',
+            503: 'Sinho está temporariamente indisponível.'
+        };
+        throw new Error(mensagens[resposta.status] ||
+            'Consulta indisponível (HTTP ' + resposta.status + ').');
     }
 
     const tipo = resposta.headers.get('content-type') || '';
@@ -123,6 +140,15 @@ async function consultarStream(body, atualizar, url=endpoint+'/stream') {
     }
 }
 
+function mensagemFalhaSinho(erro) {
+    if (erro?.name === 'AbortError' || erro?.name === 'TimeoutError') {
+        return 'Sinho demorou para responder. Tente novamente.';
+    }
+    if (erro instanceof TypeError) return 'Falha de conexão. Tente novamente.';
+    if (erro instanceof SyntaxError) return 'Resposta inválida. Tente novamente.';
+    return erro?.message || 'Não foi possível consultar a IA.';
+}
+
 send.disabled=!endpoint;
 document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.preventDefault();if(!endpoint||send.disabled)return;const pergunta=input.value.trim();if(!pergunta)return;send.disabled=true;
     append(pergunta,'user');
@@ -148,7 +174,13 @@ document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.prev
         throw erro;
     }if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');balao.textContent=data.resposta;
     registrarHistorico('user',pergunta);
-    registrarHistorico('assistant',data.resposta);status.textContent='Respostas de IA podem conter erros.';}catch{status.textContent='Não foi possível consultar a IA. Tente novamente.';}finally{send.disabled=false;}});
+    registrarHistorico('assistant',data.resposta);status.textContent='Respostas de IA podem conter erros.';} catch (erro) {
+        if (!input.value.trim()) input.value = pergunta;
+        status.textContent = mensagemFalhaSinho(erro);
+    } finally {
+        send.disabled = false;
+    }
+});
 
 document.addEventListener('click', async e => {
     const button = e.target.closest('[data-ai-feedback]');

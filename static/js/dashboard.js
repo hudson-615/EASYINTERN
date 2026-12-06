@@ -3414,8 +3414,8 @@ async function loadCandidatosVaga(
                 );
 
                 resultadoIA.textContent =
-                  'Match: ' + dados.match_score + '%\\n\\n' +
-                  dados.resposta + '\\n\\n' +
+                  'Match: ' + dados.match_score + '%\n\n' +
+                  dados.resposta + '\n\n' +
                   dados.aviso;
 
               } catch (erro) {
