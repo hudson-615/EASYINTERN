@@ -628,6 +628,25 @@
 
     // V47.01: short-lived, session-scoped message previews (memory only).
     const cacheV47 = new Map();
+    // V53: bounded render cache, only for the same authenticated session.
+    const nosV53 = new Map();
+    function guardarNosV53(id, painel) {
+        if (!id || !validarCacheV47()) return;
+        const chave = String(id);
+        const nos = [...painel.children].filter(no => no.matches('.ei-chat-mensagem[data-mc-message-id]') && !no.querySelector('img, .mc-file-card, [data-v47-pending]')).slice(-50);
+        nosV53.delete(chave);
+        nosV53.set(chave, {hora:Date.now(), nos});
+        while (nosV53.size > 8) nosV53.delete(nosV53.keys().next().value);
+    }
+    function recuperarNosV53(id, painel) {
+        if (!validarCacheV47()) return false;
+        const chave = String(id), entrada = nosV53.get(chave);
+        nosV53.delete(chave);
+        if (!entrada || Date.now()-entrada.hora > 60000) return false;
+        painel.replaceChildren(...entrada.nos);
+        return true;
+    }
+
     const estadoConversaV47 = new Map();
     function salvarEstadoV47(id, campo, painel) {
         if (!id || !credencialV47() || credencialV47() !== donoCacheV47) return;
@@ -649,6 +668,7 @@
         const credencial = credencialV47();
         if (credencial !== donoCacheV47) {
             cacheV47.clear();
+            nosV53.clear();
             estadoConversaV47.clear();
             donoCacheV47 = credencial;
         }
@@ -710,11 +730,14 @@
     }
 
     window.addEventListener('storage', validarCacheV47);
-    window.addEventListener('pagehide', () => { cacheV47.clear(); estadoConversaV47.clear(); });
+    window.addEventListener('pagehide', () => { cacheV47.clear(); nosV53.clear(); estadoConversaV47.clear(); });
 
     async function abrirConversa(item) {
         verificarSessao();
-        if (conversa && !carregandoInicial) salvarEstadoV47(conversa.id_chat, el("chat-conteudo"), el("chat-mensagens"));
+        if (conversa && !carregandoInicial) {
+            salvarEstadoV47(conversa.id_chat, el("chat-conteudo"), el("chat-mensagens"));
+            guardarNosV53(conversa.id_chat, el("chat-mensagens"));
+        }
         const credencial = token();
         const previa = lerCacheV47(item.id_chat);
         const atual = ++versao;
@@ -737,10 +760,14 @@
             el("chat-mensagens").textContent = "Carregando conversa...";
             atualizarControles();
         } else {
+            if (recuperarNosV53(item.id_chat, el("chat-mensagens")))
+                escopoRenderV47 = {sessao:credencial,id:item.id_chat};
             renderizarMensagens();
+            window.EasyInternHistoricoV53?.('empresa');
             restaurarPosicaoV47(item.id_chat, el("chat-mensagens"));
         }
         aviso();
+        window.EasyInternHistoricoV53?.('empresa', !previa);
 
         try {
             const dados = await api(
@@ -761,6 +788,7 @@
                 else if (!previa) restaurarPosicaoV47(item.id_chat, painel);
             }
             sincronizarLeituras(dados);
+            window.EasyInternHistoricoV53?.('empresa');
 
             el("chat-mais-mensagens").hidden = !dados.tem_mais;
 
@@ -770,6 +798,7 @@
 
         } catch (erro) {
             cacheV47.delete(String(item.id_chat));
+            nosV53.delete(String(item.id_chat));
             estadoConversaV47.delete(String(item.id_chat));
             if (atual === versao) {
                 mensagens = [];
@@ -1340,6 +1369,7 @@
         carregandoInicial = false;
 
         cacheV47.clear();
+        nosV53.clear();
         estadoConversaV47.clear();
         mensagensPendentes.clear();
         limparFilaV47();
@@ -1534,7 +1564,7 @@
         alterarStatus("encerrado").catch(e => aviso(e.message));
     });
 
-    el("em-recruiters")?.addEventListener("click", sincronizar);
+    window.addEventListener('ei-chat-aba-v53', e => { if (e.detail?.social === false) void sincronizar(); });
     document.addEventListener("visibilitychange", () => {
         if (!document.hidden) atualizarNotificacoesPassivasV48();
     });
