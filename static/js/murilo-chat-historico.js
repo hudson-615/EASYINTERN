@@ -206,104 +206,82 @@
         };
     }
 
-    function renderizar(ctx, estado) {
-        if (!contextoValido(ctx)) return;
-
-        const host = ctx.host;
-        const pertoFim = host.scrollHeight -
-            host.scrollTop - host.clientHeight < 100;
-
-        const mensagens = [...host.children].filter(
-            el => el.matches(
-                '.ei-chat-mensagem[data-mc-message-id], ' +
-                '.sc-message[data-id]'
-            )
-        );
-
-        const atuais = [...host.querySelectorAll(
-            ':scope > .mc-call-history'
-        )];
-
-        const chamadas = [...estado.items.values()];
-
-        const assinatura = JSON.stringify([
-            mensagens.map(el => [
-                el.dataset.mcMessageId || el.dataset.id,
-                el.dataset.mcTimestamp
-            ]),
-            chamadas
-        ]);
-
-        if (estado.assinatura === assinatura &&
-            atuais.length === chamadas.length &&
-            atuais.every(el =>
-                el.dataset.mcContext === estado.chave
-            )) return;
-
-        if (!chamadas.length && !atuais.length) return;
-
-        atuais.forEach(el => el.remove());
-
-        if (!chamadas.length) return;
-
-        for (const no of [...host.childNodes]) {
-            if (no.nodeType === 3 &&
-                no.textContent.trim() ===
-                'Nenhuma mensagem nesta conversa.') {
-                no.remove();
-            }
+    // V51: one chronological renderer for text, attachments, calls and pending sends.
+    const seletorMensagens = '.ei-chat-mensagem[data-mc-message-id], .sc-message[data-id]';
+    const seletorEventos = seletorMensagens + ', .mc-call-history, [data-v47-pending]';
+    function linhaTempo(host, mensagensNovas = null) {
+        const filhos = [...host.children];
+        const mensagens = mensagensNovas === null ? filhos.filter(el => el.matches(seletorMensagens)) : mensagensNovas;
+        const eventos = [...new Set([...mensagens, ...filhos.filter(el => el.matches('.mc-call-history, [data-v47-pending]'))])];
+        const tempo = el => data(el.dataset.mcTimestamp).getTime();
+        eventos.sort((a,b) => (Number.isFinite(tempo(a)) ? tempo(a) : Infinity) - (Number.isFinite(tempo(b)) ? tempo(b) : Infinity));
+        const datas = new Map();
+        for (const el of filhos.filter(el => el.matches('.mc-date'))) {
+            const dia = el.dataset.v51Dia || el.dataset.v47Dia || el.dataset.v48Dia;
+            if (dia && !datas.has(dia)) datas.set(dia,el);
         }
-
-        host.querySelectorAll(':scope > .mc-date')
-            .forEach(el => el.remove());
-
-        const registros = chamadas.map(chamada => {
-            const el = criarRegistro(chamada, ctx);
-            el.dataset.mcContext = estado.chave;
-            return el;
-        });
-
-        const todos = [...mensagens, ...registros];
-
-        todos.sort((a, b) =>
-            (data(a.dataset.mcTimestamp).getTime() || 0) -
-            (data(b.dataset.mcTimestamp).getTime() || 0)
-        );
-
-        let ultimoDia = '';
-        const hoje = new Date().toLocaleDateString('pt-BR');
-        const ontem = new Date();
-        ontem.setDate(ontem.getDate() - 1);
-
-        for (const el of todos) {
+        const hoje = new Date();
+        const ontem = new Date(hoje); ontem.setDate(ontem.getDate()-1);
+        const desejados = []; let ultimo = '';
+        for (const el of eventos) {
             const d = data(el.dataset.mcTimestamp);
-
-            if (!Number.isNaN(d.getTime())) {
+            if (Number.isFinite(d.getTime())) {
                 const dia = d.toLocaleDateString('pt-BR');
-
-                if (dia !== ultimoDia) {
-                    ultimoDia = dia;
-
-                    const sep = criar('div', 'mc-date');
-
-                    sep.append(criar(
-                        'span', '',
-                        dia === hoje ? 'Hoje' :
-                        dia === ontem.toLocaleDateString('pt-BR')
-                            ? 'Ontem' : dia
-                    ));
-
-                    host.append(sep);
+                if (dia !== ultimo) {
+                    ultimo = dia;
+                    const sep = datas.get(dia) || criar('div','mc-date');
+                    sep.dataset.v51Dia = dia;
+                    const etiqueta = sep.firstElementChild || criar('span');
+                    const rotulo = dia === hoje.toLocaleDateString('pt-BR') ? 'Hoje' : dia === ontem.toLocaleDateString('pt-BR') ? 'Ontem' : dia;
+                    if (etiqueta.textContent !== rotulo) etiqueta.textContent = rotulo;
+                    if (!etiqueta.parentNode) sep.append(etiqueta);
+                    desejados.push(sep);
                 }
             }
-
-            host.append(el);
+            desejados.push(el);
         }
+        const manter = new Set(desejados);
+        for (const no of [...host.childNodes]) {
+            if (manter.has(no)) continue;
+            if (no.nodeType === 1 && (no.matches(seletorEventos) || no.matches('.mc-date'))) no.remove();
+            else if (eventos.length && (no.nodeType === 3 || no.matches?.('.ec-empty'))) no.remove();
+        }
+        let cursor = host.firstChild;
+        for (const no of desejados) {
+            if (no !== cursor) host.insertBefore(no,cursor);
+            cursor = no.nextSibling;
+        }
+    }
+    window.EasyInternLinhaTempoV51 = linhaTempo;
 
-        estado.assinatura = assinatura;
-
-        if (pertoFim)
-            host.scrollTop = host.scrollHeight;
+    const assinaturasChamadasV51 = new WeakMap();
+    function renderizar(ctx, estado) {
+        if (!contextoValido(ctx)) return;
+        const host = ctx.host;
+        const filhosAntesV51 = [...host.children];
+        const pertoFim = host.scrollHeight - host.scrollTop - host.clientHeight < 100;
+        const ancora = [...host.children].find(el => el.matches(seletorEventos) && el.getBoundingClientRect().bottom > host.getBoundingClientRect().top);
+        const topo = ancora?.getBoundingClientRect().top;
+        const atuais = new Map([...host.querySelectorAll(':scope > .mc-call-history')].map(el => [String(el.dataset.mcCallId),el]));
+        const manter = new Set();
+        for (const chamada of estado.items.values()) {
+            const assinatura = JSON.stringify(chamada);
+            let el = atuais.get(String(chamada.id_chamada));
+            if (!el || el.dataset.mcContext !== estado.chave || assinaturasChamadasV51.get(el) !== assinatura) {
+                const novo = criarRegistro(chamada, ctx);
+                novo.dataset.mcContext = estado.chave;
+                assinaturasChamadasV51.set(novo, assinatura);
+                if (el) el.replaceWith(novo); else host.append(novo);
+                el = novo;
+            }
+            manter.add(el);
+        }
+        for (const el of atuais.values()) if (!manter.has(el)) el.remove();
+        linhaTempo(host);
+        const filhosDepoisV51 = [...host.children];
+        if (filhosAntesV51.length === filhosDepoisV51.length && filhosAntesV51.every((el,i) => el === filhosDepoisV51[i])) return;
+        if (pertoFim) host.scrollTop = host.scrollHeight;
+        else if (ancora?.isConnected && Number.isFinite(topo)) host.scrollTop += ancora.getBoundingClientRect().top - topo;
     }
 
     async function carregar(ctx, estado, antigo = false) {

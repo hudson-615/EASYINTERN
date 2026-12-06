@@ -166,6 +166,20 @@
             });
     }
 
+    // V51: preview follows the latest activity, without changing unread counts.
+    function atividadeV51(item) {
+        const mensagem = dataUtcV47(item.ultima_mensagem_em).getTime();
+        const chamada = dataUtcV47(item.ultima_chamada_em).getTime();
+        if (Number.isFinite(chamada) && (!Number.isFinite(mensagem) || chamada > mensagem)) {
+            const tipo = item.ultima_chamada_tipo === 'video' ? 'Videochamada' : 'Chamada de voz';
+            const status = item.ultima_chamada_status;
+            const sufixo = status === 'expirada' ? (item.ultima_chamada_minha ? 'não atendida' : 'perdida') :
+                status === 'recusada' ? 'recusada' : status === 'cancelada' ? 'cancelada' : '';
+            return {texto: tipo + (sufixo ? ' ' + sufixo : ''), data: item.ultima_chamada_em};
+        }
+        return {texto: item.ultima_mensagem, data: item.ultima_mensagem_em};
+    }
+
     let assinaturaConversas = null;
     function selecionarListaV48() {
         el("chat-conversas").querySelectorAll("button[data-mc-chat-id]").forEach(botao => {
@@ -182,20 +196,33 @@
         }
         assinaturaConversas = anexar ? null : assinatura;
 
-        if (!anexar) lista.replaceChildren();
+        const existentes = new Map([...lista.querySelectorAll(':scope > button[data-mc-chat-id]')].map(b => [b.dataset.mcChatId, b]));
+        const desejados = anexar ? [...lista.children] : [];
+        const posicao = lista.scrollTop;
 
         if (!items.length && !anexar) {
             lista.textContent = "Nenhuma conversa iniciada.";
+            return;
         }
 
+        items = [...items].sort((a,b) => {
+            const tempo = item => dataUtcV47(atividadeV51(item).data || item.criado_em).getTime() || 0;
+            return tempo(b) - tempo(a) || Number(b.id_chat) - Number(a.id_chat);
+        });
         for (const item of items) {
-            const botao = document.createElement("button");
-            const nome = document.createElement("strong");
-            const vaga = document.createElement("small");
-            const detalhes = document.createElement("small");
+            const atividade = atividadeV51(item);
+            const existente = existentes.get(String(item.id_chat));
+            const botao = existente || document.createElement("button");
+            const campo = (tag, classe = '') => {
+                let no = botao.querySelector(':scope > ' + tag + (classe ? '.' + classe : ''));
+                if (!no) { no = document.createElement(tag); no.className = classe; botao.append(no); }
+                return no;
+            };
+            const nome = campo('strong');
+            const vaga = campo('small', 'mc-list-context');
 
             botao.type = "button";
-            botao.className = "ei-chat-conversa";
+            botao.classList.add("ei-chat-conversa");
             botao.dataset.mcChatId = String(item.id_chat);
 
             botao.dataset.mcVagaId =
@@ -207,34 +234,19 @@
             botao.dataset.mcNivel =
                 item.vaga_nivel || '';
 
-            botao.setAttribute(
-                "aria-pressed",
-                String(conversa?.id_chat === item.id_chat)
-            );
+            const selecionadoV51 = String(String(conversa?.id_chat) === String(item.id_chat));
+            if (botao.getAttribute("aria-pressed") !== selecionadoV51)
+                botao.setAttribute("aria-pressed", selecionadoV51);
 
-            nome.textContent = item.participante_nome || "Participante";
-            vaga.textContent = item.vaga_titulo || "";
-
-            detalhes.textContent =
-                `${item.status} · ${item.nao_lidas || 0} não lidas`;
-
-            botao.dataset.mcUnread =
-                String(item.nao_lidas || 0);
-
-            const previa = document.createElement("small");
-            previa.className = "mc-preview";
-            previa.textContent =
-                item.ultima_mensagem || "Nenhuma mensagem";
-
-            const hora = document.createElement("time");
-            hora.className = "mc-list-time";
-            hora.textContent = mcHorario(item.ultima_mensagem_em);
-            hora.title = item.ultima_mensagem_em || "";
-
-            vaga.className = "mc-list-context";
-            detalhes.className = "mc-list-context";
-
-            botao.append(nome, vaga, previa, hora);
+            const escrever = (no, texto) => { if (no.textContent !== texto) no.textContent = texto; };
+            escrever(nome, item.participante_nome || "Participante");
+            escrever(vaga, item.vaga_titulo || "");
+            botao.dataset.mcUnread = String(item.nao_lidas || 0);
+            const previa = campo('small', 'mc-preview');
+            escrever(previa, atividade.texto || "Nenhuma mensagem");
+            const hora = campo('time', 'mc-list-time');
+            escrever(hora, mcHorario(atividade.data));
+            if (hora.title !== (atividade.data || '')) hora.title = atividade.data || '';
 
             // V37.3 - IMMEDIATE PRESENCE
 
@@ -245,29 +257,38 @@
             };
 
             if (Object.hasOwn(rotulosPresenca, item.presenca)) {
-                const ponto = document.createElement("span");
+                const ponto = botao.querySelector(":scope > .mc-list-presence") || document.createElement("span");
 
-                ponto.className = "mc-list-presence";
-                ponto.dataset.estado = item.presenca;
-                ponto.title = rotulosPresenca[item.presenca];
+                if (ponto.className !== "mc-list-presence") ponto.className = "mc-list-presence";
+                if (ponto.dataset.estado !== item.presenca) ponto.dataset.estado = item.presenca;
+                if (ponto.title !== rotulosPresenca[item.presenca]) ponto.title = rotulosPresenca[item.presenca];
+                if (ponto.getAttribute("role") !== "img") ponto.setAttribute("role", "img");
+                if (ponto.getAttribute("aria-label") !== ponto.title) ponto.setAttribute("aria-label", ponto.title);
 
-                ponto.setAttribute("role", "img");
-                ponto.setAttribute("aria-label", ponto.title);
-
-                botao.append(ponto);
+                if (!ponto.parentNode) botao.append(ponto);
+            } else {
+                botao.querySelector(":scope > .mc-list-presence")?.remove();
             }
 
-            prepararV47(botao, item.id_chat);
-            botao.addEventListener("click", () => {
+            if (!existente) prepararV47(botao, item.id_chat);
+            botao.onclick = () => {
                 verificarSessao();
                 if (!botao.isConnected) return;
                 if (conversa && String(conversa.id_chat) === String(item.id_chat) && !carregandoInicial && mensagens.length) return;
                 if (conversa && String(conversa.id_chat) === String(item.id_chat) && carregandoInicial) return;
                 abrirConversa(item).catch(e => aviso(e.message));
-            });
+            };
 
-            lista.append(botao);
+            if (!desejados.includes(botao)) desejados.push(botao);
         }
+        const manter = new Set(desejados);
+        for (const no of [...lista.childNodes]) if (!manter.has(no)) no.remove();
+        let cursor = lista.firstChild;
+        for (const no of desejados) {
+            if (no !== cursor) lista.insertBefore(no, cursor);
+            cursor = no.nextSibling;
+        }
+        lista.scrollTop = posicao;
     }
 
     let listaProntaEmpV48 = false;
@@ -413,6 +434,11 @@
         const desejados = [];
 
         if (!mensagens.length) {
+            if (painel.querySelector(':scope > .mc-call-history') && window.EasyInternLinhaTempoV51) {
+                window.EasyInternLinhaTempoV51(painel, []);
+                mostrarFilaV47();
+                return;
+            }
             painel.textContent = "Nenhuma mensagem nesta conversa.";
             mostrarFilaV47();
             return;
@@ -494,6 +520,12 @@
         }
 
         // Reconcile in place: retain decoded photos and existing message nodes.
+        if (window.EasyInternLinhaTempoV51) {
+            window.EasyInternLinhaTempoV51(painel, desejados.filter(no => no.dataset.mcMessageId));
+            mostrarFilaV47();
+            if (rolar) painel.scrollTop = painel.scrollHeight;
+            return;
+        }
         const manter = new Set(desejados);
         for (const no of [...painel.childNodes]) if (!manter.has(no) && !no.dataset?.v47Pending) no.remove();
         let cursor = painel.firstChild;
@@ -560,7 +592,7 @@
         if (!validarCacheV47()) return null;
         const chave = String(id), entrada = cacheV47.get(chave);
         cacheV47.delete(chave);
-        if (!entrada || Date.now() - entrada.hora > 15000) return null;
+        if (!entrada || Date.now() - entrada.hora > 60000) return null;
         cacheV47.set(chave, entrada);
         return entrada.dados;
     }
@@ -656,8 +688,11 @@
             mensagens = novas;
             gravarCacheV47(item.id_chat, dados, credencial);
             if (!previa || mudou) {
-                renderizarMensagens();
-                restaurarPosicaoV47(item.id_chat, el("chat-mensagens"));
+                const painel = el("chat-mensagens");
+                const distancia = painel.scrollHeight - painel.clientHeight - painel.scrollTop;
+                renderizarMensagens(!previa || distancia < 100);
+                if (previa && distancia >= 100) painel.scrollTop = Math.max(0, painel.scrollHeight - painel.clientHeight - distancia);
+                else if (!previa) restaurarPosicaoV47(item.id_chat, painel);
             }
             sincronizarLeituras(dados);
 
@@ -694,6 +729,7 @@
         try {
             let temMais = true;
             let alterou = false;
+            let ultimaRespostaV51 = null;
 
             while (temMais) {
                 const ultimo = mensagens.at(-1)?.id_mensagem || 0;
@@ -710,6 +746,7 @@
                 }
 
                 sincronizarLeituras(dados);
+                ultimaRespostaV51 = dados;
                 temMais = dados.tem_mais && dados.items.length > 0;
             }
 
@@ -719,6 +756,11 @@
                 const pertoDoFim = painel.scrollHeight - posicao - painel.clientHeight < 100;
                 renderizarMensagens(pertoDoFim);
                 if (!pertoDoFim) painel.scrollTop = posicao;
+            }
+
+            if (ultimaRespostaV51) {
+                gravarCacheV47(id, {...ultimaRespostaV51, items: mensagens,
+                    tem_mais: mensagens.length > 50 || !el("chat-mais-mensagens").hidden}, token());
             }
 
             if (mensagens.length) {
@@ -820,6 +862,7 @@
             if (!item.no) {
                 const no = document.createElement('div'); no.className = 'ei-chat-mensagem minha';
                 no.dataset.v47Pending = item.uuid_cliente;
+                no.dataset.mcTimestamp = new Date(item.criado).toISOString();
                 const texto = document.createElement('div'); texto.textContent = item.conteudo;
                 const horario = document.createElement('time');
                 horario.append(document.createTextNode(new Date(item.criado).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) + ' '));
@@ -838,6 +881,7 @@
             if (no.getAttribute('aria-busy') !== ocupado) no.setAttribute('aria-busy', ocupado);
             if (no.parentNode !== painel) painel.append(no);
         }
+        window.EasyInternLinhaTempoV51?.(painel);
         if (rolar) painel.scrollTop = painel.scrollHeight;
     }
     async function processarFilaV47() {
@@ -1425,7 +1469,7 @@
 
     el("em-recruiters")?.addEventListener("click", sincronizar);
     document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) { sincronizar(); atualizarNotificacoesPassivasV48(); }
+        if (!document.hidden) atualizarNotificacoesPassivasV48();
     });
 
     window.addEventListener("pagehide", () => {
@@ -1488,9 +1532,7 @@
         if (visivelAgora && !chatVisivelAnterior) {
             chatVisivelAnterior = true;
 
-            carregarConversas().catch(
-                erro => aviso(erro.message)
-            );
+            sincronizar();
 
             conectar();
         } else if (!visivelAgora) {

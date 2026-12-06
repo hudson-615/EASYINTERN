@@ -5476,3 +5476,13 @@ body .mc-photo-dialog-v47 button:focus-visible { outline: 2px solid #bd91ff; out
 }
 #section-chat [data-v47-pending] button[hidden] { display: none !important; }
 #section-chat [data-v47-pending] button { font-size: calc(11px * var(--ei-text-scale, 1)); cursor: pointer; }
+
+/* V51.01 - hover do emoji contido no campo, sem alterar a area clicavel. */
+#section-chat#section-chat#section-chat#section-chat
+:is(#chat-form, #em-network-panel .em-composer)
+button.mc-emoji-toggle:not(:disabled):not([disabled]):not([aria-disabled="true"]):hover {
+    background: radial-gradient(circle at center, var(--mc-selected) 0 13px, transparent 14px) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    border-radius: 50% !important;
+}

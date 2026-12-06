@@ -220,6 +220,10 @@ def listar_conversas(
                         ORDER BY m.id_mensagem DESC
                         LIMIT 1
                     ) AS ultima_mensagem_em,
+                    atividade_chamada.criada_em AS ultima_chamada_em,
+                    atividade_chamada.tipo AS ultima_chamada_tipo,
+                    atividade_chamada.status AS ultima_chamada_status,
+                    (atividade_chamada.id_usuario_origem = proprio.id_usuario) AS ultima_chamada_minha,
                     (
                         SELECT COUNT(*)
                         FROM mensagens_candidatos m
@@ -238,18 +242,31 @@ def listar_conversas(
                   END
                 JOIN usuarios u
                   ON u.id_usuario = c.id_usuario
+                JOIN candidatos proprio
+                  ON proprio.id_candidato = CASE
+                    WHEN co.id_solicitante = c.id_candidato THEN co.id_destinatario
+                    ELSE co.id_solicitante END
+                LEFT JOIN chat_chamadas atividade_chamada
+                  ON atividade_chamada.id_chamada = (
+                    SELECT ach.id_chamada FROM chat_chamadas ach
+                    WHERE ach.modalidade = 'social' AND ach.id_chat = ch.id_chat
+                      AND ach.status IN ('expirada', 'recusada', 'cancelada', 'encerrada')
+                      AND ((ach.id_usuario_origem = proprio.id_usuario AND ach.id_usuario_destino = c.id_usuario)
+                        OR (ach.id_usuario_destino = proprio.id_usuario AND ach.id_usuario_origem = c.id_usuario))
+                    ORDER BY ach.criada_em DESC, ach.id_chamada DESC LIMIT 1
+                  )
                 WHERE (co.id_solicitante = %s
                     OR co.id_destinatario = %s)
                   AND co.status = 'aceita'
                   AND u.ativo = 1
                   AND u.deletado_em IS NULL
-                ORDER BY COALESCE(
+                ORDER BY GREATEST(COALESCE(
                     (
                         SELECT MAX(m.enviada_em)
                         FROM mensagens_candidatos m
                         WHERE m.id_chat = ch.id_chat
                     ), ch.criado_em
-                ) DESC, ch.id_chat DESC
+                ), COALESCE(atividade_chamada.criada_em, ch.criado_em)) DESC, ch.id_chat DESC
                 LIMIT %s OFFSET %s
             """, (
                 candidato, candidato,

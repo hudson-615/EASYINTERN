@@ -1212,7 +1212,7 @@
         volume.gain.setValueAtTime(0, inicio);
 
         volume.gain.linearRampToValueAtTime(
-            0.065, inicio + 0.025
+            0.08125, inicio + 0.025
         );
 
         volume.gain.exponentialRampToValueAtTime(
