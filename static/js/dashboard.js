@@ -229,6 +229,8 @@ async function encerrarSessaoSegura() {
     }
   }
 
+  // GAB-V19: resposta de logout antigo nunca encerra uma nova conta.
+  if (getToken() !== token) return false;
   limparSessao();
 
   window.location.replace('/');

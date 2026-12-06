@@ -43,7 +43,7 @@ body[data-theme="dark"] #section-chat {
     border-radius: 50%;
     background: var(--mc-selected);
     color: var(--mc-primary);
-    font-size: 25px;
+    font-size: calc(25px * var(--ei-text-scale, 1));
 }
 
 #section-chat .em-heading::after {
@@ -58,14 +58,14 @@ body[data-theme="dark"] #section-chat {
 }
 
 #section-chat .em-heading h1 {
-    font-size: 32px !important;
+    font-size: calc(32px * var(--ei-text-scale, 1)) !important;
     font-weight: 800 !important;
     letter-spacing: -.7px;
     color: var(--mc-text);
 }
 
 #section-chat .em-heading p {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     color: var(--mc-muted);
 }
 
@@ -124,7 +124,7 @@ body[data-theme="dark"] #section-chat {
 
 #section-chat .ei-chat-sidebar h2,
 #section-chat .em-sidebar h2 {
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
     font-weight: 750;
     margin: 0 6px 16px;
 }
@@ -186,7 +186,7 @@ body[data-theme="dark"] #section-chat {
     border-radius: 50%;
     background: linear-gradient(135deg,#a65de9,#6823ca);
     color: #fff;
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
     font-weight: 750;
 }
 
@@ -198,14 +198,14 @@ body[data-theme="dark"] #section-chat {
 
 #section-chat .ei-chat-conversa strong,
 #section-chat .sc-contact strong {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     font-weight: 750;
 }
 
 #section-chat .ei-chat-conversa small,
 #section-chat .sc-contact small {
     color: var(--mc-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 #section-chat .ei-chat-conversa > *,
@@ -251,20 +251,20 @@ body[data-theme="dark"] #section-chat {
     border-radius: 50%;
     background: linear-gradient(135deg,#a65de9,#6823ca);
     color: #fff;
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
     font-weight: 750;
 }
 
 #section-chat .ei-chat-header h2,
 #section-chat .sc-header {
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
     font-weight: 800;
     color: var(--mc-text);
 }
 
 #section-chat #chat-status {
     color: var(--mc-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 #section-chat .sc-header {
@@ -303,7 +303,7 @@ body[data-theme="dark"] #section-chat {
     border-radius: 9px;
     background: linear-gradient(135deg,#b58afa,#6c22cc);
     color: #fff;
-    font-size: 26px;
+    font-size: calc(26px * var(--ei-text-scale, 1));
 }
 
 #section-chat .mc-vacancy-label {
@@ -312,17 +312,17 @@ body[data-theme="dark"] #section-chat {
     background: var(--mc-selected);
     color: var(--mc-primary);
     padding: 4px 8px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
 }
 
 #section-chat .mc-vacancy-name {
     display: block;
     margin: 5px 0;
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
 }
 
 #section-chat .mc-vacancy-company {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     color: var(--mc-muted);
 }
 
@@ -351,7 +351,7 @@ body[data-theme="dark"] #section-chat {
     border-radius: 14px 14px 14px 5px;
     background: var(--mc-selected) !important;
     color: var(--mc-text) !important;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -368,7 +368,7 @@ body[data-theme="dark"] #section-chat {
 #section-chat .ei-chat-mensagem time,
 #section-chat .sc-message small {
     display: block;
-    font-size: 10px;
+    font-size: calc(10px * var(--ei-text-scale, 1));
     margin-top: 3px;
     text-align: right;
     color: var(--mc-muted);
@@ -396,7 +396,7 @@ body[data-theme="dark"] #section-chat {
     color: var(--mc-text);
     border: 1px solid var(--mc-line);
     padding: 11px 16px;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     resize: none;
 }
 
@@ -414,12 +414,12 @@ body[data-theme="dark"] #section-chat {
 
 #section-chat #chat-enviar i,
 #section-chat .em-composer button i {
-    font-size: 19px;
+    font-size: calc(19px * var(--ei-text-scale, 1));
 }
 
 #section-chat #chat-conexao {
     padding: 0 16px 10px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     color: var(--mc-muted);
 }
 
@@ -437,7 +437,7 @@ body[data-theme="dark"] #section-chat {
 
 #section-chat .mc-details summary {
     font-weight: 800;
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
     padding-bottom: 16px;
     border-bottom: 1px solid var(--mc-line);
     cursor: pointer;
@@ -461,7 +461,7 @@ body[data-theme="dark"] #section-chat {
     background: linear-gradient(135deg,#a65de9,#6823ca);
     color: #fff;
     font-weight: 750;
-    font-size: 20px;
+    font-size: calc(20px * var(--ei-text-scale, 1));
 }
 
 #section-chat .mc-profile-name {
@@ -471,7 +471,7 @@ body[data-theme="dark"] #section-chat {
 
 #section-chat .mc-profile-state {
     align-self: start;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     color: var(--mc-muted);
 }
 
@@ -483,11 +483,11 @@ body[data-theme="dark"] #section-chat {
 #section-chat .mc-info-block strong {
     display: block;
     margin-bottom: 10px;
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
 }
 
 #section-chat .mc-info-block p {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.6;
     color: var(--mc-muted);
     overflow-wrap: anywhere;
@@ -518,11 +518,11 @@ body[data-theme="dark"] #section-chat {
     }
 
     #section-chat .em-heading h1 {
-        font-size: 25px !important;
+        font-size: calc(25px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat .em-heading p {
-        font-size: 12px;
+        font-size: calc(12px * var(--ei-text-scale, 1));
     }
 
     #section-chat .em-tabs {
@@ -533,7 +533,7 @@ body[data-theme="dark"] #section-chat {
     #section-chat button.em-tab {
         min-width: 0;
         padding: 10px 6px !important;
-        font-size: 12px;
+        font-size: calc(12px * var(--ei-text-scale, 1));
     }
 
     #section-chat .ei-chat-layout,
@@ -599,14 +599,14 @@ body[data-theme="dark"] #section-chat {
 }
 
 #section-chat .em-heading h1 {
-    font-size: 32px !important;
+    font-size: calc(32px * var(--ei-text-scale, 1)) !important;
     line-height: 1.2 !important;
     font-weight: 800 !important;
 }
 
 #section-chat .em-heading p {
     margin: 4px 0 0 !important;
-    font-size: 14px !important;
+    font-size: calc(14px * var(--ei-text-scale, 1)) !important;
 }
 
 #section-chat .em-heading::before {
@@ -679,7 +679,7 @@ body[data-theme="dark"] #section-chat {
 }
 
 #section-chat .mc-list-heading h2 {
-    font-size: 16px !important;
+    font-size: calc(16px * var(--ei-text-scale, 1)) !important;
     margin: 0 !important;
 }
 
@@ -692,7 +692,7 @@ body[data-theme="dark"] #section-chat {
     border-radius: 50%;
     background: var(--mc-selected);
     color: var(--mc-primary);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 700;
 }
 
@@ -720,7 +720,7 @@ body[data-theme="dark"] #section-chat {
 }
 
 #section-chat #chat-atualizar i {
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
 }
 
 #section-chat #chat-conversas,
@@ -739,13 +739,13 @@ body[data-theme="dark"] #section-chat {
 
 #section-chat .ei-chat-conversa strong,
 #section-chat .sc-contact strong {
-    font-size: 14px !important;
+    font-size: calc(14px * var(--ei-text-scale, 1)) !important;
     font-weight: 750 !important;
 }
 
 #section-chat .ei-chat-conversa small,
 #section-chat .sc-contact small {
-    font-size: 12px !important;
+    font-size: calc(12px * var(--ei-text-scale, 1)) !important;
     color: var(--mc-muted) !important;
 }
 
@@ -760,7 +760,7 @@ body[data-theme="dark"] #section-chat {
     place-items: center;
     background: var(--mc-primary);
     color: white;
-    font-size: 10px;
+    font-size: calc(10px * var(--ei-text-scale, 1));
     font-weight: 700;
 }
 
@@ -773,14 +773,14 @@ body[data-theme="dark"] #section-chat {
 }
 
 #section-chat .ei-chat-header h2 {
-    font-size: 17px !important;
+    font-size: calc(17px * var(--ei-text-scale, 1)) !important;
     font-weight: 750 !important;
 }
 
 #section-chat .ei-chat-acoes button {
     min-height: 34px;
     border-radius: 9px !important;
-    font-size: 12px !important;
+    font-size: calc(12px * var(--ei-text-scale, 1)) !important;
 }
 
 /* Related vacancy */
@@ -803,12 +803,12 @@ body[data-theme="dark"] #section-chat {
 }
 
 #section-chat .mc-vacancy-label {
-    font-size: 11px !important;
+    font-size: calc(11px * var(--ei-text-scale, 1)) !important;
     font-weight: 600;
 }
 
 #section-chat .mc-vacancy-name {
-    font-size: 16px !important;
+    font-size: calc(16px * var(--ei-text-scale, 1)) !important;
     font-weight: 750;
 }
 
@@ -831,7 +831,7 @@ body[data-theme="dark"] #section-chat {
     border-radius: 13px 13px 13px 5px !important;
     padding: 10px 14px !important;
     background: var(--mc-selected) !important;
-    font-size: 14px !important;
+    font-size: calc(14px * var(--ei-text-scale, 1)) !important;
     line-height: 1.5 !important;
     box-shadow: none !important;
     max-width: 82%;
@@ -847,7 +847,7 @@ body[data-theme="dark"] #section-chat {
 #section-chat .ei-chat-mensagem time,
 #section-chat .sc-message small {
     margin-top: 3px !important;
-    font-size: 10px !important;
+    font-size: calc(10px * var(--ei-text-scale, 1)) !important;
     opacity: .9;
 }
 
@@ -860,7 +860,7 @@ body[data-theme="dark"] #section-chat {
     gap: 12px;
     margin: 12px 0;
     color: var(--mc-muted);
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     flex-shrink: 0;
 }
 
@@ -912,7 +912,7 @@ body[data-theme="dark"] #section-chat {
 
 #section-chat .mc-details summary {
     list-style: none;
-    font-size: 17px !important;
+    font-size: calc(17px * var(--ei-text-scale, 1)) !important;
     font-weight: 750;
 }
 
@@ -925,7 +925,7 @@ body[data-theme="dark"] #section-chat {
 }
 
 #section-chat .mc-profile-name {
-    font-size: 16px !important;
+    font-size: calc(16px * var(--ei-text-scale, 1)) !important;
 }
 
 #section-chat .mc-info-block {
@@ -933,11 +933,11 @@ body[data-theme="dark"] #section-chat {
 }
 
 #section-chat .mc-info-block strong {
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
 }
 
 #section-chat .mc-info-block p {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 /* Dark mode */
@@ -976,11 +976,11 @@ body[data-theme="dark"] #section-chat {
     }
 
     #section-chat .em-heading h1 {
-        font-size: 25px !important;
+        font-size: calc(25px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat .em-heading p {
-        font-size: 12px !important;
+        font-size: calc(12px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat .em-heading::after {
@@ -1050,7 +1050,7 @@ body[data-theme="dark"] #section-chat {
 }
 
 #section-chat .em-heading h1 {
-    font-size: 34px !important;
+    font-size: calc(34px * var(--ei-text-scale, 1)) !important;
     font-weight: 800 !important;
 }
 
@@ -1067,7 +1067,7 @@ body[data-theme="dark"] #section-chat {
 
 #section-chat button.em-tab {
     min-height: 46px;
-    font-size: 15px !important;
+    font-size: calc(15px * var(--ei-text-scale, 1)) !important;
 }
 
 /* Three columns */
@@ -1141,7 +1141,7 @@ body[data-theme="dark"] #section-chat {
 #section-chat .ei-chat-mensagem,
 #section-chat .sc-message {
     flex-shrink: 0;
-    font-size: 15px !important;
+    font-size: calc(15px * var(--ei-text-scale, 1)) !important;
     border-radius: 13px !important;
 }
 
@@ -1172,7 +1172,7 @@ body[data-theme="dark"] #section-chat {
 }
 
 #section-chat .mc-vacancy-name {
-    font-size: 17px !important;
+    font-size: calc(17px * var(--ei-text-scale, 1)) !important;
 }
 
 /* Compact message composer */
@@ -1205,7 +1205,7 @@ body[data-theme="dark"] #section-chat {
 }
 
 #section-chat .mc-details summary {
-    font-size: 18px !important;
+    font-size: calc(18px * var(--ei-text-scale, 1)) !important;
 }
 
 #section-chat .mc-info-block p {
@@ -1216,7 +1216,7 @@ body[data-theme="dark"] #section-chat {
 }
 
 #section-chat .mc-profile-name {
-    font-size: 17px !important;
+    font-size: calc(17px * var(--ei-text-scale, 1)) !important;
 }
 
 /* Keep the complete chat inside the desktop viewport. */
@@ -1273,7 +1273,7 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
     }
 
     #section-chat .em-heading h1 {
-        font-size: 25px !important;
+        font-size: calc(25px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat .em-heading::after {
@@ -1281,7 +1281,7 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
     }
 
     #section-chat button.em-tab {
-        font-size: 12px !important;
+        font-size: calc(12px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat .ei-chat-layout,
@@ -1358,7 +1358,7 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
 #section-chat .mc-info-block strong::before {
     content: "\F1CC";
     font-family: bootstrap-icons;
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
 }
 
 @media (min-width:1201px) {
@@ -1419,7 +1419,7 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
     position: absolute;
     top: 12px;
     right: 9px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     color: var(--mc-muted);
 }
 
@@ -1433,7 +1433,7 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
 }
 
 #section-chat .mc-list-context {
-    font-size: 10px !important;
+    font-size: calc(10px * var(--ei-text-scale, 1)) !important;
 }
 
 #section-chat .mc-unread {
@@ -1457,7 +1457,7 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
     border-radius: 10px !important;
     background: transparent !important;
     color: var(--mc-text) !important;
-    font-size: 20px !important;
+    font-size: calc(20px * var(--ei-text-scale, 1)) !important;
     padding: 0 !important;
 }
 
@@ -1491,7 +1491,7 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
     border: 0 !important;
     border-radius: 8px !important;
     background: transparent !important;
-    font-size: 22px !important;
+    font-size: calc(22px * var(--ei-text-scale, 1)) !important;
 }
 
 #section-chat .mc-emoji-picker button:hover {
@@ -1513,7 +1513,7 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
     border-radius: 10px;
     background: var(--mc-background);
     color: var(--mc-text);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     text-decoration: none !important;
 }
 
@@ -1585,11 +1585,11 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
 }
 
 #section-chat .mc-preview {
-    font-size: 13px !important;
+    font-size: calc(13px * var(--ei-text-scale, 1)) !important;
 }
 
 #section-chat .mc-list-time {
-    font-size: 11px !important;
+    font-size: calc(11px * var(--ei-text-scale, 1)) !important;
 }
 
 #section-chat [hidden] {
@@ -1605,7 +1605,7 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
 
 #section-chat .mc-vacancy-meta {
     color: var(--mc-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     margin-top: 4px;
 }
 
@@ -1621,7 +1621,7 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
     color: var(--mc-primary);
     border: 1px solid var(--mc-primary);
     border-radius: 10px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 650;
     cursor: pointer;
 }
@@ -1684,7 +1684,7 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
     border-radius: 8px;
     background: linear-gradient(135deg,#b58afa,#6926ca);
     color: #fff;
-    font-size: 22px;
+    font-size: calc(22px * var(--ei-text-scale, 1));
 }
 
 #section-chat .mc-related-body {
@@ -1695,7 +1695,7 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
 #section-chat .mc-related-body strong {
     display: block;
     margin: 0 0 5px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.4;
     overflow-wrap: anywhere;
 }
@@ -1706,13 +1706,13 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
 
 #section-chat .mc-related-body small {
     display: block;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     line-height: 1.5;
     color: var(--mc-muted);
 }
 
 #section-chat .mc-related-card > i {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 #section-chat .ei-chat-mensagem:not(.minha) {
@@ -1733,12 +1733,12 @@ body[data-theme="dark"] #section-chat .sc-message:not(.minha) {
     border-radius: 50%;
     background: linear-gradient(135deg,#a65de9,#6823ca);
     color: white;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     font-weight: 700;
 }
 
 #section-chat .ei-chat-acoes button {
-    font-size: 12px !important;
+    font-size: calc(12px * var(--ei-text-scale, 1)) !important;
     font-weight: 500;
     min-height: 36px;
     padding: 8px 12px !important;
@@ -1790,7 +1790,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 }
 
 #section-chat .mc-company-about p {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.65;
     color: var(--mc-text);
     margin: 0 0 10px;
@@ -1799,7 +1799,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 
 #section-chat .mc-company-about small {
     display: block;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     line-height: 1.5;
     color: var(--mc-muted);
     margin-bottom: 14px;
@@ -1816,7 +1816,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     border-radius: 10px;
     background: var(--mc-selected);
     color: var(--mc-primary);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 650;
     cursor: pointer;
 }
@@ -1886,17 +1886,17 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     border-radius: 50%;
     background: linear-gradient(135deg,#a65de9,#6823ca);
     color: white;
-    font-size: 25px;
+    font-size: calc(25px * var(--ei-text-scale, 1));
     font-weight: 750;
 }
 
 #section-chat .mc-modal-body h2 {
-    font-size: 23px;
+    font-size: calc(23px * var(--ei-text-scale, 1));
     margin: 8px 0;
 }
 
 #section-chat .mc-modal-body p {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     line-height: 1.65;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -1944,12 +1944,12 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 #section-chat .mc-modal-avatar {
     width: 84px;
     height: 84px;
-    font-size: 28px;
+    font-size: calc(28px * var(--ei-text-scale, 1));
     margin-bottom: 18px;
 }
 
 #section-chat .mc-modal-body h2 {
-    font-size: 25px;
+    font-size: calc(25px * var(--ei-text-scale, 1));
     font-weight: 800;
 }
 
@@ -1959,7 +1959,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     background: var(--mc-selected);
     color: var(--mc-primary);
     border-radius: 20px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 #section-chat .mc-modal-location {
@@ -2024,7 +2024,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
         border-radius: 10px;
         background: var(--mc-background);
         color: var(--mc-primary);
-        font-size: 19px;
+        font-size: calc(19px * var(--ei-text-scale, 1));
         cursor: pointer;
     }
 
@@ -2078,7 +2078,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     }
 
     #section-chat .ei-chat-acoes button {
-        font-size: 11px !important;
+        font-size: calc(11px * var(--ei-text-scale, 1)) !important;
         padding: 7px 10px !important;
     }
 
@@ -2088,7 +2088,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     }
 
     #section-chat .mc-vacancy-name {
-        font-size: 14px !important;
+        font-size: calc(14px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat .mc-vacancy-icon {
@@ -2111,7 +2111,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 
     #section-chat .ei-chat-mensagem,
     #section-chat .sc-message {
-        font-size: 14px !important;
+        font-size: calc(14px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat .mc-details {
@@ -2143,7 +2143,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
         text-align: center !important;
         gap: 7px !important;
         padding: 12px 6px !important;
-        font-size: 12px !important;
+        font-size: calc(12px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat .em-heading {
@@ -2181,7 +2181,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 
     #section-chat .ei-chat-acoes button {
         min-height: 32px !important;
-        font-size: 11px !important;
+        font-size: calc(11px * var(--ei-text-scale, 1)) !important;
         padding: 6px 10px !important;
     }
 
@@ -2196,21 +2196,21 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     }
 
     #section-chat .mc-vacancy-label {
-        font-size: 10px !important;
+        font-size: calc(10px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat .mc-vacancy-name {
-        font-size: 13px !important;
+        font-size: calc(13px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat .mc-vacancy-meta {
-        font-size: 11px !important;
+        font-size: calc(11px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat .mc-view-vacancy {
         min-height: 30px !important;
         padding: 6px 10px !important;
-        font-size: 11px !important;
+        font-size: calc(11px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat#section-chat #chat-mensagens,
@@ -2241,7 +2241,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     #section-chat #chat-conteudo,
     #section-chat .em-composer input {
         min-width: 0 !important;
-        font-size: 16px !important;
+        font-size: calc(16px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat [data-mc-mobile-screen="chat"]
@@ -2273,7 +2273,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     border-radius: 12px;
     background: var(--mc-background);
     color: var(--mc-text);
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
 }
 
 @media (max-width:760px) {
@@ -2283,7 +2283,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     #section-chat#section-chat .em-composer input {
         resize: none !important;
         scrollbar-width: none;
-        line-height: 22px !important;
+        line-height: calc(22px * var(--ei-text-scale, 1)) !important;
         box-sizing: border-box;
     }
 
@@ -2357,17 +2357,17 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     border-radius: 18px;
     background: var(--mc-selected);
     color: var(--mc-primary);
-    font-size: 25px;
+    font-size: calc(25px * var(--ei-text-scale, 1));
 }
 
 #section-chat .mc-social-empty strong {
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
     font-weight: 700;
 }
 
 #section-chat .mc-social-empty p {
     color: var(--mc-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.6;
     margin: 0;
 }
@@ -2382,7 +2382,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     background: linear-gradient(110deg,#8e35df,#6820cd);
     color: white !important;
     text-decoration: none !important;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 650;
 }
 
@@ -2413,7 +2413,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     border-radius: 50%;
     background: linear-gradient(135deg,#a65de9,#6823ca);
     color: white;
-    font-size: 10px;
+    font-size: calc(10px * var(--ei-text-scale, 1));
     font-weight: 700;
 }
 
@@ -2479,7 +2479,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     border-radius: 10px;
     background: var(--mc-background);
     color: var(--mc-text);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     cursor: pointer;
 }
 
@@ -2501,7 +2501,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 @media (max-width:760px) {
     #section-chat .mc-social-header-profile {
         min-height: 40px;
-        font-size: 12px;
+        font-size: calc(12px * var(--ei-text-scale, 1));
     }
 }
 
@@ -2530,7 +2530,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     color: var(--mc-text, inherit);
     border: 0;
     border-radius: 9px;
-    font-size: 19px;
+    font-size: calc(19px * var(--ei-text-scale, 1));
     cursor: pointer;
 }
 
@@ -2597,7 +2597,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 }
 
 #section-chat .mc-attachment-preview > i {
-    font-size: 27px;
+    font-size: calc(27px * var(--ei-text-scale, 1));
     color: #9461ec;
 }
 
@@ -2615,11 +2615,11 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 }
 
 #section-chat .mc-attachment-preview strong {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 #section-chat .mc-attachment-preview small {
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     opacity: .75;
     margin-top: 4px;
 }
@@ -2634,7 +2634,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 #section-chat .mc-attachment-warning {
     flex: 0 0 100%;
     color: #e05263;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     margin: 5px 0;
 }
 
@@ -2649,7 +2649,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     #section-chat .mc-attachment-clip {
         width: 28px;
         flex-basis: 28px;
-        font-size: 17px;
+        font-size: calc(17px * var(--ei-text-scale, 1));
     }
 }
 
@@ -2672,7 +2672,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 }
 
 #section-chat .mc-file-card > i:first-child {
-    font-size: 25px;
+    font-size: calc(25px * var(--ei-text-scale, 1));
     flex-shrink: 0;
 }
 
@@ -2690,11 +2690,11 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 }
 
 #section-chat .mc-file-data strong {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 #section-chat .mc-file-data small {
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     margin-top: 4px;
     opacity: .8;
 }
@@ -2780,7 +2780,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     font-weight: 500;
     margin-top: 5px;
 }
@@ -2902,7 +2902,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 
 #section-chat .mc-file-data strong {
     max-width: 100%;
-    font-size: 13px !important;
+    font-size: calc(13px * var(--ei-text-scale, 1)) !important;
     font-weight: 650;
     line-height: 1.4;
     overflow-wrap: anywhere;
@@ -2910,7 +2910,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 }
 
 #section-chat .mc-file-data small {
-    font-size: 11px !important;
+    font-size: calc(11px * var(--ei-text-scale, 1)) !important;
     margin: 0 !important;
     line-height: 1.3;
     opacity: .8;
@@ -2921,7 +2921,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 }
 
 #section-chat .mc-shared-files .mc-file-card > i:last-child {
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
     flex-shrink: 0;
 }
 
@@ -3052,7 +3052,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     border-radius: 10px !important;
     padding: 7px 10px !important;
     white-space: nowrap;
-    font-size: 12px !important;
+    font-size: calc(12px * var(--ei-text-scale, 1)) !important;
     box-sizing: border-box;
 }
 
@@ -3061,7 +3061,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     height: 36px !important;
     min-width: 36px !important;
     padding: 0 !important;
-    font-size: 16px !important;
+    font-size: calc(16px * var(--ei-text-scale, 1)) !important;
 }
 
 #section-chat .ei-chat-acoes [hidden] {
@@ -3096,7 +3096,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 
     #section-chat .ei-chat-acoes button {
         min-height: 36px !important;
-        font-size: 11px !important;
+        font-size: calc(11px * var(--ei-text-scale, 1)) !important;
     }
 }
 
@@ -3202,7 +3202,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 
 #section-chat #chat-status[data-mc-estado-conversa="Aberto"]::after {
     content: "Processo seletivo";
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     line-height: 1.4;
 }
 
@@ -3297,7 +3297,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 
 #section-chat .ei-chat-conversa strong,
 #section-chat .sc-contact strong {
-    font-size: 13px !important;
+    font-size: calc(13px * var(--ei-text-scale, 1)) !important;
     line-height: 1.35;
 }
 
@@ -3305,11 +3305,11 @@ body[data-theme="dark"] #section-chat .em-heading::after {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 #section-chat .mc-list-context {
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     line-height: 1.3;
 }
 
@@ -3326,7 +3326,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 
 #section-chat .ei-chat-conversa strong,
 #section-chat .sc-contact strong {
-    font-size: 14px !important;
+    font-size: calc(14px * var(--ei-text-scale, 1)) !important;
     line-height: 1.3 !important;
 }
 
@@ -3343,7 +3343,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 }
 
 #section-chat .mc-list-context {
-    font-size: 11px !important;
+    font-size: calc(11px * var(--ei-text-scale, 1)) !important;
     line-height: 1.3 !important;
 }
 
@@ -3356,7 +3356,7 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 #section-chat .sc-message > small {
     float: right;
     margin: 4px 0 0 12px !important;
-    font-size: 10px !important;
+    font-size: calc(10px * var(--ei-text-scale, 1)) !important;
     line-height: 1.4;
     white-space: nowrap;
     opacity: .85;
@@ -3415,17 +3415,17 @@ body[data-theme="dark"] #section-chat .em-heading::after {
 /* Better typography */
 
 #section-chat .mc-profile-name {
-    font-size: 15px !important;
+    font-size: calc(15px * var(--ei-text-scale, 1)) !important;
     line-height: 1.4;
 }
 
 #section-chat .mc-vacancy-name {
-    font-size: 15px !important;
+    font-size: calc(15px * var(--ei-text-scale, 1)) !important;
     line-height: 1.4;
 }
 
 #section-chat .mc-info-block > strong {
-    font-size: 13px !important;
+    font-size: calc(13px * var(--ei-text-scale, 1)) !important;
 }
 
 /* Keep bottom content accessible around floating widgets */
@@ -3555,7 +3555,7 @@ body:has(#section-chat.active) #ei-ai-launch {
 }
 
 #section-chat .mc-shared-content > summary {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 700;
     cursor: pointer;
     color: var(--mc-text);
@@ -3592,7 +3592,7 @@ body:has(#section-chat.active) #ei-ai-launch {
     border-radius: 999px;
     background: #7625dc !important;
     color: #ffffff !important;
-    font-size: 10px !important;
+    font-size: calc(10px * var(--ei-text-scale, 1)) !important;
     font-weight: 750;
     line-height: 1;
     box-sizing: border-box;
@@ -3627,7 +3627,7 @@ body[data-theme="dark"] #section-chat
     #section-chat .em-tab .mc-tab-unread {
         min-width: 18px;
         height: 18px;
-        font-size: 9px !important;
+        font-size: calc(9px * var(--ei-text-scale, 1)) !important;
     }
 }
 
@@ -3666,7 +3666,7 @@ body[data-theme="dark"] #section-chat
     width: auto !important;
     float: none !important;
     margin: 0 0 1px auto !important;
-    font-size: 10px !important;
+    font-size: calc(10px * var(--ei-text-scale, 1)) !important;
     line-height: 1.3;
     white-space: nowrap;
 }
@@ -3688,7 +3688,7 @@ body[data-theme="dark"] #section-chat
 #section-chat .mc-read-receipt {
     display: inline-block;
     margin-left: 4px;
-    font-size: 15px !important;
+    font-size: calc(15px * var(--ei-text-scale, 1)) !important;
     line-height: 1;
     color: #eadbff !important;
     vertical-align: middle;
@@ -3787,24 +3787,24 @@ body[data-theme="dark"] #section-chat
     }
 
     #section-chat .mc-vacancy-name {
-        font-size: 14px !important;
+        font-size: calc(14px * var(--ei-text-scale, 1)) !important;
         margin: 3px 0 !important;
     }
 
     #section-chat .mc-vacancy-company {
-        font-size: 11px !important;
+        font-size: calc(11px * var(--ei-text-scale, 1)) !important;
         line-height: 1.4;
     }
 
     #section-chat .mc-vacancy-label {
-        font-size: 10px !important;
+        font-size: calc(10px * var(--ei-text-scale, 1)) !important;
         padding: 3px 6px !important;
     }
 
     #section-chat .mc-vacancy-icon {
         flex-basis: 38px !important;
         height: 38px !important;
-        font-size: 19px !important;
+        font-size: calc(19px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat .mc-view-vacancy {
@@ -3835,7 +3835,7 @@ body[data-theme="dark"] #section-chat
     .mc-shared-content > summary {
         padding: 8px 0 !important;
         min-height: 36px !important;
-        font-size: 15px !important;
+        font-size: calc(15px * var(--ei-text-scale, 1)) !important;
         text-align: left !important;
         justify-content: flex-start !important;
     }
@@ -3906,7 +3906,7 @@ body[data-theme="dark"] #section-chat
 }
 
 #section-chat #em-network-panel .mc-social-refresh i {
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
 }
 
 #section-chat #em-network-panel .mc-social-refresh:disabled {
@@ -3940,7 +3940,7 @@ body[data-theme="dark"] #section-chat
 
     #section-chat #em-network-panel .sc-header {
         min-height: 68px;
-        font-size: 15px !important;
+        font-size: calc(15px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat #em-network-panel .mc-search-row {
@@ -3990,13 +3990,13 @@ body[data-theme="dark"] #section-chat
     background: transparent !important;
     box-shadow: none !important;
     font-family: inherit !important;
-    font-size: 13px !important;
+    font-size: calc(13px * var(--ei-text-scale, 1)) !important;
     color: var(--mc-text) !important;
     box-sizing: border-box !important;
 }
 
 #section-chat#section-chat .mc-search-row .ec-search i {
-    font-size: 16px !important;
+    font-size: calc(16px * var(--ei-text-scale, 1)) !important;
     color: var(--mc-primary) !important;
     flex-shrink: 0 !important;
 }
@@ -4025,7 +4025,7 @@ body[data-theme="dark"] #section-chat
 
 #section-chat#section-chat .mc-search-row
 :is(#chat-atualizar, .mc-social-refresh) i {
-    font-size: 17px !important;
+    font-size: calc(17px * var(--ei-text-scale, 1)) !important;
     line-height: 1 !important;
 }
 
@@ -4093,12 +4093,12 @@ body[data-theme="dark"] #section-chat
     border-radius: 16px !important;
     background: var(--mc-selected) !important;
     color: var(--mc-primary) !important;
-    font-size: 24px !important;
+    font-size: calc(24px * var(--ei-text-scale, 1)) !important;
 }
 
 #section-chat#section-chat #em-network-panel
 .em-conversation .mc-social-empty strong {
-    font-size: 15px !important;
+    font-size: calc(15px * var(--ei-text-scale, 1)) !important;
     font-weight: 700 !important;
     color: var(--mc-text) !important;
     line-height: 1.5 !important;
@@ -4106,7 +4106,7 @@ body[data-theme="dark"] #section-chat
 
 #section-chat#section-chat #em-network-panel
 .em-conversation .mc-social-empty p {
-    font-size: 13px !important;
+    font-size: calc(13px * var(--ei-text-scale, 1)) !important;
     line-height: 1.6 !important;
     max-width: 360px;
     margin: 0 !important;
@@ -4146,14 +4146,14 @@ body[data-theme="dark"] #section-chat
 
 #section-chat#section-chat #em-network-panel
 .em-empty :is(h2, h3, h4, strong) {
-    font-size: 15px !important;
+    font-size: calc(15px * var(--ei-text-scale, 1)) !important;
     font-weight: 700 !important;
     color: var(--mc-text) !important;
     margin: 0 !important;
 }
 
 #section-chat#section-chat #em-network-panel .em-empty p {
-    font-size: 13px !important;
+    font-size: calc(13px * var(--ei-text-scale, 1)) !important;
     line-height: 1.6 !important;
     color: var(--mc-muted) !important;
     max-width: 360px;
@@ -4162,7 +4162,7 @@ body[data-theme="dark"] #section-chat
 }
 
 #section-chat#section-chat #em-network-panel .em-empty i {
-    font-size: 24px !important;
+    font-size: calc(24px * var(--ei-text-scale, 1)) !important;
     color: var(--mc-primary) !important;
 }
 
@@ -4193,7 +4193,7 @@ body[data-theme="dark"] #section-chat
     border-radius: 12px !important;
     background: #ef444410 !important;
     color: var(--ei-text, inherit) !important;
-    font-size: 14px !important;
+    font-size: calc(14px * var(--ei-text-scale, 1)) !important;
     font-weight: 500;
     line-height: 1.5;
     text-align: left;
@@ -4212,7 +4212,7 @@ body[data-theme="dark"] #section-chat
     border-radius: 50%;
     background: #ef444420;
     color: #dc2626;
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
     font-weight: 800;
 }
 
@@ -4231,7 +4231,7 @@ body[data-theme="dark"] #section-chat
     #section-chat .sc-status:not(:empty) {
         margin: 8px 10px !important;
         padding: 10px 12px !important;
-        font-size: 13px !important;
+        font-size: calc(13px * var(--ei-text-scale, 1)) !important;
         gap: 8px;
     }
 }
@@ -4266,13 +4266,13 @@ body[data-theme="dark"] #section-chat
     border-radius: 15px;
     background: #8b5cf620;
     color: var(--ei-highlight, #9563db);
-    font-size: 24px;
+    font-size: calc(24px * var(--ei-text-scale, 1));
 }
 
 #section-chat #chat-conversas .ec-empty strong,
 #section-chat .em-sidebar-empty strong,
 #section-chat .sc-list .sc-empty strong {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     font-weight: 700;
     color: var(--ei-text);
     line-height: 1.5;
@@ -4283,7 +4283,7 @@ body[data-theme="dark"] #section-chat
 #section-chat .sc-list .sc-empty p {
     max-width: 240px;
     margin: 0 !important;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.6;
     color: var(--ei-muted);
     overflow-wrap: anywhere;
@@ -4296,7 +4296,7 @@ body[data-theme="dark"] #section-chat
     border-radius: 10px;
     background: #8b5cf610;
     color: var(--ei-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -4334,11 +4334,11 @@ body .em-sidebar .em-sidebar-empty > i {
     border-radius: 15px;
     background: #8b5cf620;
     color: var(--ei-highlight, #9563db);
-    font-size: 24px !important;
+    font-size: calc(24px * var(--ei-text-scale, 1)) !important;
 }
 
 body .em-sidebar .em-sidebar-empty > strong {
-    font-size: 14px !important;
+    font-size: calc(14px * var(--ei-text-scale, 1)) !important;
     font-weight: 700;
     color: var(--ei-text);
 }
@@ -4346,7 +4346,7 @@ body .em-sidebar .em-sidebar-empty > strong {
 body .em-sidebar .em-sidebar-empty > p {
     max-width: 240px;
     margin: 0 !important;
-    font-size: 13px !important;
+    font-size: calc(13px * var(--ei-text-scale, 1)) !important;
     line-height: 1.6 !important;
     color: var(--ei-muted);
     text-align: center !important;
@@ -4391,7 +4391,7 @@ body .em-sidebar .em-sidebar-empty > p {
     margin: 0 !important;
     border: 0 !important;
     background: transparent !important;
-    font-size: 17px !important;
+    font-size: calc(17px * var(--ei-text-scale, 1)) !important;
     font-weight: 750 !important;
     line-height: 1.35;
     max-width: 100%;
@@ -4416,7 +4416,7 @@ body .em-sidebar .em-sidebar-empty > p {
     content: "Conex\00e3o profissional";
     flex-basis: 100%;
     color: var(--mc-muted);
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
 }
 
 #section-chat#section-chat #em-network-panel
@@ -4424,7 +4424,7 @@ body .em-sidebar .em-sidebar-empty > p {
     padding: 3px 8px;
     border-radius: 20px;
     background: var(--mc-selected);
-    font-size: 11px !important;
+    font-size: calc(11px * var(--ei-text-scale, 1)) !important;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -4453,7 +4453,7 @@ body .em-sidebar .em-sidebar-empty > p {
     border: 1px solid var(--mc-line) !important;
     background: transparent !important;
     color: var(--mc-muted) !important;
-    font-size: 12px !important;
+    font-size: calc(12px * var(--ei-text-scale, 1)) !important;
     white-space: nowrap;
 }
 
@@ -4494,7 +4494,7 @@ body .em-sidebar .em-sidebar-empty > p {
     border: 1px solid var(--mc-line) !important;
     background: transparent !important;
     color: var(--mc-text) !important;
-    font-size: 17px !important;
+    font-size: calc(17px * var(--ei-text-scale, 1)) !important;
 }
 
 #section-chat#section-chat #em-network-panel
@@ -4502,7 +4502,7 @@ body .em-sidebar .em-sidebar-empty > p {
     min-width: 0 !important;
     min-height: 44px !important;
     border-radius: 18px !important;
-    font-size: 14px !important;
+    font-size: calc(14px * var(--ei-text-scale, 1)) !important;
     background: var(--mc-background) !important;
 }
 
@@ -4577,7 +4577,7 @@ body .em-sidebar .em-sidebar-empty > p {
     background: transparent !important;
     background-image: none !important;
     color: var(--mc-text) !important;
-    font-size: 13px !important;
+    font-size: calc(13px * var(--ei-text-scale, 1)) !important;
     font-weight: 400 !important;
     text-align: left !important;
     text-indent: 0 !important;
@@ -4589,7 +4589,7 @@ body .em-sidebar .em-sidebar-empty > p {
 #section-chat#section-chat #em-network-panel
 .em-composer .mc-attachment-menu > button > i {
     color: inherit !important;
-    font-size: 14px !important;
+    font-size: calc(14px * var(--ei-text-scale, 1)) !important;
     flex-shrink: 0;
 }
 
@@ -4629,7 +4629,7 @@ body .em-sidebar .em-sidebar-empty > p {
 
 #section-chat#section-chat #chat-enviar i,
 #section-chat#section-chat #em-network-panel .em-composer > button[aria-label="Enviar mensagem"] i {
-    font-size: 19px !important;
+    font-size: calc(19px * var(--ei-text-scale, 1)) !important;
     line-height: 1 !important;
     color: #fff !important;
 }
@@ -4692,7 +4692,7 @@ body .em-sidebar .em-sidebar-empty > p {
 #section-chat#section-chat#section-chat
 :is(#chat-form, #em-network-panel .em-composer)
 > .mc-attachment-plus i {
-    font-size: 18px !important;
+    font-size: calc(18px * var(--ei-text-scale, 1)) !important;
     line-height: 1 !important;
 }
 
@@ -4715,9 +4715,9 @@ body .em-sidebar .em-sidebar-empty > p {
     background: var(--mc-background) !important;
     color: var(--mc-text) !important;
     font-family: inherit !important;
-    font-size: 14px !important;
+    font-size: calc(14px * var(--ei-text-scale, 1)) !important;
     font-weight: 400 !important;
-    line-height: 20px !important;
+    line-height: calc(20px * var(--ei-text-scale, 1)) !important;
     resize: none !important;
     align-self: center !important;
 }
@@ -4761,7 +4761,7 @@ button.mc-emoji-toggle {
 #section-chat#section-chat#section-chat
 :is(#chat-form, #em-network-panel .em-composer)
 .mc-emoji-toggle i {
-    font-size: 20px !important;
+    font-size: calc(20px * var(--ei-text-scale, 1)) !important;
     line-height: 1 !important;
 }
 
@@ -4793,7 +4793,7 @@ button.mc-emoji-toggle {
 #section-chat#section-chat#section-chat
 :is(#chat-form, #em-network-panel .em-composer)
 :is(#chat-enviar, button[aria-label="Enviar mensagem"]) i {
-    font-size: 19px !important;
+    font-size: calc(19px * var(--ei-text-scale, 1)) !important;
     line-height: 1 !important;
 }
 
@@ -4819,7 +4819,7 @@ button.mc-emoji-toggle {
     #section-chat#section-chat#section-chat
     :is(#chat-form, #em-network-panel .em-composer)
     :is(#chat-conteudo, input:not([type="file"])) {
-        font-size: 16px !important;
+        font-size: calc(16px * var(--ei-text-scale, 1)) !important;
         padding-left: 14px !important;
     }
 }
@@ -4830,10 +4830,10 @@ button.mc-emoji-toggle {
 :is(#chat-form, #em-network-panel .em-composer)
 :is(#chat-conteudo, input:not([type="file"])) {
     font-family: inherit !important;
-    font-size: 14px !important;
+    font-size: calc(14px * var(--ei-text-scale, 1)) !important;
     font-weight: 400 !important;
     letter-spacing: 0 !important;
-    line-height: 20px !important;
+    line-height: calc(20px * var(--ei-text-scale, 1)) !important;
     padding-top: 11px !important;
     padding-bottom: 11px !important;
     text-align: left !important;
@@ -4867,7 +4867,7 @@ button.mc-emoji-toggle {
     place-items: center !important;
     width: 22px !important;
     height: 22px !important;
-    font-size: 22px !important;
+    font-size: calc(22px * var(--ei-text-scale, 1)) !important;
     line-height: 1 !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -4887,7 +4887,7 @@ button.mc-emoji-toggle {
     #section-chat#section-chat#section-chat
     :is(#chat-form, #em-network-panel .em-composer)
     :is(#chat-conteudo, input:not([type="file"])) {
-        font-size: 16px !important;
+        font-size: calc(16px * var(--ei-text-scale, 1)) !important;
     }
 }
 
@@ -4915,7 +4915,7 @@ button.mc-emoji-toggle {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    font-size: 22px !important;
+    font-size: calc(22px * var(--ei-text-scale, 1)) !important;
     line-height: 1 !important;
     transform: none !important;
     pointer-events: none !important;
@@ -4945,8 +4945,8 @@ button.mc-emoji-toggle {
     width: 100% !important;
     gap: 12px !important;
     margin: 12px 0 !important;
-    font-size: 11px !important;
-    line-height: 16px !important;
+    font-size: calc(11px * var(--ei-text-scale, 1)) !important;
+    line-height: calc(16px * var(--ei-text-scale, 1)) !important;
     color: var(--mc-muted) !important;
     user-select: none;
 }
@@ -4958,7 +4958,7 @@ button.mc-emoji-toggle {
     border-radius: 20px !important;
     background: var(--mc-background) !important;
     color: var(--mc-muted) !important;
-    font-size: 11px !important;
+    font-size: calc(11px * var(--ei-text-scale, 1)) !important;
     font-weight: 400 !important;
 }
 
@@ -4989,7 +4989,7 @@ button.mc-emoji-toggle {
     box-sizing: border-box !important;
     padding: 9px 14px !important;
     font-family: inherit !important;
-    font-size: 14px !important;
+    font-size: calc(14px * var(--ei-text-scale, 1)) !important;
     font-weight: 400 !important;
     line-height: 1.5 !important;
     flex-shrink: 0 !important;
@@ -5013,7 +5013,7 @@ button.mc-emoji-toggle {
 #section-chat#section-chat#section-chat
 :is(.ei-chat-mensagem, .sc-message)
 :is(time, small) {
-    font-size: 10px !important;
+    font-size: calc(10px * var(--ei-text-scale, 1)) !important;
     font-weight: 400 !important;
     line-height: 1.2 !important;
 }
@@ -5075,7 +5075,7 @@ button.mc-emoji-toggle {
     #section-chat#section-chat#section-chat
     :is(.ei-chat-mensagem, .sc-message) {
         padding: 8px 12px !important;
-        font-size: 14px !important;
+        font-size: calc(14px * var(--ei-text-scale, 1)) !important;
     }
 
     #section-chat#section-chat
@@ -5260,7 +5260,7 @@ button.mc-emoji-toggle {
     border-radius: 12px;
     background: #251d36;
     color: #ffffff;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 500;
     line-height: 1.5;
     box-shadow: 0 8px 24px rgba(0,0,0,.22);
@@ -5293,7 +5293,7 @@ body.dash-body #nav-chat #badge-chat:not([hidden]) {
     background: #ede4fa !important;
     color: #6427bd !important;
     border: 1px solid #cbb4f0 !important;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     font-weight: 700;
 }
 
@@ -5386,7 +5386,7 @@ body.dash-body
  #section-chat#section-chat .mc-keyboard-v47 { position:fixed!important; inset:auto!important; top:var(--mc-vv-top)!important; left:0!important; right:0!important; width:100%!important; height:var(--mc-vv-height)!important; max-height:var(--mc-vv-height)!important; min-height:0!important; z-index:100!important; display:flex!important; flex-direction:column!important; overflow:hidden!important; margin:0!important; border-radius:0!important; background:var(--mc-surface); }
  #section-chat#section-chat .mc-keyboard-v47 :is(#chat-mensagens,.sc-messages) { flex:1 1 0!important; min-height:0!important; max-height:none!important; overflow-y:auto!important; }
  #section-chat#section-chat .mc-keyboard-v47 :is(#chat-form,.em-composer) { flex:0 0 auto!important; margin-bottom:0!important; }
- #section-chat #chat-conteudo, #section-chat .em-composer :is(input,textarea) { font-size:16px!important; }
+ #section-chat #chat-conteudo, #section-chat .em-composer :is(input,textarea) { font-size:calc(16px * var(--ei-text-scale, 1))!important; }
 }
 
 /* V47 Lote 6: accessible responsive image gallery */
@@ -5396,7 +5396,7 @@ body.dash-body
 .mc-photo-stage-v47 { width:100%; max-height:68dvh; overflow:auto; overscroll-behavior:contain; }
 .mc-photo-stage-v47 img { height:auto; object-fit:contain; }
 .mc-photo-status-v47 { display:block; text-align:center; margin-bottom:8px; }
-@media(max-width:480px) { .mc-photo-toolbar-v47 button { padding:8px; font-size:12px; min-height:40px; } }
+@media(max-width:480px) { .mc-photo-toolbar-v47 button { padding:8px; font-size:calc(12px * var(--ei-text-scale, 1)); min-height:40px; } }
 
 /* V47 Fix9: centered gallery and compact image bubbles. */
 #section-chat#section-chat .ei-chat-mensagem:has(.mc-photo-inline-v47),
@@ -5425,12 +5425,12 @@ body dialog.mc-photo-dialog-v47[open] {
 .mc-photo-dialog-v47 .mc-photo-body-v47 { display: grid; grid-template-columns: 40px minmax(0,1fr) 40px; align-items: center; gap: 8px; }
 .mc-photo-dialog-v47 .mc-photo-stage-v47 { min-width: 0; max-height: 68dvh; }
 .mc-photo-dialog-v47 .mc-photo-footer-v47 { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; }
-.mc-photo-dialog-v47 .mc-photo-status-v47 { margin: 0; min-width: 100px; font-size: 13px; }
+.mc-photo-dialog-v47 .mc-photo-status-v47 { margin: 0; min-width: 100px; font-size: calc(13px * var(--ei-text-scale, 1)); }
 body .mc-photo-dialog-v47 button {
     display: inline-flex; align-items: center; justify-content: center;
     width: 40px; height: 40px; min-width: 40px; padding: 0;
     background: #ffffff0d; color: #fff; border: 1px solid #ffffff26;
-    border-radius: 10px; cursor: pointer; font-size: 18px;
+    border-radius: 10px; cursor: pointer; font-size: calc(18px * var(--ei-text-scale, 1));
 }
 body .mc-photo-dialog-v47 button:not(:disabled):hover { background: #ffffff24; }
 body .mc-photo-dialog-v47 button:disabled { opacity: .35; cursor: default; }
@@ -5475,4 +5475,4 @@ body .mc-photo-dialog-v47 button:focus-visible { outline: 2px solid #bd91ff; out
     object-fit: contain;
 }
 #section-chat [data-v47-pending] button[hidden] { display: none !important; }
-#section-chat [data-v47-pending] button { font-size: 11px; cursor: pointer; }
+#section-chat [data-v47-pending] button { font-size: calc(11px * var(--ei-text-scale, 1)); cursor: pointer; }

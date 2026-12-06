@@ -44,7 +44,7 @@
     border: 0;
     cursor: pointer;
     padding: 8px;
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
 }
 
 .rp-scroll {
@@ -83,7 +83,7 @@
     border-radius: 50%;
     background: #7c3aed;
     color: #fff;
-    font-size: 30px;
+    font-size: calc(30px * var(--ei-text-scale, 1));
     font-weight: 700;
 }
 
@@ -95,14 +95,14 @@
 
 .rp-info h2 {
     margin: 0 0 7px;
-    font-size: 24px;
+    font-size: calc(24px * var(--ei-text-scale, 1));
     overflow-wrap: anywhere;
 }
 
 .rp-info p,
 .rp-info small {
     color: var(--ep-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.6;
 }
 
@@ -115,7 +115,7 @@
 .rp-actions button {
     padding: 11px 14px;
     border-radius: 8px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 600;
     cursor: pointer;
 }
@@ -152,7 +152,7 @@
     border-bottom: 3px solid transparent;
     padding: 14px 6px;
     color: var(--ep-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     cursor: pointer;
 }
 
@@ -181,12 +181,12 @@
 }
 
 .rp-card h3 {
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
     margin: 0 0 12px;
 }
 
 .rp-card p {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.7;
     color: var(--ep-muted);
     white-space: pre-wrap;
@@ -211,7 +211,7 @@
     color: var(--ep-accent);
     border-radius: 7px;
     padding: 7px 12px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 .rp-link {
@@ -237,12 +237,12 @@
 
 .rp-match strong {
     color: var(--ep-accent);
-    font-size: 20px;
+    font-size: calc(20px * var(--ei-text-scale, 1));
 }
 
 .rp-disclaimer {
     color: var(--ep-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     line-height: 1.6;
 }
 
@@ -270,11 +270,11 @@
         width: 76px;
         height: 76px;
         margin-top: -32px;
-        font-size: 24px;
+        font-size: calc(24px * var(--ei-text-scale, 1));
     }
 
     .rp-info h2 {
-        font-size: 19px;
+        font-size: calc(19px * var(--ei-text-scale, 1));
     }
 
     .rp-info {

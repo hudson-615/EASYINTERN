@@ -16,7 +16,7 @@
 
 .dash-sidebar .brand-name {
     color: var(--ei-text);
-    font-size: 19px;
+    font-size: calc(19px * var(--ei-text-scale, 1));
     font-weight: 800;
     letter-spacing: -.7px;
 }
@@ -44,14 +44,14 @@
     background: transparent;
     color: var(--ei-muted);
     font-family: inherit;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     font-weight: 500;
     text-align: left;
     box-sizing: border-box;
 }
 
 .dash-sidebar .nav-item > i {
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
     flex-shrink: 0;
 }
 
@@ -106,7 +106,7 @@
 }
 
 .ei2-home-heading h1 {
-    font-size: clamp(24px,3vw,32px);
+    font-size: clamp(calc(24px * var(--ei-text-scale, 1)),calc(3vw * var(--ei-text-scale, 1)),calc(32px * var(--ei-text-scale, 1)));
     letter-spacing: -.8px;
     font-weight: 750;
     color: var(--ei-text);
@@ -115,7 +115,7 @@
 
 .ei2-home-heading p {
     color: var(--ei-muted);
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     margin: 0;
 }
 
@@ -131,7 +131,7 @@
 }
 
 .ei2-home-search > i {
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
     color: var(--ei-muted);
 }
 
@@ -190,17 +190,17 @@
     border-radius: 12px;
     background: var(--ei-accent);
     color: var(--ei-highlight);
-    font-size: 22px;
+    font-size: calc(22px * var(--ei-text-scale, 1));
     margin-bottom: 4px;
 }
 
 .ei2-home-shortcut strong {
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
 }
 
 .ei2-home-shortcut span {
     color: var(--ei-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 a.ei2-home-shortcut:hover {
@@ -212,7 +212,7 @@ a.ei2-home-shortcut:hover {
 }
 
 .ei2-performance-title {
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
     margin: 24px 0 16px;
     color: var(--ei-text);
 }
@@ -261,7 +261,7 @@ a.ei2-home-shortcut:hover {
 }
 
 .ei2-home-profile h3 {
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
     margin: 0 0 22px;
     text-align: left;
 }
@@ -275,23 +275,23 @@ a.ei2-home-shortcut:hover {
     place-items: center;
     margin: 0 auto 20px;
     color: var(--ei-highlight);
-    font-size: 35px;
+    font-size: calc(35px * var(--ei-text-scale, 1));
 }
 
 .ei2-home-profile strong {
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
 }
 
 .ei2-home-profile p {
     color: var(--ei-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.6;
     margin: 10px 0 18px;
 }
 
 .ei2-home-profile a {
     color: var(--ei-highlight);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 600;
     text-decoration: none;
 }
@@ -326,14 +326,14 @@ a.ei2-home-shortcut:hover {
 }
 
 .ei2-sidebar-user-info strong {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .ei2-sidebar-user-info span {
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     color: var(--ei-muted);
 }
 
@@ -362,7 +362,7 @@ a.ei2-home-shortcut:hover {
     border-radius: 10px;
     background: var(--ei-surface);
     color: var(--ei-highlight);
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
     cursor: pointer;
     transition: background .2s, border-color .2s;
 }
@@ -449,7 +449,7 @@ a.ei2-home-shortcut:hover {
     background: var(--ei-accent);
     color: var(--ei-highlight);
     font-weight: 800;
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
 }
 
 .ei2-job-info {
@@ -459,14 +459,14 @@ a.ei2-home-shortcut:hover {
 
 .ei2-job-info h4 {
     color: var(--ei-text);
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     line-height: 1.4;
     margin: 0 0 5px;
 }
 
 .ei2-job-info p {
     color: var(--ei-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     margin: 0;
 }
 
@@ -482,21 +482,21 @@ a.ei2-home-shortcut:hover {
     color: var(--ei-text);
     border-radius: 6px;
     padding: 4px 8px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
 }
 
 .ei2-job-match {
     background: var(--ei-surface);
     border-radius: 20px;
     padding: 6px 10px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 700;
     white-space: nowrap;
 }
 
 .ei2-home-empty {
     color: var(--ei-muted);
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
 }
 
 @media(max-width:600px) {
@@ -532,7 +532,7 @@ a.ei2-home-shortcut:hover {
     );
     display: grid;
     place-items: center;
-    font-size: 29px;
+    font-size: calc(29px * var(--ei-text-scale, 1));
     font-weight: 800;
     color: var(--ei-text);
 }
@@ -632,7 +632,7 @@ body.dash-body[data-panel="candidato"]
     border: 1px solid var(--ei-border);
     border-radius: 10px;
     color: var(--ei-highlight);
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
     cursor: pointer;
 }
 
@@ -665,7 +665,7 @@ body.dash-body[data-panel="candidato"]
 
 .ei2-notification-panel h3 {
     margin: 0 0 18px;
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
 }
 
 .ei2-notification-empty {
@@ -675,18 +675,18 @@ body.dash-body[data-panel="candidato"]
 
 .ei2-notification-empty > i {
     display: block;
-    font-size: 28px;
+    font-size: calc(28px * var(--ei-text-scale, 1));
     color: var(--ei-highlight);
     margin-bottom: 12px;
 }
 
 .ei2-notification-empty strong {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 .ei2-notification-empty p {
     color: var(--ei-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     margin-top: 8px;
 }
 
@@ -719,7 +719,7 @@ body.dash-body[data-panel="candidato"]
 }
 
 .ei2-people-heading h1 {
-    font-size: 28px;
+    font-size: calc(28px * var(--ei-text-scale, 1));
     font-weight: 750;
     color: var(--ei-text);
     margin-bottom: 8px;
@@ -727,7 +727,7 @@ body.dash-body[data-panel="candidato"]
 
 .ei2-people-heading p {
     color: var(--ei-muted);
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
 }
 
 .ei2-people-frame {
@@ -740,7 +740,7 @@ body.dash-body[data-panel="candidato"]
 
 @media(max-width:600px) {
     .ei2-people-heading h1 {
-        font-size: 24px;
+        font-size: calc(24px * var(--ei-text-scale, 1));
     }
 }
 

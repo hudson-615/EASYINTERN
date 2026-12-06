@@ -1,4 +1,4 @@
-﻿/* EasyIntern - Refinamento visual final */
+/* EasyIntern - Refinamento visual final */
 
 /* VIS-01 / VIS-03 / VIS-10 */
 #vagas-recomendadas-grid,
@@ -885,7 +885,7 @@
 }
 
 #ei-perfil-educacao-status i {
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
     flex-shrink: 0;
 }
 
@@ -966,18 +966,18 @@ body .ei-profile-visibility {
     border-radius: 10px;
     background: #8b5cf620;
     color: var(--ei-highlight);
-    font-size: 19px;
+    font-size: calc(19px * var(--ei-text-scale, 1));
 }
 
 .ei-profile-visibility label {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     font-weight: 700;
     color: var(--ei-text);
 }
 
 .ei-profile-visibility .ei-privacy-description {
     margin: 0;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     line-height: 1.6;
     color: var(--ei-muted);
 }
@@ -990,7 +990,7 @@ body #ei-perfil-visibilidade {
     color: var(--ei-text);
     border: 1px solid var(--ei-border);
     border-radius: 10px;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -1015,7 +1015,7 @@ body #ei-perfil-visibilidade {
 }
 
 #ei-perfil-visibilidade-status {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     line-height: 1.5;
     overflow-wrap: anywhere;
 }
@@ -1050,12 +1050,12 @@ body .ei-profile-visibility {
 .ei-profile-visibility .ei-privacy-heading > i {
     width: 28px;
     height: 28px;
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
     border-radius: 7px;
 }
 
 .ei-profile-visibility label {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     white-space: nowrap;
 }
 
@@ -1068,13 +1068,13 @@ body #ei-perfil-visibilidade {
     min-width: 96px;
     min-height: 38px;
     padding: 6px 10px !important;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     border-radius: 8px;
 }
 
 #ei-perfil-visibilidade-status:not(:empty) {
     flex-basis: 100%;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
 }
 
 @media (max-width: 700px) {

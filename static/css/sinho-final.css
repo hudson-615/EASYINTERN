@@ -56,12 +56,12 @@ body[data-theme="dark"] {
     border-radius: 99px;
     background: var(--sinho-card);
     color: var(--sinho-text);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 700;
 }
 
 #section-overview .sinho-dashboard-hero h1 {
-    font-size: clamp(25px,3vw,40px);
+    font-size: clamp(calc(25px * var(--ei-text-scale, 1)),calc(3vw * var(--ei-text-scale, 1)),calc(40px * var(--ei-text-scale, 1)));
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -.035em;
@@ -72,7 +72,7 @@ body[data-theme="dark"] {
 
 #section-overview .sinho-dashboard-hero p {
     color: var(--sinho-muted);
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
     line-height: 1.6;
     margin: 0 0 24px;
 }
@@ -94,7 +94,7 @@ body[data-theme="dark"] {
     border: 1px solid transparent;
     border-radius: 13px;
     font: inherit;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
@@ -141,7 +141,7 @@ body[data-theme="dark"] {
     place-items: center;
     width: 46px;
     height: 46px;
-    font-size: 22px;
+    font-size: calc(22px * var(--ei-text-scale, 1));
     border-radius: 14px;
     background: var(--sinho-card);
     color: #8b5cf6;
@@ -163,7 +163,7 @@ body[data-theme="dark"] {
     top: 8px;
     right: 12px;
     z-index: 3;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     padding: 5px 10px;
     background: var(--sinho-card);
     color: var(--sinho-muted);
@@ -224,7 +224,7 @@ body[data-theme="dark"] {
     border-radius: 9px;
     background: var(--sinho-soft);
     color: var(--sinho-text);
-    font-size: 23px;
+    font-size: calc(23px * var(--ei-text-scale, 1));
     cursor: pointer;
 }
 
@@ -241,13 +241,13 @@ body[data-theme="dark"] {
 }
 
 .sinho-popup-heading strong {
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
     line-height: 1.4;
 }
 
 .sinho-welcome-popup p {
     color: var(--sinho-muted);
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     line-height: 1.65;
     margin: 14px 0;
 }

@@ -55,29 +55,29 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="/static/css/easyintern.css?v=20261202-lote2" />
   <link rel="stylesheet" href="/static/css/dashboard.css?v=13" />
-<link rel="stylesheet" href="/static/css/chat.css?v=20261205-final-v18">
+<link rel="stylesheet" href="/static/css/chat.css?v=20261206-gab-a11y-v17">
   <link rel="icon" type="image/svg+xml" href="/static/img/easyintern-logo.svg?v=2">
-<link rel="stylesheet" href="/static/css/easyintern2-empresa.css?v=9">
-<link rel="stylesheet" href="/static/css/easyintern2-ranking.css?v=2">
-<link rel="stylesheet" href="/static/css/easyintern2-processos.css?v=5">
-<link rel="stylesheet" href="/static/css/easyintern2-perfil-recrutador.css?v=1">
-<link rel="stylesheet" href="/static/css/easyintern2-mensagens.css?v=20261128-1">
-<link rel="stylesheet" href="/static/css/easyintern2-empresa-perfil.css?v=2">
+<link rel="stylesheet" href="/static/css/easyintern2-empresa.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/easyintern2-ranking.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/easyintern2-processos.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/easyintern2-perfil-recrutador.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/easyintern2-mensagens.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/easyintern2-empresa-perfil.css?v=20261206-gab-a11y-v17">
 
-<link rel="stylesheet" href="/static/css/easyintern2-configuracoes.css?v=2">
+<link rel="stylesheet" href="/static/css/easyintern2-configuracoes.css?v=20261206-gab-a11y-v17">
 <link rel="stylesheet" href="/static/css/easyintern2-empresa-configuracoes.css?v=3">
 
-<link rel="stylesheet" href="/static/css/easyintern2-navigation-fixes.css?v=20261202-modal-saida">
-<link rel="stylesheet" href="/static/css/easyintern2-acessibilidade.css?v=20261206-v44-09">
+<link rel="stylesheet" href="/static/css/easyintern2-navigation-fixes.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/easyintern2-acessibilidade.css?v=20261206-gab-a11y-v17">
 <script src="/static/js/easyintern2-acessibilidade.js?v=20261206-v48-10"></script>
-<link rel="stylesheet" href="/static/css/marco-municipios.css?v=3">
+<link rel="stylesheet" href="/static/css/marco-municipios.css?v=20261206-gab-a11y-v17">
 <link rel="stylesheet" href="/static/css/marco-acessibilidade.css?v=1">
-<link rel="stylesheet" href="/static/css/empresa-imagens.css?v=1">
-<link rel="stylesheet" href="/static/css/gabriel-layout-final.css?v=20261204-layout62">
-<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261206-v47-fix10">
-<link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=20261206-v44-11a">
-<link rel="stylesheet" href="/static/css/murilo-v44-responsive.css?v=20261206-1">
-<link rel="stylesheet" href="/static/css/murilo-v45-acabamento.css?v=20261206-45">
+<link rel="stylesheet" href="/static/css/empresa-imagens.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/gabriel-layout-final.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/murilo-v44-responsive.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/murilo-v45-acabamento.css?v=20261206-gab-a11y-v17">
 
   <!-- V47.7: evitar transicoes do tema durante inicializacao. -->
   <style>html[data-v47-starting] *, html[data-v47-starting] *::before, html[data-v47-starting] *::after { transition-duration: 0s !important; transition-delay: 0s !important; }</style>
@@ -92,7 +92,9 @@
       setTimeout(liberar, 2000);
     })();
   </script>
-<link rel="stylesheet" href="/static/css/gabriel-acabamento-v9.css?v=1">
+<link rel="stylesheet" href="/static/css/gabriel-acabamento-v9.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/sinho-experiencia.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/gabriel-paridade-v18.css?v=20261206-gab-v18">
 </head>
 <body class="dash-body" data-panel="empresa">
 <script>
@@ -197,14 +199,18 @@
 
   <!-- ── Seção: Overview ──────────────────────────────────────────────────── -->
   <section class="dash-section active" id="section-overview">
-    <div class="ei2-empresa-hero" id="ei2-empresa-hero">
-        <div>
+    <div class="ei2-empresa-hero sx-scene gab-v18-empresa-hero" id="ei2-empresa-hero">
+        <div class="gab-v18-hero-copy">
             <span class="ei2-empresa-eyebrow">PAINEL DE RECRUTAMENTO</span>
-            <h1 id="ei2-empresa-saudacao">Bem-vindo!</h1>
-            <p>Gerencie suas vagas e acompanhe seus processos seletivos.</p>
+            <h1 id="ei2-empresa-saudacao">Olá!</h1>
+            <p>Gerencie suas vagas, encontre talentos e acompanhe seus processos seletivos.</p>
+            <div class="sx-dash-actions">
+                <button type="button" class="sx-primary" id="gab-v18-publicar"><i class="bi bi-plus-circle" aria-hidden="true"></i> Publicar vaga</button>
+                <button type="button" class="sx-secondary" id="gab-v18-vagas"><i class="bi bi-briefcase" aria-hidden="true"></i> Gerenciar vagas</button>
+            </div>
         </div>
-        <div class="ei2-empresa-hero-icon">
-            <i class="bi bi-building-check"></i>
+        <div class="gab-v18-hero-visual">
+            <img class="sx-mascot" src="/static/img/sinho-recorte.webp" alt="Sinho, mascote do EasyIntern" width="856" height="1389" decoding="async">
         </div>
     </div>
     <div class="stats-grid" id="stats-grid">
@@ -1075,21 +1081,21 @@
 
 <!-- Maxwell Barvian's NumberFlow custom element -->
 <script type="module" src="https://esm.sh/number-flow"></script>
-  <script src="/static/js/dashboard.js?v=20261206-gab-mur-v11"></script>
+  <script src="/static/js/dashboard.js?v=20261206-gab-v19"></script>
 <script defer src="/static/js/chat.js?v=20261206-gab-mur-v11"></script>
-<script src="/static/js/easyintern2-empresa.js?v=20261203-lote05"></script>
+<script src="/static/js/easyintern2-empresa.js?v=20261206-gab-v18"></script>
 <script src="/static/js/easyintern2-vaga-wizard.js?v=20261202-ibge"></script>
 <script src="/static/js/easyintern2-ranking.js?v=2"></script>
 <script src="/static/js/easyintern2-processos.js?v=4"></script>
 <script src="/static/js/easyintern2-perfil-recrutador.js?v=1"></script>
 <script defer src="/static/js/easyintern2-mensagens.js?v=20261206-v48-22"></script>
 <script defer src="/static/js/easyintern2-empresa-configuracoes.js?v=20261206-v48-15"></script>
-<script src="/static/js/empresa-imagens.js?v=20261206-v47-visual1" defer></script>
+<script src="/static/js/empresa-imagens.js?v=20261206-gab-v19" defer></script>
 <script src="/static/js/murilo-chat-redesign.js?v=20261206-v48-19"></script>
 <script src="/static/js/murilo-chat-webrtc.js?v=20261206-v48-03"></script>
 <script src="/static/js/murilo-chat-chamadas-ui.js?v=20261206-v47-lote4"></script>
 <script defer src="/static/js/murilo-chat-historico.js?v=20261206-v47-horarios"></script>
 <script defer src="/static/js/murilo-v44-responsive.js?v=20261206-1"></script>
-<script src="/static/js/gabriel-acabamento-v9.js?v=1" defer></script>
+<script src="/static/js/gabriel-acabamento-v9.js?v=20261206-gab-v19" defer></script>
 </body>
 </html>

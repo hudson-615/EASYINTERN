@@ -26,7 +26,7 @@
 .ps-selector label {
     display: block;
     color: var(--ep-text);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 600;
     margin-bottom: 10px;
 }
@@ -85,17 +85,17 @@
     background: var(--ep-soft);
     color: var(--ep-accent);
     border-radius: 10px;
-    font-size: 20px;
+    font-size: calc(20px * var(--ei-text-scale, 1));
 }
 
 .ps-stat strong {
     display: block;
-    font-size: 26px;
+    font-size: calc(26px * var(--ei-text-scale, 1));
     color: var(--ep-text);
 }
 
 .ps-stat span {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     color: var(--ep-muted);
 }
 
@@ -109,7 +109,7 @@
 }
 
 .ps-results-header h3 {
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
     color: var(--ep-text);
     margin-bottom: 16px;
 }
@@ -126,7 +126,7 @@
     color: var(--ep-muted);
     border: 1px solid var(--ep-border);
     border-radius: 8px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     cursor: pointer;
 }
 
@@ -176,7 +176,7 @@
 
 .ps-candidato-info p {
     color: var(--ep-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     margin-top: 5px;
 }
 
@@ -195,7 +195,7 @@
     gap: 8px;
     text-align: center;
     color: var(--ep-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 .ps-etapa:not(:last-child)::after {
@@ -253,7 +253,7 @@
     border: 0;
     border-radius: 9px;
     font-weight: 600;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     cursor: pointer;
 }
 
@@ -261,13 +261,13 @@
     text-align: center;
     padding: 45px 20px;
     color: var(--ep-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 .ps-empty i {
     display: block;
     margin-bottom: 14px;
-    font-size: 30px;
+    font-size: calc(30px * var(--ei-text-scale, 1));
     color: var(--ep-accent);
 }
 
@@ -292,7 +292,7 @@
     }
 
     .ps-stat strong {
-        font-size: 22px;
+        font-size: calc(22px * var(--ei-text-scale, 1));
     }
 
     .ps-card {
@@ -304,7 +304,7 @@
     }
 
     .ps-etapa {
-        font-size: 10px;
+        font-size: calc(10px * var(--ei-text-scale, 1));
     }
 
     .ps-etapa-numero {
@@ -394,7 +394,7 @@
 
 .ps-kanban-header h4 {
     color: var(--ep-text);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 700;
     margin: 0;
     flex: 1;
@@ -409,7 +409,7 @@
     border-radius: 6px;
     background: var(--ep-soft);
     color: var(--ep-text);
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     font-weight: 600;
 }
 
@@ -442,7 +442,7 @@
 .ps-kanban-person .ps-avatar {
     width: 34px;
     height: 34px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
 }
 
 .ps-kanban-name {
@@ -452,7 +452,7 @@
 
 .ps-kanban-name strong {
     display: block;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     line-height: 1.4;
     color: var(--ep-text);
     overflow-wrap: anywhere;
@@ -460,7 +460,7 @@
 
 .ps-kanban-name p {
     margin-top: 5px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     line-height: 1.5;
     color: var(--ep-muted);
     overflow-wrap: anywhere;
@@ -473,7 +473,7 @@
     color: var(--ep-accent);
     border-radius: 7px;
     padding: 10px 8px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     font-weight: 600;
     cursor: pointer;
 }
@@ -489,7 +489,7 @@
     padding: 22px 8px;
     text-align: center;
     color: var(--ep-muted);
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
 }
 
 @media(max-width:700px) {
@@ -538,7 +538,7 @@
 
 .ps-drag-hint {
     color: var(--ep-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     line-height: 1.5;
     margin-top: 12px;
 }
@@ -571,7 +571,7 @@
 
 .ps-finalizado-note {
     text-align: center;
-    font-size: 10px;
+    font-size: calc(10px * var(--ei-text-scale, 1));
     color: var(--ep-muted);
 }
 
@@ -607,18 +607,18 @@
     border-radius: 12px;
     background: var(--ep-soft);
     color: var(--ep-accent);
-    font-size: 20px;
+    font-size: calc(20px * var(--ei-text-scale, 1));
     margin-bottom: 18px;
 }
 
 .ps-confirm h3 {
-    font-size: 19px;
+    font-size: calc(19px * var(--ei-text-scale, 1));
     margin: 0 0 12px;
 }
 
 .ps-confirm p {
     color: var(--ep-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.6;
 }
 
@@ -632,7 +632,7 @@
     border-radius: 9px;
     padding: 15px;
     margin: 18px 0;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 .ps-confirm-flow strong {
@@ -657,7 +657,7 @@
 .ps-confirm-actions button {
     padding: 11px 17px;
     border-radius: 8px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 600;
     cursor: pointer;
 }
@@ -739,7 +739,7 @@
     .ps-drag-hint-mobile {
         display: block;
         color: var(--ep-muted);
-        font-size: 12px;
+        font-size: calc(12px * var(--ei-text-scale, 1));
         line-height: 1.6;
         margin: 0 0 14px;
     }

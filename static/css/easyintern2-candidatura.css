@@ -51,7 +51,7 @@ body:not([data-theme="dark"]) #modal-candidatura {
     background: var(--mc-soft);
     color: var(--mc-accent);
     border-radius: 12px;
-    font-size: 21px;
+    font-size: calc(21px * var(--ei-text-scale, 1));
 }
 
 #modal-candidatura .modal-body {
@@ -62,13 +62,13 @@ body:not([data-theme="dark"]) #modal-candidatura {
 
 #modal-candidatura #modal-cand-title {
     color: var(--mc-text);
-    font-size: 21px;
+    font-size: calc(21px * var(--ei-text-scale, 1));
     font-weight: 700;
     margin: 0 0 8px;
 }
 
 #modal-candidatura .mc-description {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.6;
     color: var(--mc-muted);
     margin: 0 0 22px;
@@ -110,7 +110,7 @@ body:not([data-theme="dark"]) #modal-candidatura {
 #modal-candidatura #aviso-compartilhamento-curriculo {
     flex: 1;
     color: var(--mc-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     line-height: 1.7;
     margin: 0;
 }
@@ -130,7 +130,7 @@ body:not([data-theme="dark"]) #modal-candidatura {
     min-height: 40px;
     padding: 10px 16px;
     border-radius: 9px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 600;
 }
 

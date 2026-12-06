@@ -16,6 +16,8 @@
     let previewUrl = null;
     let ocupado = false;
     let imagemRecorte = null;
+    let credencialRecorte = null;
+    let credencialModal = null;
     let geracaoRecorte = 0;
     const dimensoesRecorte = () => tipoAtual === 'perfil' ? [512,512] : [1600,600];
 
@@ -23,7 +25,8 @@
         if (!imagemRecorte) return;
         const canvas = el('ei2-image-preview');
         const [w,h] = dimensoesRecorte();
-        canvas.width=w; canvas.height=h;
+        if (canvas.width !== w) canvas.width=w;
+        if (canvas.height !== h) canvas.height=h;
         const zoom=Number(el('ei9-crop-zoom').value);
         const escala=Math.max(w/imagemRecorte.naturalWidth,h/imagemRecorte.naturalHeight)*zoom;
         const dw=imagemRecorte.naturalWidth*escala, dh=imagemRecorte.naturalHeight*escala;
@@ -44,7 +47,7 @@
             await new Promise((resolve,reject)=>{imagem.onload=resolve;imagem.onerror=()=>reject(new Error('Imagem inválida.'));imagem.src=url;});
             if (geracao!==geracaoRecorte || credencial!==token() || !el('ei2-image-dialog').open) return;
             if (!imagem.naturalWidth || imagem.naturalWidth*imagem.naturalHeight>20000000) throw new Error('Imagem acima de 20 megapixels.');
-            imagemRecorte=imagem; arquivoSelecionado=arquivo;
+            imagemRecorte=imagem; arquivoSelecionado=arquivo; credencialRecorte=credencial;
             el('ei9-crop-zoom').value='1'; el('ei9-crop-x').value='50'; el('ei9-crop-y').value='50';
             desenharRecorte(); el('ei2-image-preview').hidden=false; el('ei9-crop-controls').hidden=false;
             el('ei2-image-save').disabled=false;
@@ -98,10 +101,12 @@
         previewUrl = null;
         arquivoSelecionado = null;
         imagemRecorte = null;
+        credencialRecorte = null;
         geracaoRecorte++;
         el('ei9-crop-controls').hidden=true;
 
-        el("ei2-image-preview").removeAttribute("src");
+        const preview = el("ei2-image-preview");
+        preview.getContext("2d").clearRect(0,0,preview.width,preview.height);
         el("ei2-image-preview").hidden = true;
         el("ei2-image-input").value = "";
         el("ei2-image-save").disabled = true;
@@ -122,6 +127,10 @@
             geracaoImagem++;
             perfil = null;
             limparImagensV47();
+            const modal = el('ei2-image-dialog');
+            const confirmacao = el('ei2-image-confirm-remove');
+            if (confirmacao?.open) confirmacao.close();
+            if (modal?.open && !ocupado) modal.close();
         }
     });
 
@@ -228,7 +237,14 @@
             valor || !arquivoSelecionado;
     }
 
+    function sessaoModalValida() {
+        return Boolean(credencialModal) && credencialModal === token();
+    }
+
     function abrir(tipo) {
+        if (ocupado || el('ei2-image-dialog').open) return;
+        credencialModal = token();
+        if (!credencialModal) return;
         tipoAtual = tipo;
 
         limparPreview();
@@ -250,6 +266,11 @@
 
     async function salvar() {
         if (ocupado || !arquivoSelecionado) return;
+        if (!sessaoModalValida() || !credencialRecorte || credencialRecorte !== token()) {
+            limparPreview();
+            mensagem('Sessão alterada. Selecione a imagem novamente.', 'erro');
+            return;
+        }
 
         bloqueio(true);
         mensagem("Salvando imagem...");
@@ -266,7 +287,9 @@
                 body: form
             });
 
+            if (!sessaoModalValida()) return;
             await carregar();
+            if (!sessaoModalValida()) return;
 
             el("ei2-image-remove").hidden = false;
 
@@ -278,11 +301,13 @@
 
         } finally {
             bloqueio(false);
+            if (!sessaoModalValida() && el('ei2-image-dialog').open) el('ei2-image-dialog').close();
         }
     }
 
     async function remover() {
         if (ocupado) return;
+        if (!sessaoModalValida()) { el('ei2-image-dialog').close(); return; }
 
         if (!el("ei2-image-confirm-remove").open) {
             el("ei2-image-confirm-remove").showModal();
@@ -291,7 +316,12 @@
     }
 
     async function confirmarRemocao() {
-        if (ocupado) return;
+        if (ocupado || !el('ei2-image-confirm-remove').open) return;
+        if (!sessaoModalValida()) {
+            el('ei2-image-confirm-remove').close();
+            el('ei2-image-dialog').close();
+            return;
+        }
 
         el("ei2-image-confirm-remove").close();
 
@@ -302,7 +332,9 @@
                 method: "DELETE"
             });
 
+            if (!sessaoModalValida()) return;
             await carregar();
+            if (!sessaoModalValida()) return;
             limparPreview();
 
             el("ei2-image-remove").hidden = true;
@@ -314,6 +346,7 @@
 
         } finally {
             bloqueio(false);
+            if (!sessaoModalValida() && el('ei2-image-dialog').open) el('ei2-image-dialog').close();
         }
     }
 
@@ -424,6 +457,7 @@
         document.body.append(confirmacao);
 
         el("ei2-image-input").onchange = async event => {
+            if (!sessaoModalValida()) { modal.close(); return; }
             const arquivo=event.target.files[0];
             limparPreview(); mensagem('');
             if (!arquivo) return;
@@ -434,6 +468,7 @@
         for (const id of ['ei9-crop-zoom','ei9-crop-x','ei9-crop-y']) el(id).addEventListener('input',desenharRecorte);
         el('ei9-crop-current').onclick=async()=>{
             if(ocupado || !perfil) return;
+            if (!sessaoModalValida()) { modal.close(); return; }
             limparPreview(); const g=geracaoRecorte, credencial=token(); const tipo=tipoAtual;
             mensagem('Carregando imagem...');
             try {
@@ -459,7 +494,7 @@
             if (ocupado) event.preventDefault();
         });
 
-        modal.addEventListener("close", limparPreview);
+        modal.addEventListener("close", () => { credencialModal = null; limparPreview(); });
 
         carregar().catch(erro => {
             console.warn("Imagens de perfil:", erro.message);

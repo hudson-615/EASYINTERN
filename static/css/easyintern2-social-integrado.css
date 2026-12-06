@@ -121,24 +121,24 @@ button, input, select {
     background: var(--ei-accent);
     color: var(--ei-highlight);
     border: 1px solid var(--ei-border);
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
 }
 
 .ei2-embedded .person h3 {
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
     font-weight: 700;
     color: var(--ei-text);
 }
 
 .ei2-embedded .person .course {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     color: var(--ei-muted);
 }
 
 .ei2-embedded .person .tag {
     background: var(--ei-surface);
     color: var(--ei-muted);
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     font-weight: 500;
     border: 1px solid var(--ei-border);
 }
@@ -148,7 +148,7 @@ button, input, select {
     border: 1px solid #6d28d9;
     color: #ffffff;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 600;
     padding: 9px 16px;
 }
@@ -159,7 +159,7 @@ button, input, select {
 
 .ei2-embedded .person .outline {
     background: transparent;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     border-radius: 8px;
     color: var(--ei-muted);
 }
@@ -169,16 +169,16 @@ button, input, select {
     padding: 4px 0;
     color: var(--ei-muted);
     font-weight: 500;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 .ei2-embedded .privacy-toolbar button {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     min-height: 36px;
 }
 
 .ei2-embedded .tabs button {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 .ei2-embedded .search-wrap {
@@ -256,7 +256,7 @@ button, input, select {
         height: 88px;
         top: -44px;
         left: 18px;
-        font-size: 25px;
+        font-size: calc(25px * var(--ei-text-scale, 1));
     }
 
     .ei2-profile-info {
@@ -264,7 +264,7 @@ button, input, select {
     }
 
     .ei2-profile-info h1 {
-        font-size: 24px;
+        font-size: calc(24px * var(--ei-text-scale, 1));
     }
 
     .ei2-profile-actions {
@@ -357,13 +357,13 @@ button, input, select {
     border: 0;
     background: transparent;
     font: inherit;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     color: var(--ei-muted);
 }
 
 .ei2-network-stat strong {
     color: var(--ei-highlight);
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
     font-weight: 700;
 }
 
@@ -383,7 +383,7 @@ button, input, select {
 .ei2-profile-actions button {
     min-height: 40px;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 .ei2-follow-btn {
@@ -393,7 +393,7 @@ button, input, select {
 
 .ei2-social-status {
     color: var(--ei-muted);
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     margin: 12px 0 0;
 }
 
@@ -426,7 +426,7 @@ button, input, select {
 }
 
 .ei2-profile-back {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     padding: 4px 0 16px;
     font-weight: 600;
 }
@@ -492,7 +492,7 @@ button, input, select {
     height: 100px;
     top: -50px;
     left: 24px;
-    font-size: 28px;
+    font-size: calc(28px * var(--ei-text-scale, 1));
     background: var(--ei-accent);
     color: var(--ei-highlight);
     border: 4px solid var(--ei-card);
@@ -503,18 +503,18 @@ button, input, select {
 }
 
 .ei2-profile-info h1 {
-    font-size: 25px;
+    font-size: calc(25px * var(--ei-text-scale, 1));
     letter-spacing: -.5px;
     margin-bottom: 6px;
 }
 
 .ei2-profile-course {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     margin-bottom: 5px;
 }
 
 .ei2-profile-location {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     margin-bottom: 10px;
 }
 
@@ -524,7 +524,7 @@ button, input, select {
 }
 
 .ei2-network-stat {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 .ei2-profile-actions {
@@ -537,11 +537,11 @@ button, input, select {
     min-width: 100px;
     min-height: 36px;
     border-radius: 7px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 .ei2-social-status {
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     margin-top: 9px;
 }
 
@@ -551,7 +551,7 @@ button, input, select {
 }
 
 .ei2-profile-tabs button {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     padding: 12px 4px;
 }
 
@@ -564,12 +564,12 @@ button, input, select {
 }
 
 .ei2-profile-block h2 {
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
     margin-bottom: 10px;
 }
 
 .ei2-profile-block p {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.7;
 }
 
@@ -577,7 +577,7 @@ button, input, select {
     background: var(--ei-surface);
     color: var(--ei-text);
     border: 1px solid var(--ei-border);
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
 }
 
 @container (min-width: 850px) {
@@ -620,7 +620,7 @@ button, input, select {
     }
 
     .ei2-profile-info h1 {
-        font-size: 22px;
+        font-size: calc(22px * var(--ei-text-scale, 1));
     }
 }
 
@@ -768,7 +768,7 @@ button, input, select {
 }
 
 .ei2-network-center > .ei2-network-title {
-    font-size: 20px;
+    font-size: calc(20px * var(--ei-text-scale, 1));
     font-weight: 700;
     margin-bottom: 16px;
 }
@@ -786,7 +786,7 @@ button, input, select {
     border: 1px solid #8b5cf633;
     background: #8b5cf610;
     border-radius: 12px;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     font-weight: 600;
 }
 
@@ -799,7 +799,7 @@ button, input, select {
 }
 
 .ei2-network-group > h3 {
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
     font-weight: 700;
     margin-bottom: 16px;
 }
@@ -809,7 +809,7 @@ button, input, select {
     display: grid;
     place-items: center;
     text-align: center;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     opacity: .7;
 }
 
@@ -821,7 +821,7 @@ button, input, select {
 }
 
 .ei2-network-person h3 {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     overflow-wrap: anywhere;
 }
 
@@ -942,7 +942,7 @@ button, input, select {
     flex: 0 0 82px !important;
     border: 4px solid var(--ei-card) !important;
     border-radius: 50% !important;
-    font-size: 25px !important;
+    font-size: calc(25px * var(--ei-text-scale, 1)) !important;
     font-weight: 750;
     background: linear-gradient(145deg,#7134db,#9b64e8);
     color: white;
@@ -950,14 +950,14 @@ button, input, select {
 }
 
 .ei2-embedded .ei2-social-person h3 {
-    font-size: 17px !important;
+    font-size: calc(17px * var(--ei-text-scale, 1)) !important;
     font-weight: 700;
     margin: 0 0 6px !important;
     overflow-wrap: anywhere;
 }
 
 .ei2-embedded .ei2-social-person .course {
-    font-size: 13px !important;
+    font-size: calc(13px * var(--ei-text-scale, 1)) !important;
     line-height: 1.5;
     color: var(--ei-muted);
 }
@@ -967,7 +967,7 @@ button, input, select {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     line-height: 1.6;
     color: var(--ei-muted);
     text-align: center;
@@ -988,14 +988,14 @@ button, input, select {
     border-radius: 20px;
     background: #8b5cf610;
     color: var(--ei-highlight);
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
 }
 
 .ei2-embedded .ei2-social-person .meta {
     margin: 0 !important;
     text-align: center;
     color: var(--ei-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 .ei2-embedded .ei2-social-person .actions {
@@ -1017,7 +1017,7 @@ button, input, select {
     color: white;
     font: inherit;
     font-weight: 650;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     cursor: pointer;
 }
 
@@ -1038,7 +1038,7 @@ button, input, select {
     padding: 8px;
     background: transparent;
     color: var(--ei-highlight);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     cursor: pointer;
 }
 
@@ -1092,7 +1092,7 @@ button, input, select {
     background: transparent;
     color: var(--ei-muted);
     font-family: inherit;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     font-weight: 600;
     cursor: pointer;
     transition: background .2s, color .2s;
@@ -1154,7 +1154,7 @@ button, input, select {
 @media(max-width:650px) {
     .ei2-social-navigation button {
         flex: 1 1 40%;
-        font-size: 12px;
+        font-size: calc(12px * var(--ei-text-scale, 1));
     }
 
     .discover[data-social-mode="requests"] .ei2-network-list {
@@ -1184,7 +1184,7 @@ button, input, select {
     background: transparent;
     color: var(--ei-muted);
     font-family: inherit;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     font-weight: 600;
     cursor: pointer;
     transition: background .2s, color .2s;
@@ -1246,7 +1246,7 @@ button, input, select {
 @media(max-width:650px) {
     .ei2-social-navigation button {
         flex: 1 1 40%;
-        font-size: 12px;
+        font-size: calc(12px * var(--ei-text-scale, 1));
     }
 
     .discover[data-social-mode="requests"] .ei2-network-list {
@@ -1282,17 +1282,17 @@ button, input, select {
     border-radius: 50%;
     background: #ef444415;
     color: #ef4444;
-    font-size: 25px;
+    font-size: calc(25px * var(--ei-text-scale, 1));
 }
 
 .ei2-social-dialog h3 {
     margin: 18px 0 10px;
-    font-size: 20px;
+    font-size: calc(20px * var(--ei-text-scale, 1));
 }
 
 .ei2-social-dialog p {
     color: var(--ei-muted);
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     line-height: 1.6;
 }
 
@@ -1414,7 +1414,7 @@ button, input, select {
     padding: 0 5px;
     border-radius: 20px;
     background: #8b5cf620;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     font-weight: 700;
 }
 
@@ -1459,7 +1459,7 @@ button, input, select {
     color: var(--ei-text);
     border: 1px solid #8b5cf655;
     box-shadow: 0 8px 30px #00000020;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     font-weight: 550;
 }
 
@@ -1496,7 +1496,7 @@ button, input, select {
 
 .ei2-network-group-header h3 {
     margin: 0;
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
 }
 
 .ei2-network-empty-final {
@@ -1518,19 +1518,19 @@ button, input, select {
     border-radius: 50%;
     background: #8b5cf618;
     color: #8b5cf6;
-    font-size: 32px;
+    font-size: calc(32px * var(--ei-text-scale, 1));
     margin: 0 auto 12px;
 }
 
 .ei2-network-empty-final h4 {
     margin: 0;
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
 }
 
 .ei2-network-empty-final p {
     margin: 0;
     color: var(--ei-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.6;
 }
 
@@ -1553,7 +1553,7 @@ button, input, select {
     border-radius: 50%;
     background: linear-gradient(145deg,#7134db,#a47aef);
     color: white;
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
     font-weight: 700;
 }
 
@@ -1568,7 +1568,7 @@ button, input, select {
 
 .ei2-network-contact-info p {
     margin: 0;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     color: var(--ei-muted);
 }
 
@@ -1666,7 +1666,7 @@ button, input, select {
     color: #ffffff;
     border: 1px solid #7134db;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 600;
     cursor: pointer;
     transition: background .2s;
@@ -1792,7 +1792,7 @@ button, input, select {
     .ei2-network-symbol {
         width: 46px;
         height: 46px;
-        font-size: 23px;
+        font-size: calc(23px * var(--ei-text-scale, 1));
         margin-bottom: 4px;
     }
 
@@ -1843,11 +1843,11 @@ button, input, select {
 }
 
 .ei2-project-cover i {
-    font-size: 32px;
+    font-size: calc(32px * var(--ei-text-scale, 1));
 }
 
 .ei2-project-category {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 600;
     padding: 7px 10px;
     background: #ffffff26;
@@ -1855,12 +1855,12 @@ button, input, select {
 }
 
 .ei2-public-project-card .ei2-project-title {
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
     margin: 0 0 10px;
 }
 
 .ei2-public-project-card .ei2-project-description {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     line-height: 1.6;
     margin: 0 0 14px;
     color: var(--ei-muted);
@@ -1993,7 +1993,7 @@ button, input, select {
         flex: 1 1 auto;
         min-height: 44px;
         padding: 8px !important;
-        font-size: 12px !important;
+        font-size: calc(12px * var(--ei-text-scale, 1)) !important;
     }
 
 

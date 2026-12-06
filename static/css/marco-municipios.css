@@ -44,7 +44,7 @@
     padding: 10px 12px;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     line-height: 1.4;
     font-weight: 500;
     overflow-wrap: anywhere;
@@ -55,7 +55,7 @@
 .marco-ibge-opcao::before {
     content: "\f3e8";
     font-family: bootstrap-icons;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     color: #9564fa;
     flex-shrink: 0;
 }

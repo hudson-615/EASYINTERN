@@ -35,7 +35,7 @@
     box-shadow: 0 3px 12px #00000020;
     cursor: pointer;
     z-index: 5;
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
 }
 
 .cep-avatar .ei2-image-edit-button {
@@ -74,12 +74,12 @@ html[data-theme="dark"] .ei2-image-dialog {
 }
 
 .ei2-image-dialog h3 {
-    font-size: 21px;
+    font-size: calc(21px * var(--ei-text-scale, 1));
     margin: 0 0 12px;
 }
 
 .ei2-image-dialog p {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     line-height: 1.6;
     margin: 10px 0;
 }

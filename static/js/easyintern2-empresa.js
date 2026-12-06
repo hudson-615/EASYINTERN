@@ -153,6 +153,8 @@
     }
 
     const atalhos = {
+        'gab-v18-publicar': 'btn-nova-vaga-header',
+        'gab-v18-vagas': 'nav-vagas',
         'ep-quick-publish': 'btn-nova-vaga-header',
         'ep-quick-candidates': 'nav-candidatos',
         'ep-quick-jobs': 'nav-vagas',

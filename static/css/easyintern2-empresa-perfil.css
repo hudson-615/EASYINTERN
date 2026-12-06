@@ -27,14 +27,14 @@ body[data-theme="dark"] #section-perfil {
 }
 
 .cep-heading h1 {
-    font-size: 28px;
+    font-size: calc(28px * var(--ei-text-scale, 1));
     color: var(--cep-text);
     margin: 0 0 6px;
 }
 
 .cep-heading p {
     color: var(--cep-muted);
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     margin: 0;
 }
 
@@ -72,7 +72,7 @@ body[data-theme="dark"] #section-perfil {
     border-radius: 50%;
     background: #6d28d9;
     color: #fff;
-    font-size: 42px;
+    font-size: calc(42px * var(--ei-text-scale, 1));
 }
 
 .cep-name {
@@ -82,7 +82,7 @@ body[data-theme="dark"] #section-perfil {
 }
 
 .cep-name h2 {
-    font-size: 24px;
+    font-size: calc(24px * var(--ei-text-scale, 1));
     color: var(--cep-text);
     margin: 0 0 10px;
     overflow-wrap: anywhere;
@@ -94,7 +94,7 @@ body[data-theme="dark"] #section-perfil {
     color: var(--cep-accent);
     padding: 5px 12px;
     border-radius: 20px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 600;
 }
 
@@ -124,7 +124,7 @@ body[data-theme="dark"] #section-perfil {
     gap: 10px;
     margin: 0;
     padding: 20px 22px;
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
     color: var(--cep-text);
     border-bottom: 1px solid var(--cep-border);
 }
@@ -140,7 +140,7 @@ body[data-theme="dark"] #section-perfil {
 }
 
 #empresa-perfil-descricao {
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
     line-height: 1.8;
     font-weight: 400;
     white-space: pre-wrap;
@@ -160,7 +160,7 @@ body[data-theme="dark"] #section-perfil {
 
 .cep-notice p {
     margin: 0;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     line-height: 1.7;
 }
 
@@ -173,7 +173,7 @@ body[data-theme="dark"] #section-perfil {
     padding: 12px 0;
     color: var(--cep-text) !important;
     border-bottom: 1px solid var(--cep-border);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     overflow-wrap: anywhere;
 }
 
@@ -212,13 +212,13 @@ body[data-theme="dark"] #section-perfil {
     }
 
     .cep-name h2 {
-        font-size: 21px;
+        font-size: calc(21px * var(--ei-text-scale, 1));
     }
 
     .cep-avatar {
         width: 90px;
         height: 90px;
-        font-size: 34px;
+        font-size: calc(34px * var(--ei-text-scale, 1));
         margin-top: -44px;
     }
 
