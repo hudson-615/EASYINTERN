@@ -41,9 +41,9 @@
 
     function aviso(texto = "") {
         const elemento = el("chat-aviso");
-        elemento.setAttribute("role", "status");
-        elemento.setAttribute("aria-live", "polite");
-        elemento.textContent = texto;
+        if (elemento.getAttribute("role") !== "status") elemento.setAttribute("role", "status");
+        if (elemento.getAttribute("aria-live") !== "polite") elemento.setAttribute("aria-live", "polite");
+        if (elemento.textContent !== texto) elemento.textContent = texto;
     }
 
     async function api(caminho, metodo = "GET", dados = null) {
@@ -112,28 +112,31 @@
     }
 
     function atualizarControles() {
-        el("chat-form").hidden = !conversa;
-        el("chat-conteudo").disabled = !podeEnviar();
-        el("chat-enviar").disabled = !podeEnviar() || enviando;
-        el("chat-bloquear").disabled = !podeEnviar();
-        el("chat-encerrar").disabled =
-            !conversa || conversa.status === "Encerrado";
+        const permitido = podeEnviar();
+        const valores = [["chat-form", "hidden", !conversa],
+            ["chat-conteudo", "disabled", !permitido],
+            ["chat-enviar", "disabled", !permitido || enviando],
+            ["chat-bloquear", "disabled", !permitido],
+            ["chat-encerrar", "disabled", !conversa || conversa.status === "Encerrado"]];
+        for (const [id, prop, valor] of valores) {
+            const elemento = el(id);
+            if (elemento[prop] !== valor) elemento[prop] = valor;
+        }
     }
 
     function atualizarCabecalho() {
         if (!conversa) return;
 
-        el("chat-nome").textContent =
-            conversa.participante_nome || "Conversa";
+        const nome = conversa.participante_nome || "Conversa";
+        if (el("chat-nome").textContent !== nome) el("chat-nome").textContent = nome;
 
         const estadoConversa = el("chat-status");
 
-        estadoConversa.textContent = conversa.expirado
-            ? "Conversa expirada"
-            : conversa.status;
-
-        estadoConversa.dataset.mcEstadoConversa =
-            conversa.expirado ? "expirada" : conversa.status;
+        const texto = conversa.expirado ? "Conversa expirada" : conversa.status;
+        const estado = conversa.expirado ? "expirada" : conversa.status;
+        if (estadoConversa.textContent !== texto) estadoConversa.textContent = texto;
+        if (estadoConversa.dataset.mcEstadoConversa !== estado)
+            estadoConversa.dataset.mcEstadoConversa = estado;
 
         atualizarControles();
     }
@@ -164,10 +167,19 @@
     }
 
     let assinaturaConversas = null;
+    function selecionarListaV48() {
+        el("chat-conversas").querySelectorAll("button[data-mc-chat-id]").forEach(botao => {
+            const valor = String(Boolean(conversa && String(conversa.id_chat) === botao.dataset.mcChatId));
+            if (botao.getAttribute("aria-pressed") !== valor) botao.setAttribute("aria-pressed", valor);
+        });
+    }
     function renderizarConversas(items, anexar = false) {
         const lista = el("chat-conversas");
-        const assinatura = JSON.stringify([geracaoSessao, conversa?.id_chat, new Date().toDateString(), items]);
-        if (!anexar && assinatura === assinaturaConversas && lista.hasChildNodes()) return;
+        const assinatura = JSON.stringify([geracaoSessao, new Date().toDateString(), items]);
+        if (!anexar && assinatura === assinaturaConversas && lista.hasChildNodes()) {
+            selecionarListaV48();
+            return;
+        }
         assinaturaConversas = anexar ? null : assinatura;
 
         if (!anexar) lista.replaceChildren();
@@ -247,6 +259,10 @@
 
             prepararV47(botao, item.id_chat);
             botao.addEventListener("click", () => {
+                verificarSessao();
+                if (!botao.isConnected) return;
+                if (conversa && String(conversa.id_chat) === String(item.id_chat) && !carregandoInicial && mensagens.length) return;
+                if (conversa && String(conversa.id_chat) === String(item.id_chat) && carregandoInicial) return;
                 abrirConversa(item).catch(e => aviso(e.message));
             });
 
@@ -254,8 +270,11 @@
         }
     }
 
+    let listaProntaEmpV48 = false;
+    let timerListaEmpV48 = null;
     async function carregarConversas(proxima = false) {
-        if (carregandoConversas) return;
+        verificarSessao();
+        if (!token() || paginaSuspensa || carregandoConversas) return;
 
         carregandoConversas = true;
         const geracao = geracaoSessao;
@@ -293,6 +312,7 @@
             }
 
             renderizarConversas([...conversasCarregadas.values()]);
+            listaProntaEmpV48 = true;
 
             if (proxima || pagina === 1) {
                 botao.hidden = !dados.tem_proxima;
@@ -335,18 +355,14 @@
         const lida = mensagem.lida === true ||
             mensagem.lida === 1;
 
-        indicador.className = lida
+        const classe = lida
             ? 'bi bi-check2-all mc-read-receipt mc-read-confirmed'
             : 'bi bi-check2 mc-read-receipt';
-
-        indicador.title = lida
-            ? 'Mensagem lida'
-            : 'Mensagem enviada';
-
-        indicador.setAttribute('role', 'img');
-        indicador.setAttribute(
-            'aria-label', indicador.title
-        );
+        const titulo = lida ? 'Mensagem lida' : 'Mensagem enviada';
+        if (indicador.className !== classe) indicador.className = classe;
+        if (indicador.title !== titulo) indicador.title = titulo;
+        if (indicador.getAttribute('role') !== 'img') indicador.setAttribute('role', 'img');
+        if (indicador.getAttribute('aria-label') !== titulo) indicador.setAttribute('aria-label', titulo);
     }
 
     function sincronizarLeituras(dados) {
@@ -405,6 +421,11 @@
         // MURILO - CHAT DATE SEPARATORS
 
         let ultimoDia = "";
+        const hoje = new Date();
+        const ontem = new Date(hoje);
+        ontem.setDate(ontem.getDate() - 1);
+        const diaHoje = hoje.toLocaleDateString("pt-BR");
+        const diaOntem = ontem.toLocaleDateString("pt-BR");
 
         for (const mensagem of mensagens) {
             const dataMensagem = dataUtcV47(mensagem.enviada_em);
@@ -423,16 +444,7 @@
 
                     // V42.17A - BUSINESS DATE LABELS
 
-                    const ontem = new Date();
-
-                    ontem.setDate(ontem.getDate() - 1);
-
-                    const rotulo =
-                        dia === new Date().toLocaleDateString("pt-BR")
-                            ? "Hoje"
-                            : dia === ontem.toLocaleDateString("pt-BR")
-                                ? "Ontem"
-                                : dia;
+                    const rotulo = dia === diaHoje ? "Hoje" : dia === diaOntem ? "Ontem" : dia;
 
                     if (etiqueta.textContent !== rotulo) etiqueta.textContent = rotulo;
                     if (!etiqueta.parentNode) separador.append(etiqueta);
@@ -622,8 +634,14 @@
         el("chat-mais-mensagens").hidden = true;
 
         atualizarCabecalho();
-        renderizarMensagens();
-        if (!previa) el("chat-mensagens").textContent = "Carregando conversa...";
+        selecionarListaV48();
+        if (!previa) {
+            el("chat-mensagens").textContent = "Carregando conversa...";
+            atualizarControles();
+        } else {
+            renderizarMensagens();
+            restaurarPosicaoV47(item.id_chat, el("chat-mensagens"));
+        }
         aviso();
 
         try {
@@ -637,8 +655,10 @@
             const mudou = JSON.stringify(mensagens) !== JSON.stringify(novas);
             mensagens = novas;
             gravarCacheV47(item.id_chat, dados, credencial);
-            if (!previa || mudou) renderizarMensagens();
-            restaurarPosicaoV47(item.id_chat, el("chat-mensagens"));
+            if (!previa || mudou) {
+                renderizarMensagens();
+                restaurarPosicaoV47(item.id_chat, el("chat-mensagens"));
+            }
             sincronizarLeituras(dados);
 
             el("chat-mais-mensagens").hidden = !dados.tem_mais;
@@ -1076,14 +1096,10 @@
         if (badge.textContent !== texto)
             badge.textContent = texto;
 
-        badge.hidden = total === 0;
-
-        badge.title = total + ' mensagens nao lidas';
-
-        badge.setAttribute(
-            'aria-label',
-            badge.title
-        );
+        if (badge.hidden !== (total === 0)) badge.hidden = total === 0;
+        const rotulo = total + ' mensagens nao lidas';
+        if (badge.title !== rotulo) badge.title = rotulo;
+        if (badge.getAttribute('aria-label') !== rotulo) badge.setAttribute('aria-label', rotulo);
     }
 
     function desenharBadge() {
@@ -1107,10 +1123,8 @@
         if (badge.textContent !== texto) badge.textContent = texto;
         if (badge.hidden !== (total === 0)) badge.hidden = total === 0;
 
-        badge.setAttribute(
-            "aria-label",
-            `${texto} mensagens nao lidas`
-        );
+        const rotulo = `${texto} mensagens nao lidas`;
+        if (badge.getAttribute("aria-label") !== rotulo) badge.setAttribute("aria-label", rotulo);
 
         if (menu) {
             let indicador = el("chat-menu-indicador");
@@ -1126,16 +1140,22 @@
             if (indicador.textContent !== texto) indicador.textContent = texto;
             if (indicador.hidden !== (total === 0)) indicador.hidden = total === 0;
 
-            indicador.setAttribute(
-                "aria-label",
-                `${texto} mensagens nao lidas`
-            );
+            if (indicador.getAttribute("aria-label") !== rotulo) indicador.setAttribute("aria-label", rotulo);
         }
     }
 
     let consultandoNotificacoes = false;
     let sessaoNotificacoesRejeitada = null;
     let repetirNotificacoesApos = 0;
+
+    let ultimaConsultaPassivaV48 = 0;
+    let sessaoConsultaPassivaV48 = null;
+    function atualizarNotificacoesPassivasV48() {
+        const cred = token();
+        if (!cred || document.hidden || paginaSuspensa || consultandoNotificacoes) return;
+        if (cred === sessaoConsultaPassivaV48 && Date.now() - ultimaConsultaPassivaV48 < 1500) return;
+        return atualizarNotificacoes();
+    }
 
     async function atualizarNotificacoes() {
         verificarSessao();
@@ -1148,6 +1168,8 @@
             Date.now() < repetirNotificacoesApos) return;
 
         consultandoNotificacoes = true;
+        sessaoConsultaPassivaV48 = sessao;
+        ultimaConsultaPassivaV48 = Date.now();
 
         try {
             const dados = await api("/contador");
@@ -1211,6 +1233,7 @@
         mensagensPendentes.clear();
         limparFilaV47();
         conversasCarregadas.clear();
+        listaProntaEmpV48 = false;
         ultimaLeitura.clear();
 
         el("chat-conversas").replaceChildren();
@@ -1402,7 +1425,7 @@
 
     el("em-recruiters")?.addEventListener("click", sincronizar);
     document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) { sincronizar(); atualizarNotificacoes(); }
+        if (!document.hidden) { sincronizar(); atualizarNotificacoesPassivasV48(); }
     });
 
     window.addEventListener("pagehide", () => {
@@ -1419,13 +1442,13 @@
     });
 
     window.addEventListener("storage", verificarSessao);
-    window.addEventListener("focus", atualizarNotificacoes);
+    window.addEventListener("focus", atualizarNotificacoesPassivasV48);
 
     conectar();
 
     atualizarNotificacoes();
 
-    setInterval(atualizarNotificacoes, 5000);
+    setInterval(atualizarNotificacoesPassivasV48, 5000);
 
     setInterval(() => {
         if (!token()) {
@@ -1488,5 +1511,25 @@
     );
 
     requestAnimationFrame(carregarAoExibir);
+
+    // V48.22: warm the initial list after page load, without opening a chat.
+    function prepararListaEmpV48() {
+        verificarSessao();
+        const cred = token();
+        if (!cred || paginaSuspensa || document.hidden || listaProntaEmpV48 ||
+            carregandoConversas || timerListaEmpV48 !== null) return;
+        timerListaEmpV48 = setTimeout(() => {
+            timerListaEmpV48 = null;
+            if (cred !== token() || paginaSuspensa || document.hidden || listaProntaEmpV48) return;
+            void carregarConversas().catch(() => {});
+        }, 200);
+    }
+    if (document.readyState === 'complete') prepararListaEmpV48();
+    else window.addEventListener('load', prepararListaEmpV48, {once: true});
+    window.addEventListener('pageshow', prepararListaEmpV48);
+    document.addEventListener('visibilitychange', prepararListaEmpV48);
+    window.addEventListener('pagehide', () => {
+        clearTimeout(timerListaEmpV48); timerListaEmpV48 = null;
+    });
 
 })();

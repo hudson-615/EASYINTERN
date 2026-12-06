@@ -667,6 +667,40 @@
     let searchRequestId = 0;
 
     const verifiedQuickChips = new Map();
+    // V48: cache curto, limitado e apenas do catalogo de formacoes.
+    const catalogoV48 = new Map();
+    let sessaoCatalogoV48 = store.getToken();
+    function consultarCatalogoV48(url) {
+      const sessao = store.getToken();
+      if (sessao !== sessaoCatalogoV48) {
+        catalogoV48.clear();
+        sessaoCatalogoV48 = sessao;
+      }
+      const anterior = catalogoV48.get(url);
+      if (anterior && (anterior.pendente || anterior.expira > Date.now()))
+        return anterior.promise;
+      const entrada = { pendente: true, expira: 0, promise: null };
+      entrada.promise = apiFetch(url, null, 'GET').then(items => {
+        if (sessao !== store.getToken()) throw new Error('Sessao alterada.');
+        if (!Array.isArray(items)) throw new Error('Formato de resposta invalido.');
+        entrada.pendente = false;
+        entrada.expira = Date.now() + 30000;
+        return items;
+      }).catch(erro => {
+        if (catalogoV48.get(url) === entrada) catalogoV48.delete(url);
+        throw erro;
+      });
+      catalogoV48.set(url, entrada);
+      while (catalogoV48.size > 24) catalogoV48.delete(catalogoV48.keys().next().value);
+      return entrada.promise;
+    }
+    window.addEventListener('storage', () => {
+      if (sessaoCatalogoV48 !== store.getToken()) {
+        catalogoV48.clear();
+        sessaoCatalogoV48 = store.getToken();
+        searchRequestId++;
+      }
+    });
 
     // Confirma os botões rápidos no catálogo antes de exibi-los.
     async function verifyQuickChips() {
@@ -685,7 +719,7 @@
             const url =
               `${API.dataAreas}?q=${encodeURIComponent(nome)}&limit=35`;
 
-            const items = await apiFetch(url, null, 'GET');
+            const items = await consultarCatalogoV48(url);
             if (!Array.isArray(items)) return;
 
             const match = items.find(item =>
@@ -735,7 +769,7 @@
             query.trim().slice(0, 100)
           )}${typeParam}&limit=35`;
 
-        const data = await apiFetch(url, null, 'GET');
+        const data = await consultarCatalogoV48(url);
 
         if (requestId !== searchRequestId) return;
 

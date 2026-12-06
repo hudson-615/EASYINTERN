@@ -2177,7 +2177,8 @@
                 assinatura: '',
                 arquivos: [],
                 controller: null,
-                versao: 0
+                versao: 0,
+                renderV48: null
             });
         }
 
@@ -2233,17 +2234,21 @@
         for (const [botao, p] of previewsV47) {
             if (!botao.isConnected || token() !== p.sessao || p.form.dataset.mcConversationId !== p.id) {
                 p.controller.abort();
-                if (p.url) URL.revokeObjectURL(p.url);
+                if (p.url) { URL.revokeObjectURL(p.url); p.url = null; }
                 p.dialog?.close();
                 botao.querySelector('img')?.remove();
                 previewsV47.delete(botao);
             }
         }
+        for (let i = filaV47.length - 1; i >= 0; i--) {
+            const tarefa = filaV47[i];
+            if (previewsV47.get(tarefa.botao) !== tarefa.preview) filaV47.splice(i, 1);
+        }
     }
     function executarPreviewsV47() {
         while (ativosV47 < 2 && filaV47.length) {
             const tarefa = filaV47.shift();
-            if (!previewsV47.has(tarefa.botao)) continue;
+            if (previewsV47.get(tarefa.botao) !== tarefa.preview) continue;
             ativosV47++;
             tarefa.run().finally(() => { ativosV47--; executarPreviewsV47(); });
         }
@@ -2253,8 +2258,9 @@
         const p = {sessao, form, id, item, controller: new AbortController(), url: null, dialog: null};
         previewsV47.set(botao, p);
         const valido = () => botao.isConnected && previewsV47.get(botao) === p && token() === sessao && form.dataset.mcConversationId === id;
-        filaV47.push({botao, run: async () => {
+        filaV47.push({botao, preview: p, run: async () => {
             const timeout = setTimeout(() => p.controller.abort(), 15000);
+            let previewProntoV48 = false;
             try {
                 if (!valido() || !sessao) return;
                 const r = await fetch(base + '/conversas/' + id + '/anexos/' + item.id_mensagem, {
@@ -2277,6 +2283,7 @@
                 botao.classList.add('mc-photo-inline-v47');
                 botao.replaceChildren(img);
                 botao.title = 'Visualizar imagem';
+                previewProntoV48 = true;
                 botao.onclick = () => {
                     if (!valido() || p.dialog?.open) return;
                     const dialog = criar('dialog', 'mc-photo-dialog-v47');
@@ -2361,12 +2368,22 @@
                     dialog.showModal(); render();
                 };
             } catch (_) { /* Preserve authorized download fallback. */ }
-            finally { clearTimeout(timeout); if (!valido() && p.url) { URL.revokeObjectURL(p.url); p.url = null; } }
+            finally {
+                clearTimeout(timeout);
+                if ((!valido() || !previewProntoV48) && p.url) {
+                    URL.revokeObjectURL(p.url);
+                    p.url = null;
+                }
+            }
         }});
         executarPreviewsV47();
     }
     window.addEventListener('pagehide', () => {
-        for (const p of previewsV47.values()) { p.controller.abort(); if (p.url) URL.revokeObjectURL(p.url); p.dialog?.close(); }
+        for (const p of previewsV47.values()) {
+            p.controller.abort();
+            if (p.url) { URL.revokeObjectURL(p.url); p.url = null; }
+            p.dialog?.close();
+        }
         previewsV47.clear(); filaV47.length = 0;
     });
 
@@ -2444,7 +2461,7 @@
 
             const card = cartao(form, base, id, item);
             bloco.insertBefore(card, bloco.firstChild);
-            if (mimeV47.test(item.mime_type || "") && Number(item.tamanho_bytes) <= 10485760) fotoV47(card, form, base, id, item);
+            if (mimeV47.test(item.mime_type || "") && Number(item.tamanho_bytes) <= 5242880) fotoV47(card, form, base, id, item);
         });
 
         const detalhes = painel.querySelector('.mc-details');
@@ -2525,6 +2542,7 @@
             s.assinatura = '';
             s.arquivos = [];
             s.versao++;
+            s.renderV48 = null;
 
             painel.querySelector('.mc-shared-files')?.remove();
         }
@@ -2538,9 +2556,20 @@
         ).join(',');
 
         if (s.assinatura === assinatura) {
-            renderizar(
-                painel, form, base, id, blocos, s.arquivos
-            );
+            const anterior = s.renderV48;
+            const detalhes = painel.querySelector('.mc-details');
+            const area = detalhes?.querySelector('.mc-shared-files') || null;
+            if (anterior && anterior.arquivos === s.arquivos &&
+                anterior.detalhes === detalhes && anterior.area === area &&
+                anterior.blocos.length === blocos.length &&
+                blocos.every((bloco, i) => bloco === anterior.blocos[i] &&
+                    bloco.querySelector('.mc-file-card') === anterior.cards[i])) return;
+            renderizar(painel, form, base, id, blocos, s.arquivos);
+            s.renderV48 = {
+                arquivos: s.arquivos, detalhes,
+                area: detalhes?.querySelector('.mc-shared-files') || null,
+                blocos, cards: blocos.map(bloco => bloco.querySelector('.mc-file-card'))
+            };
 
             return;
         }
