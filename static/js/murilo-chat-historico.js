@@ -324,7 +324,7 @@
 
             const dados = await resposta.json();
 
-            if (!contextoValido(ctx)) return;
+            if (!contextoValido(ctx) || estados.get(estado.chave) !== estado) return;
 
             estado.repetirApos = 0;
             for (const item of dados.items || [])
@@ -343,6 +343,29 @@
             estado.carregando = false;
         }
     }
+
+    window.EasyInternHistoricoV53 = (modalidade, apenasConsulta = false) => {
+        if (sessao !== token()) { estados.clear(); sessao = token(); }
+        const ctx = contexto(modalidade);
+        if (!sessao || !ctx || !contextoValido(ctx)) return;
+        const chave = modalidade + ':' + ctx.id;
+        if (!estados.has(chave)) {
+            if (estados.size >= LIMITE_ESTADOS) {
+                const descartavel = [...estados].find(([,e]) => !e.carregando);
+                if (!descartavel) return;
+                estados.delete(descartavel[0]);
+            }
+            estados.set(chave,{chave,items:new Map(),carregando:false,ultimaConsulta:0,inicializado:false});
+        }
+        const estado = estados.get(chave);
+        if (!apenasConsulta) renderizar(ctx, estado);
+        if (!estado.carregando && Date.now() >= (estado.repetirApos || 0) &&
+            Date.now()-estado.ultimaConsulta >= INTERVALO_HISTORICO) {
+            estado.ultimaConsulta = Date.now();
+            void carregar(ctx, estado);
+        }
+    };
+    window.addEventListener('pagehide', () => estados.clear());
 
     function atualizar() {
         if (sessao !== token()) {
