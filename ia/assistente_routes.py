@@ -314,6 +314,25 @@ def _conversar(dados, token, streaming=False):
         raise HTTPException(422, str(exc)) from exc
 
     contexto = {}
+    # V12: reconhecer pedidos diretos, inclusive abreviacoes e pontuacao.
+    # O endpoint de vagas valida o candidato e consulta apenas vagas disponiveis.
+    if dados.id_candidatura is None and _normalizar_intencao(pergunta) in {
+        "quero indicacao de vagas", "indique vagas", "recomende vagas",
+        "quero vagas recomendadas", "quais vagas voce recomenda",
+        "me indique vagas", "me recomende vagas", "quero recomendacao de vagas",
+        "quais vagas combinam comigo", "quais vagas combinam com meu perfil",
+        "quais vagas sao indicadas para mim", "voce pode me indicar vagas",
+        "quero sugestoes de vagas", "sugira vagas para mim",
+    }:
+        try:
+            return _indicacao_vagas_real(token)
+        except LimiteIA as exc:
+            raise HTTPException(429, str(exc), headers={"Retry-After": "60"}) from exc
+        except HTTPException:
+            raise
+        except (Error, RuntimeError) as exc:
+            raise HTTPException(503, "Não foi possível consultar as vagas agora.") from exc
+
     rapido = _modo_rapido(dados)
     modelo = "qwen2.5:1.5b" if rapido else MODELO_IA
 
@@ -370,16 +389,6 @@ def _conversar(dados, token, streaming=False):
                             headers={"Retry-After": "60"},
                         ) from exc
 
-                if dados.id_candidatura is None and saudacao in {
-                    "quero indicação de vagas", "quero indicacao de vagas",
-                    "indique vagas", "recomende vagas", "quero vagas recomendadas",
-                    "quais vagas você recomenda", "quais vagas voce recomenda",
-                }:
-                    try:
-                        return _indicacao_vagas_real(token)
-                    except LimiteIA as exc:
-                        raise HTTPException(429, str(exc), headers={"Retry-After": "60"}) from exc
-
                 if dados.id_candidatura is not None:
                     cur.execute(
                         '''
@@ -419,39 +428,39 @@ def _conversar(dados, token, streaming=False):
                 if (dados.id_candidatura is None and not rapido and
                         _normalizar_intencao(pergunta) in _PERGUNTAS_PERFIL):
                     try:
-                        with protecao_ia.controle_ia.reservar(token["sub"]):
-                            cur.execute(
-                                """SELECT t.nome AS habilidade
-                                   FROM candidato_tags ct
-                                   JOIN tags_conhecimento t ON t.id_tag = ct.id_tag
-                                   WHERE ct.id_candidato = %s
-                                   ORDER BY t.nome LIMIT 8""",
-                                (candidato,),
-                            )
-                            return {
-                                "resposta": _resumo_objetivo_perfil(
-                                    contexto["formacoes"], cur.fetchall()),
-                                "origem": "local",
-                                "match_score": None,
-                                "requisitos_atendidos": [],
-                                "requisitos_nao_identificados": [],
-                                "feedback_recrutador": None,
-                            }
+                        protecao_ia.controle_ia.registrar(str(token["sub"]))
+                        cur.execute(
+                            """SELECT t.nome AS habilidade
+                               FROM candidato_tags ct
+                               JOIN tags_conhecimento t ON t.id_tag = ct.id_tag
+                               WHERE ct.id_candidato = %s
+                               ORDER BY t.nome LIMIT 8""",
+                            (candidato,),
+                        )
+                        return {
+                            "resposta": protecao_ia.proteger_saida_ia(_resumo_objetivo_perfil(
+                                contexto["formacoes"], cur.fetchall())),
+                            "origem": "local",
+                            "match_score": None,
+                            "requisitos_atendidos": [],
+                            "requisitos_nao_identificados": [],
+                            "feedback_recrutador": None,
+                        }
                     except LimiteIA as exc:
                         raise HTTPException(429, str(exc), headers={"Retry-After": "60"}) from exc
 
                 if (dados.id_candidatura is None and
                         _normalizar_intencao(pergunta) in _PERGUNTAS_FORMACAO):
                     try:
-                        with protecao_ia.controle_ia.reservar(token["sub"]):
-                            return {
-                                "resposta": _resposta_formacoes(contexto["formacoes"]),
-                                "origem": "local",
-                                "match_score": None,
-                                "requisitos_atendidos": [],
-                                "requisitos_nao_identificados": [],
-                                "feedback_recrutador": None,
-                            }
+                        protecao_ia.controle_ia.registrar(str(token["sub"]))
+                        return {
+                            "resposta": protecao_ia.proteger_saida_ia(_resposta_formacoes(contexto["formacoes"])),
+                            "origem": "local",
+                            "match_score": None,
+                            "requisitos_atendidos": [],
+                            "requisitos_nao_identificados": [],
+                            "feedback_recrutador": None,
+                        }
                     except LimiteIA as exc:
                         raise HTTPException(429, str(exc), headers={"Retry-After": "60"}) from exc
 

@@ -227,7 +227,7 @@ document.addEventListener('click', async e => {
             );
 
             append(
-                'Match registrado: ' + match.match_score + '%',
+                match.match_score == null ? 'Match sem pontuação disponível.' : 'Match registrado: ' + match.match_score + '%',
                 'assistant'
             );
 
@@ -282,13 +282,13 @@ document.addEventListener('click', async e => {
 
         append([
             'RESULTADO OBJETIVO',
-            'Match: ' + (data.match_score == null
-                ? 'Indisponível (vaga sem requisitos estruturados)'
-                : data.match_score + '%'),
-            'Atendidos: ' + (data.match_score == null ? 'Não avaliável' :
-                ((data.requisitos_atendidos || []).join(', ') || 'Nenhum')),
-            'Lacunas: ' + (data.match_score == null ? 'Não avaliável' :
-                ((data.requisitos_nao_identificados || []).join(', ') || 'Nenhuma'))
+            data.match_score == null
+                ? 'Match indisponível: não foi possível calcular a compatibilidade.'
+                : 'Match: ' + data.match_score + '%',
+            data.match_score == null ? 'Requisitos atendidos: não avaliados.'
+                : 'Requisitos atendidos: ' + ((data.requisitos_atendidos || []).join(', ') || 'Nenhum identificado'),
+            data.match_score == null ? 'Lacunas: não avaliadas.'
+                : 'Requisitos sem correspondência no perfil: ' + ((data.requisitos_nao_identificados || []).join(', ') || 'Nenhum identificado')
         ].join('\n'), 'assistant');
 
         if (data.feedback_recrutador) {
