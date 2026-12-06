@@ -1414,6 +1414,8 @@
 
         item.dataset.id = String(m.id_mensagem);
         item.dataset.mcDate = dataSocial(m.enviada_em);
+        item.dataset.mcTimestamp =
+            String(m.enviada_em || '');
 
         if (!m.minha) {
             item.dataset.mcSocialSender = String(
