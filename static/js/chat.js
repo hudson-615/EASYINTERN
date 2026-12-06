@@ -33,7 +33,8 @@
     }
 
     function visivel() {
-        return secao.classList.contains("active")
+        return !el("em-recruiter-panel")?.hidden
+            && secao.classList.contains("active")
             && secao.getClientRects().length > 0
             && document.visibilityState === "visible";
     }
@@ -153,8 +154,12 @@
             });
     }
 
+    let assinaturaConversas = null;
     function renderizarConversas(items, anexar = false) {
         const lista = el("chat-conversas");
+        const assinatura = JSON.stringify([geracaoSessao, conversa?.id_chat, new Date().toDateString(), items]);
+        if (!anexar && assinatura === assinaturaConversas && lista.hasChildNodes()) return;
+        assinaturaConversas = anexar ? null : assinatura;
 
         if (!anexar) lista.replaceChildren();
 
@@ -536,7 +541,13 @@
                 temMais = dados.tem_mais && dados.items.length > 0;
             }
 
-            if (alterou) renderizarMensagens();
+            if (alterou) {
+                const painel = el("chat-mensagens");
+                const posicao = painel.scrollTop;
+                const pertoDoFim = painel.scrollHeight - posicao - painel.clientHeight < 100;
+                renderizarMensagens(pertoDoFim);
+                if (!pertoDoFim) painel.scrollTop = posicao;
+            }
 
             if (mensagens.length) {
                 await registrarLeitura(
@@ -775,19 +786,30 @@
         }
     }
 
+    // V46.03: single flight for polling and websocket events.
+    let sincronizando = false;
+    let sincronizacaoPendente = false;
     async function sincronizar() {
         verificarSessao();
-
-        if (!token() || paginaSuspensa) return;
-
+        if (!token() || paginaSuspensa || !visivel()) return;
+        if (sincronizando) {
+            sincronizacaoPendente = true;
+            return;
+        }
+        sincronizando = true;
+        const geracao = geracaoSessao;
         try {
-            if (visivel()) {
-                await atualizarMensagens();
+            await atualizarMensagens();
+            if (geracao === geracaoSessao && visivel())
                 await carregarConversas();
-            }
-
         } catch (erro) {
-            aviso(erro.message);
+            if (geracao === geracaoSessao) aviso(erro.message);
+        } finally {
+            sincronizando = false;
+            if (sincronizacaoPendente) {
+                sincronizacaoPendente = false;
+                if (!paginaSuspensa && visivel()) void sincronizar();
+            }
         }
     }
 
@@ -901,7 +923,7 @@
     async function atualizarNotificacoes() {
         verificarSessao();
 
-        if (!token() || consultandoNotificacoes || paginaSuspensa) return;
+        if (!token() || consultandoNotificacoes || paginaSuspensa || document.hidden) return;
 
         const sessao = token();
 
@@ -972,6 +994,7 @@
         ultimaLeitura.clear();
 
         el("chat-conversas").replaceChildren();
+        assinaturaConversas = null;
         el("chat-mensagens").replaceChildren();
         el("chat-conteudo").value = "";
         el("chat-nome").textContent = "Conversa";
@@ -1021,8 +1044,8 @@
             }
 
             if (dados.evento === "ATUALIZAR_CHAT") {
-                atualizarBadge(dados.notificacoes.length);
-
+                // Notifications are capped and are not the unread-message count.
+                atualizarNotificacoes();
                 sincronizar();
             }
         };
@@ -1157,7 +1180,10 @@
         alterarStatus("encerrado").catch(e => aviso(e.message));
     });
 
-    document.addEventListener("visibilitychange", sincronizar);
+    el("em-recruiters")?.addEventListener("click", sincronizar);
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) { sincronizar(); atualizarNotificacoes(); }
+    });
 
     window.addEventListener("pagehide", () => {
         paginaSuspensa = true;
@@ -1173,6 +1199,7 @@
     });
 
     window.addEventListener("storage", verificarSessao);
+    window.addEventListener("focus", atualizarNotificacoes);
 
     conectar();
 
