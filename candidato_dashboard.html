@@ -185,6 +185,7 @@
       setTimeout(liberar, 2000);
     })();
   </script>
+<link rel="stylesheet" href="/static/css/gabriel-acabamento-v9.css?v=1">
 </head>
 
 <body class="dash-body" data-panel="candidato">
@@ -1392,13 +1393,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 </button>
             </div>
 
-            <div class="es-row">
-                <div>
-                    <strong>Seguran&ccedil;a da conta</strong>
-                    <p>Altera&ccedil;&atilde;o de senha pelas configura&ccedil;&otilde;es ainda indispon&iacute;vel.</p>
-                </div>
-                <i class="bi bi-lock"></i>
-            </div>
+            <div class="es-row ei9-security-row"><div><strong>Senha e acesso</strong><p>Altere sua senha com segurança. Todas as sessões serão encerradas após a alteração.</p></div><button type="button" class="es-button" data-ei9-password>Alterar senha</button></div>
+            <div class="es-row ei9-security-row"><div><strong>Sessões ativas</strong><p>Encerre o acesso desta conta em todos os dispositivos.</p></div><button type="button" class="es-button ei9-secondary" data-ei9-logout>Sair de todos os dispositivos</button></div>
+            <p class="ei9-security-note">Se você acessa somente pelo Google, use a recuperação de senha da plataforma quando disponível.</p>
 
         </article>
 
@@ -1406,23 +1403,11 @@ document.addEventListener('DOMContentLoaded', () => {
     <h2>Notifica&ccedil;&otilde;es</h2>
     <p>Gerencie os avisos recebidos pela plataforma.</p>
 
-    <div class="es-row">
-        <strong>Solicita&ccedil;&otilde;es de conex&atilde;o</strong>
-        <input type="checkbox" id="notif-solicitacoes" disabled
-               aria-label="Solicitacoes de conexao">
-    </div>
+    <label class="es-row ei9-notif-row" for="notif-solicitacoes"><span><strong>Solicitações de conexão</strong><small>Avise quando alguém enviar um convite.</small></span><input type="checkbox" role="switch" id="notif-solicitacoes" disabled></label>
 
-    <div class="es-row">
-        <strong>Conex&otilde;es aceitas</strong>
-        <input type="checkbox" id="notif-aceites" disabled
-               aria-label="Conexoes aceitas">
-    </div>
+    <label class="es-row ei9-notif-row" for="notif-aceites"><span><strong>Conexões aceitas</strong><small>Avise quando seu convite for aceito.</small></span><input type="checkbox" role="switch" id="notif-aceites" disabled></label>
 
-    <div class="es-row">
-        <strong>Notifica&ccedil;&otilde;es de mensagens</strong>
-        <input type="checkbox" id="notif-mensagens" disabled
-               aria-label="Notificacoes de mensagens">
-    </div>
+    <label class="es-row ei9-notif-row" for="notif-mensagens"><span><strong>Notificações de mensagens</strong><small>Avise quando receber novas mensagens.</small></span><input type="checkbox" role="switch" id="notif-mensagens" disabled></label>
 
     <button type="button" class="es-button"
             id="notif-salvar" disabled>
@@ -2070,7 +2055,7 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script type="module" src="https://esm.sh/number-flow"></script>
-  <script src="/static/js/dashboard.js?v=20261206-v47-gab-v7"></script>
+  <script src="/static/js/dashboard.js?v=20261206-v47-gab-v9"></script>
   <script src="/static/js/perfil-formacoes-habilidades.js?v=20261205-education-v22"></script>
   <script defer src="/static/js/curriculo-perfil.js?v=20261202-bug019"></script>
   <script defer src="/static/js/chat.js?v=20261206-v47-fix10"></script>
@@ -2177,24 +2162,25 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
-<script defer src="/static/js/easyintern2-configuracoes.js?v=20261202-gabriel-final5"></script>
+<script defer src="/static/js/easyintern2-configuracoes.js?v=20261206-gab-v10"></script>
 <script src="/static/js/easyintern2-alertas.js?v=1"></script>
-<script src="/static/js/perfil-imagens.js?v=20261206-v47-visual1" defer></script>
+<script src="/static/js/perfil-imagens.js?v=20261206-gab-v9" defer></script>
 <!-- EI2-ASSISTENTE-IA -->
 <aside id="ei-ai-panel" aria-labelledby="ei-ai-title" hidden>
-  <header><img class="eazy-avatar" src="/static/img/sinho-avatar-original.webp" alt="" width="64" height="64"><div><h2 id="ei-ai-title">Sinho</h2><small>Mascote e IA do EasyIntern</small></div><button type="button" id="ei-ai-close" aria-label="Recolher assistente">−</button></header>
+  <header><img class="eazy-avatar" src="/static/img/sinho-avatar-original.webp" alt="" width="64" height="64"><div><h2 id="ei-ai-title">Sinho</h2></div><button type="button" id="ei-ai-close" aria-label="Recolher assistente">−</button></header>
   <div id="ei-ai-scroll"><div id="ei-ai-log" role="log" aria-live="polite"><p data-role="assistant">Olá! 👋 Eu sou o Sinho, seu assistente de carreira. Estou aqui para ajudar você a melhorar seu perfil, preparar entrevistas e encontrar novas oportunidades.</p></div>
   <div id="ei-ai-suggestions"><button type="button">Como melhorar meu Match?</button><button type="button">Como melhorar meu currículo?</button><button type="button">Como me preparar para entrevistas?</button></div></div>
   <form id="ei-ai-form" autocomplete="off"><label for="ei-ai-input">Sua pergunta</label><div><input id="ei-ai-input" maxlength="1000" placeholder="Digite sua pergunta..." required autocomplete="off"><button type="submit" id="ei-ai-send" aria-label="Enviar pergunta"><i class="bi bi-send-fill" aria-hidden="true"></i></button></div></form>
   <small id="ei-ai-status" role="status">Respostas de IA podem conter erros.</small>
 </aside>
 <button type="button" id="ei-ai-launch" aria-label="Abrir Sinho, assistente de carreira" aria-controls="ei-ai-panel" aria-expanded="false"><img class="eazy-avatar" src="/static/img/sinho-avatar-original.webp" alt="" width="64" height="64"></button>
-<script src="/static/js/easyintern2-assistente-ia.js?v=20261206-final-ia-v6" defer></script>
+<script src="/static/js/easyintern2-assistente-ia.js?v=20261206-final-ia-v9" defer></script>
 <script src="/static/js/murilo-chat-redesign.js?v=20261206-v47-fix10"></script>
 <script src="/static/js/murilo-chat-webrtc.js?v=20261206-v44-11a"></script>
 <script src="/static/js/murilo-chat-chamadas-ui.js?v=20261206-v47-lote4"></script>
 <script defer src="/static/js/murilo-chat-historico.js?v=20261206-v47-horarios"></script>
 <script src="/static/js/sinho-experiencia.js?v=20261205-1" defer></script>
 <script defer src="/static/js/murilo-v44-responsive.js?v=20261206-1"></script>
+<script src="/static/js/gabriel-acabamento-v9.js?v=1" defer></script>
 </body>
 </html>

@@ -15,6 +15,50 @@
     let arquivoSelecionado = null;
     let previewUrl = null;
     let ocupado = false;
+    let imagemRecorte = null;
+    let geracaoRecorte = 0;
+    const dimensoesRecorte = () => tipoAtual === 'perfil' ? [512,512] : [1600,600];
+
+    function desenharRecorte() {
+        if (!imagemRecorte) return;
+        const canvas = el('ei2-image-preview');
+        const [w,h] = dimensoesRecorte();
+        canvas.width=w; canvas.height=h;
+        const zoom=Number(el('ei9-crop-zoom').value);
+        const escala=Math.max(w/imagemRecorte.naturalWidth,h/imagemRecorte.naturalHeight)*zoom;
+        const dw=imagemRecorte.naturalWidth*escala, dh=imagemRecorte.naturalHeight*escala;
+        const x=(w-dw)*Number(el('ei9-crop-x').value)/100;
+        const y=(h-dh)*Number(el('ei9-crop-y').value)/100;
+        const ctx=canvas.getContext('2d');
+        ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(imagemRecorte,x,y,dw,dh);
+    }
+
+    async function prepararRecorte(arquivo, geracao, credencial) {
+        if (arquivo.size > MAX_BYTES || !['image/jpeg','image/png','image/webp'].includes(arquivo.type)) {
+            throw new Error('Selecione JPG, PNG ou WebP de até 5 MB.');
+        }
+        const url=URL.createObjectURL(arquivo);
+        const imagem=new Image();
+        try {
+            await new Promise((resolve,reject)=>{imagem.onload=resolve;imagem.onerror=()=>reject(new Error('Imagem inválida.'));imagem.src=url;});
+            if (geracao!==geracaoRecorte || credencial!==token() || !el('ei2-image-dialog').open) return;
+            if (!imagem.naturalWidth || imagem.naturalWidth*imagem.naturalHeight>20000000) throw new Error('Imagem acima de 20 megapixels.');
+            imagemRecorte=imagem; arquivoSelecionado=arquivo;
+            el('ei9-crop-zoom').value='1'; el('ei9-crop-x').value='50'; el('ei9-crop-y').value='50';
+            desenharRecorte(); el('ei2-image-preview').hidden=false; el('ei9-crop-controls').hidden=false;
+            el('ei2-image-save').disabled=false;
+        } finally { URL.revokeObjectURL(url); }
+    }
+
+    function exportarRecorte() {
+        return new Promise((resolve,reject)=>{
+            el('ei2-image-preview').toBlob(blob=>{
+                if (!blob || blob.size>MAX_BYTES) reject(new Error('Não foi possível gerar uma imagem de até 5 MB.'));
+                else resolve(blob);
+            },'image/jpeg',0.9);
+        });
+    }
 
     async function requisicao(url, opcoes = {}) {
         if (!token()) throw new Error("Sess\u00e3o expirada.");
@@ -53,6 +97,9 @@
 
         previewUrl = null;
         arquivoSelecionado = null;
+        imagemRecorte = null;
+        geracaoRecorte++;
+        el('ei9-crop-controls').hidden=true;
 
         el("ei2-image-preview").removeAttribute("src");
         el("ei2-image-preview").hidden = true;
@@ -175,6 +222,8 @@
         el("ei2-image-input").disabled = valor;
         el("ei2-image-close").disabled = valor;
         el("ei2-image-remove").disabled = valor;
+        el('ei9-crop-current').disabled=valor;
+        el('ei9-crop-controls').disabled=valor;
         el("ei2-image-save").disabled =
             valor || !arquivoSelecionado;
     }
@@ -195,6 +244,7 @@
         el("ei2-image-remove").hidden =
             !perfil?.[tipo === "perfil" ? "foto_perfil" : "foto_capa"];
 
+        el('ei9-crop-current').hidden=el('ei2-image-remove').hidden;
         el("ei2-image-dialog").showModal();
     }
 
@@ -206,7 +256,10 @@
 
         try {
             const form = new FormData();
-            form.append("arquivo", arquivoSelecionado);
+            const credencial=token();
+            const blob=await exportarRecorte();
+            if (credencial!==token()) throw new Error('Sessão alterada. Selecione a imagem novamente.');
+            form.append("arquivo", blob, tipoAtual+'.jpg');
 
             await requisicao(`${API}/${tipoAtual}`, {
                 method: "POST",
@@ -310,7 +363,14 @@
             <h3 id="ei2-image-title"></h3>
             <p>Personalize sua identidade profissional.</p>
 
-            <img id="ei2-image-preview" alt="Pr\u00e9via da imagem" hidden>
+            <canvas id="ei2-image-preview" role="img" aria-label="Prévia do recorte" hidden></canvas>
+            <fieldset id="ei9-crop-controls" hidden>
+                <legend>Ajustar enquadramento</legend>
+                <label>Zoom <input id="ei9-crop-zoom" type="range" min="1" max="4" step="0.05" value="1"></label>
+                <label>Horizontal <input id="ei9-crop-x" type="range" min="0" max="100" value="50"></label>
+                <label>Vertical <input id="ei9-crop-y" type="range" min="0" max="100" value="50"></label>
+            </fieldset>
+            <button type="button" id="ei9-crop-current" class="btn btn-secondary" hidden>Reenquadrar imagem atual</button>
 
             <label class="ei2-image-picker" for="ei2-image-input">
                 <i class="bi bi-cloud-arrow-up"></i>
@@ -363,29 +423,25 @@
 
         document.body.append(confirmacao);
 
-        el("ei2-image-input").onchange = event => {
-            const arquivo = event.target.files[0];
-
-            limparPreview();
-            mensagem("");
-
+        el("ei2-image-input").onchange = async event => {
+            const arquivo=event.target.files[0];
+            limparPreview(); mensagem('');
             if (!arquivo) return;
-
-            if (
-                arquivo.size > MAX_BYTES ||
-                !["image/jpeg", "image/png", "image/webp"]
-                    .includes(arquivo.type)
-            ) {
-                mensagem("Selecione uma imagem v\u00e1lida de at\u00e9 5 MB.", "erro");
-                return;
-            }
-
-            arquivoSelecionado = arquivo;
-            previewUrl = URL.createObjectURL(arquivo);
-
-            el("ei2-image-preview").src = previewUrl;
-            el("ei2-image-preview").hidden = false;
-            el("ei2-image-save").disabled = false;
+            const g=geracaoRecorte, credencial=token();
+            try { await prepararRecorte(arquivo,g,credencial); }
+            catch (erro) { if(g===geracaoRecorte) mensagem(erro.message,'erro'); }
+        };
+        for (const id of ['ei9-crop-zoom','ei9-crop-x','ei9-crop-y']) el(id).addEventListener('input',desenharRecorte);
+        el('ei9-crop-current').onclick=async()=>{
+            if(ocupado || !perfil) return;
+            limparPreview(); const g=geracaoRecorte, credencial=token(); const tipo=tipoAtual;
+            mensagem('Carregando imagem...');
+            try {
+                const resposta=await requisicao(`/api/social/candidatos/${perfil.id_candidato}/imagens/${tipo}`);
+                const blob=await resposta.blob();
+                await prepararRecorte(blob,g,credencial);
+                if(g===geracaoRecorte) mensagem('');
+            } catch(erro) { if(g===geracaoRecorte) mensagem(erro.message,'erro'); }
         };
 
         el("ei2-image-save").onclick = salvar;

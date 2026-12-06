@@ -92,6 +92,7 @@
       setTimeout(liberar, 2000);
     })();
   </script>
+<link rel="stylesheet" href="/static/css/gabriel-acabamento-v9.css?v=1">
 </head>
 <body class="dash-body" data-panel="empresa">
 <script>
@@ -636,6 +637,7 @@
   <div class="es-layout">
 
     <div class="es-menu" aria-label="Categorias de configuracao">
+      <button type="button" data-es-tab="conta"><i class="bi bi-shield-lock" aria-hidden="true"></i><span class="es-option-text"><strong>Conta e segurança</strong><small>Senha e sessões</small></span><i class="bi bi-chevron-right es-option-arrow" aria-hidden="true"></i></button>
 
       <button type="button" data-es-tab="acessibilidade">
           <i class="bi bi-universal-access" aria-hidden="true"></i>
@@ -668,6 +670,9 @@
     </button>
 
     <div class="es-content" hidden>
+      <article class="es-panel" data-es-panel="conta" hidden><h2>Conta e segurança</h2><p>Gerencie o acesso à sua conta empresarial.</p><div class="es-row ei9-security-row"><div><strong>Senha e acesso</strong><p>Altere sua senha com segurança. Todas as sessões serão encerradas após a alteração.</p></div><button type="button" class="es-button" data-ei9-password>Alterar senha</button></div>
+            <div class="es-row ei9-security-row"><div><strong>Sessões ativas</strong><p>Encerre o acesso desta conta em todos os dispositivos.</p></div><button type="button" class="es-button ei9-secondary" data-ei9-logout>Sair de todos os dispositivos</button></div>
+            <p class="ei9-security-note">Se você acessa somente pelo Google, use a recuperação de senha da plataforma quando disponível.</p></article>
 
       <article class="es-panel ei-a11y-panel" data-es-panel="acessibilidade" hidden>
         <header class="a11y-heading"><span class="a11y-icon"><i class="bi bi-universal-access" aria-hidden="true"></i></span><div><h2>Acessibilidade</h2><p>Uma experiência profissional do seu jeito.</p></div></header>
@@ -1070,7 +1075,7 @@
 
 <!-- Maxwell Barvian's NumberFlow custom element -->
 <script type="module" src="https://esm.sh/number-flow"></script>
-  <script src="/static/js/dashboard.js?v=20261206-v47-gab-v7"></script>
+  <script src="/static/js/dashboard.js?v=20261206-v47-gab-v9"></script>
 <script defer src="/static/js/chat.js?v=20261206-v47-fix10"></script>
 <script src="/static/js/easyintern2-empresa.js?v=20261203-lote05"></script>
 <script src="/static/js/easyintern2-vaga-wizard.js?v=20261202-ibge"></script>
@@ -1085,5 +1090,6 @@
 <script src="/static/js/murilo-chat-chamadas-ui.js?v=20261206-v47-lote4"></script>
 <script defer src="/static/js/murilo-chat-historico.js?v=20261206-v47-horarios"></script>
 <script defer src="/static/js/murilo-v44-responsive.js?v=20261206-1"></script>
+<script src="/static/js/gabriel-acabamento-v9.js?v=1" defer></script>
 </body>
 </html>

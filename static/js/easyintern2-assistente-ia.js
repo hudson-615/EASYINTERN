@@ -90,15 +90,23 @@ async function consultarStreamInterno(body, atualizar, url, signal) {
     let texto = '';
     let terminou = false;
     let metadados = {};
+    const limiteTexto = 12000;
+    const limiteLinha = 262144;
 
     function processar(linha) {
         if (!linha.trim()) return;
+        if (linha.length > limiteLinha || terminou) {
+            throw new Error('Resposta inv\u00e1lida ou acima do limite.');
+        }
 
         const parte = JSON.parse(linha);
 
         if (parte.erro) throw new Error(parte.erro);
 
         if (typeof parte.texto === 'string') {
+            if (texto.length + parte.texto.length > limiteTexto * 2) {
+                throw new Error('Resposta acima do limite permitido.');
+            }
             texto += parte.texto;
             atualizar(texto);
         }
@@ -119,6 +127,9 @@ async function consultarStreamInterno(body, atualizar, url, signal) {
 
             const linhas = buffer.split('\n');
             buffer = linhas.pop();
+            if (buffer.length > limiteLinha) {
+                throw new Error('Resposta acima do limite permitido.');
+            }
 
             for (const linha of linhas) {
                 processar(linha);
@@ -163,7 +174,7 @@ document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.prev
         data=await consultarStream(
             {mensagem:pergunta,id_candidatura:candidaturaId,historico},
             texto=>{
-                balao.textContent=texto;
+                balao.textContent=formatarRespostaSinho(texto);
                 const scroll=document.getElementById('ei-ai-scroll');
                 scroll.scrollTop=scroll.scrollHeight;
                 status.textContent='Sinho está respondendo...';
@@ -172,7 +183,7 @@ document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.prev
     } catch (erro) {
         balao.textContent='Resposta interrompida. Tente novamente.';
         throw erro;
-    }if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');balao.textContent=data.resposta;
+    }if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');balao.textContent=formatarRespostaSinho(data.resposta);
     registrarHistorico('user',pergunta);
     registrarHistorico('assistant',data.resposta);status.textContent='Respostas de IA podem conter erros.';} catch (erro) {
         if (!input.value.trim()) input.value = pergunta;
@@ -250,7 +261,7 @@ document.addEventListener('click', async e => {
             data = await consultarStream(
                 {},
                 texto => {
-                    balao.textContent = texto;
+                    balao.textContent = formatarRespostaSinho(texto);
                     status.textContent = 'Gerando feedback...';
                     const scroll = document.getElementById('ei-ai-scroll');
                     scroll.scrollTop = scroll.scrollHeight;
@@ -262,7 +273,7 @@ document.addEventListener('click', async e => {
             throw erro;
         }
 
-        balao.textContent = data.resposta;
+        balao.textContent = formatarRespostaSinho(data.resposta);
 
         append([
             'RESULTADO OBJETIVO',

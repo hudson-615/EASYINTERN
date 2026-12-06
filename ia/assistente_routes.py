@@ -70,6 +70,35 @@ def conversar(
     return _conversar(dados, token)
 
 
+def _indicacao_vagas_real(token):
+    # A mesma consulta autenticada da tela de vagas. Nao inventa oportunidades.
+    from dashboard.routes import listar_vagas_candidato
+    protecao_ia.controle_ia.registrar(str(token["sub"]))
+    dados = listar_vagas_candidato(token=token, ordenar="compatibilidade", limite=20)
+    linhas = []
+    for vaga in dados["items"]:
+        if vaga.get("ja_candidatou"):
+            continue
+        titulo = minimizar_texto(vaga["titulo"], 150).strip()
+        empresa = minimizar_texto(vaga["empresa"], 150).strip()
+        try:
+            validar_conteudo_profissional(titulo + " " + empresa)
+        except ValueError:
+            continue
+        match = vaga.get("match") or {}
+        score = match.get("score")
+        detalhe = f" — {score}% de compatibilidade estimada" if score is not None else " — sem requisitos suficientes para estimar o Match"
+        linhas.append(f"• {titulo} | {empresa}{detalhe}")
+        if len(linhas) == 5:
+            break
+    texto = ("Encontrei estas vagas abertas na plataforma:\n\n" + "\n".join(linhas)
+             + "\n\nAbra Vagas recomendadas para conferir os requisitos e candidatar-se. O Match e uma estimativa, nao uma garantia de contratacao."
+             if linhas else "Nao encontrei novas vagas entre as primeiras recomendacoes. Abra Vagas recomendadas e experimente outros filtros.")
+    return {"resposta": protecao_ia.proteger_saida_ia(texto), "origem": "local",
+            "match_score": None, "requisitos_atendidos": [],
+            "requisitos_nao_identificados": [], "feedback_recrutador": None}
+
+
 def _conversar(dados, token, streaming=False):
     pergunta = dados.mensagem.strip()
 
@@ -137,6 +166,16 @@ def _conversar(dados, token, streaming=False):
                             str(exc),
                             headers={"Retry-After": "60"},
                         ) from exc
+
+                if dados.id_candidatura is None and saudacao in {
+                    "quero indicação de vagas", "quero indicacao de vagas",
+                    "indique vagas", "recomende vagas", "quero vagas recomendadas",
+                    "quais vagas você recomenda", "quais vagas voce recomenda",
+                }:
+                    try:
+                        return _indicacao_vagas_real(token)
+                    except LimiteIA as exc:
+                        raise HTTPException(429, str(exc), headers={"Retry-After": "60"}) from exc
 
                 if dados.id_candidatura is not None:
                     cur.execute(
@@ -211,7 +250,14 @@ def _conversar(dados, token, streaming=False):
         "Compreenda girias, abreviacoes e erros de digitacao. "
         "Entenda vc, pq, tbm, blz, eae e outras expressoes comuns. "
         "Nao corrija o usuario desnecessariamente. "
-        "Use texto simples, paragrafos curtos e titulos claros. "
+        "Converse como um tutor de carreira, de forma natural e direta. "
+        "Use portugues brasileiro, texto simples, paragrafos curtos e listas com o caractere •. "
+        "Nao use marcadores Markdown, asteriscos, hashtags ou expressoes em ingles desnecessarias. "
+        "Nao repita a pergunta nem a saudacao em cada resposta. "
+        "Separe idiomas de habilidades tecnicas e comportamentais. "
+        "Sugira acoes pequenas, verificaveis, com exemplos adaptados ao nivel cadastrado. "
+        "Nao afirme que o usuario tem experiencia, projetos, certificados ou cursos que nao constem no perfil. "
+        "Nao anuncie vagas, empresas, bolsas ou prazos nao consultados. Para oportunidades reais, oriente a aba Vagas recomendadas. "
         "Evite asteriscos, hashtags, emojis em excesso e simbolos decorativos. "
         "Nao utilize insultos, ameacas, humilhacoes ou discriminacao. "
         "Oriente com respeito, sem constranger o usuario. "
@@ -311,29 +357,30 @@ def _conversar(dados, token, streaming=False):
                         if texto_protegido != texto_moderado:
                             fragmentos = [texto_protegido]
 
-                        for fragmento in fragmentos:
-                            yield json.dumps(
-                                {"texto": fragmento},
-                                ensure_ascii=False
-                            ) + "\n"
-
-                        yield json.dumps({
-                            "fim": True,
-                            "match_score": contexto.get("match_score"),
-                            "requisitos_atendidos": contexto.get(
-                                "requisitos_atendidos", []
-                            ),
-                            "requisitos_nao_identificados": contexto.get(
-                                "requisitos_nao_identificados", []
-                            ),
-                            "feedback_recrutador": contexto.get(
-                                "candidatura", {}
-                            ).get("feedback_recrutador"),
-                        }, ensure_ascii=False) + "\n"
                     finally:
                         fechar = getattr(fluxo, "close", None)
                         if fechar:
                             fechar()
+
+                for fragmento in fragmentos:
+                    yield json.dumps(
+                        {"texto": fragmento},
+                        ensure_ascii=False
+                    ) + "\n"
+
+                yield json.dumps({
+                    "fim": True,
+                    "match_score": contexto.get("match_score"),
+                    "requisitos_atendidos": contexto.get(
+                        "requisitos_atendidos", []
+                    ),
+                    "requisitos_nao_identificados": contexto.get(
+                        "requisitos_nao_identificados", []
+                    ),
+                    "feedback_recrutador": contexto.get(
+                        "candidatura", {}
+                    ).get("feedback_recrutador"),
+                }, ensure_ascii=False) + "\n"
 
             except LimiteIA as exc:
                 yield json.dumps(
@@ -435,7 +482,13 @@ def _feedback(id_candidatura, token, streaming=False):
         "4. Sugestoes praticas para melhorar o curriculo; "
         "5. Possiveis fatores que podem reduzir a compatibilidade. "
         "Nao apresente hipoteses como motivos reais de reprovacao. "
-        "Nao invente qualificacoes ou experiencias."
+        "Nao invente qualificacoes ou experiencias. "
+        "Para cada lacuna real, explique por que importa e de um exercicio pratico de estudo. "
+        "Sugira como registrar evidencias no curriculo apenas depois de realizar a atividade. "
+        "Se nao houver requisitos estruturados, diga que nao e possivel avaliar lacunas objetivas. "
+        "Nao prometa prazo de contratacao, aumento de Match ou aprovacao. "
+        "Se houver poucos dados, indique quais informacoes o candidato deve completar. "
+        "Evite dicas genericas e repeticoes; priorize ate tres proximos passos."
     )
 
     resultado = _conversar(

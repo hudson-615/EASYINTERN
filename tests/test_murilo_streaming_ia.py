@@ -333,3 +333,29 @@ def test_saudacao_local_preserva_limite_v5(ambiente):
         conversar_stream(PerguntaIA(mensagem="Ola"), TOKEN)
     assert erro.value.status_code == 429
     cliente.assert_not_called()
+
+
+def test_streaming_libera_inferencia_antes_da_entrega_v8(ambiente):
+    import asyncio
+
+    controle, cliente = ambiente
+    cliente.return_value.chat.return_value = iter([
+        {"message": {"content": "Estude Python."}},
+    ])
+    resposta = conversar_stream(
+        PerguntaIA(mensagem="Como melhorar meu perfil?"), TOKEN
+    )
+
+    async def verificar():
+        iterator = resposta.body_iterator
+        try:
+            primeira = json.loads(await anext(iterator))
+            assert primeira["texto"] == "Estude Python."
+            with controle.reservar():
+                pass
+            restante = [json.loads(p) async for p in iterator]
+            assert restante[-1]["fim"] is True
+        finally:
+            await iterator.aclose()
+
+    asyncio.run(verificar())

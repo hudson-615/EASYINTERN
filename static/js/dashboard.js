@@ -291,6 +291,18 @@ window.addEventListener('storage', evento => {
 });
 
 
+// GAB-V9: texto simples, sem interpretar HTML fornecido por um modelo.
+function formatarRespostaSinho(valor) {
+  return String(valor ?? '').replace(/\r\n?/g, '\n').split('\n').map(linha => {
+    return linha.replace(/^\s{0,3}#{1,6}\s+/, '')
+      .replace(/^\s*[-*+]\s+/, '• ')
+      .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+      .replace(/__([^_\n]+)__/g, '$1')
+      .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '$1')
+      .replace(/^\s*\*{2,}\s*|\s*\*{2,}\s*$/g, '');
+  }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 async function apiFetch(url, body = null, method = 'GET') {
   const token = getToken();
 
@@ -1693,7 +1705,7 @@ function renderTimeline() {
 // VAGAS REAIS DO MYSQL
 // ============================================================
 
-const recSearchState = { pagina: 1, limite: 10, total: 0, proxima: false, requestId: 0, iniciado: false };
+const recSearchState = { pagina: 1, limite: 10, total: 0, proxima: false, requestId: 0, iniciado: false, carregando: false };
 
 function recValor(id) { return document.getElementById(id)?.value.trim() || ''; }
 let recLocalizacao = null;
@@ -1840,11 +1852,13 @@ function recSetupBusca() {
   if (!form) return;
   recSearchState.iniciado = true;
   recSetupLocalizacao(form);
-  form.addEventListener('submit', (evento) => { evento.preventDefault(); recSearchState.pagina = 1; loadVagasRecomendadas(); });
+  let tempoDebounce;
+  const cancelarDebounce = () => clearTimeout(tempoDebounce);
+  form.addEventListener('submit', (evento) => { evento.preventDefault(); cancelarDebounce(); recSearchState.pagina = 1; loadVagasRecomendadas(); });
   ['rec-nivel','rec-ordenar'].forEach(id => document.getElementById(id)?.addEventListener('change', () => {
+    cancelarDebounce();
     recSearchState.pagina = 1; loadVagasRecomendadas();
   }));
-  let tempoDebounce;
   ['rec-busca','rec-cidade','rec-uf','rec-bolsa-min','rec-bolsa-max','rec-tag'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', () => {
       clearTimeout(tempoDebounce);
@@ -1852,6 +1866,7 @@ function recSetupBusca() {
     });
   });
   document.getElementById('rec-limpar')?.addEventListener('click', () => {
+    cancelarDebounce();
     form.reset();
     recLimparLocalizacao();
     document.querySelectorAll('.filter-btn[data-rec-filter]').forEach(btn => btn.classList.toggle('active', btn.dataset.recFilter === 'todos'));
@@ -1859,16 +1874,17 @@ function recSetupBusca() {
     recSearchState.pagina = 1; loadVagasRecomendadas();
   });
   document.getElementById('rec-anterior')?.addEventListener('click', () => {
-    if (recSearchState.pagina > 1) { recSearchState.pagina--; loadVagasRecomendadas(); }
+    if (!recSearchState.carregando && recSearchState.pagina > 1) { cancelarDebounce(); recSearchState.pagina--; loadVagasRecomendadas(); }
   });
   document.getElementById('rec-proxima')?.addEventListener('click', () => {
-    if (recSearchState.proxima) { recSearchState.pagina++; loadVagasRecomendadas(); }
+    if (!recSearchState.carregando && recSearchState.proxima) { cancelarDebounce(); recSearchState.pagina++; loadVagasRecomendadas(); }
   });
 }
 
 async function loadVagasRecomendadas() {
   recSetupBusca();
   const idPedido = ++recSearchState.requestId;
+  recSearchState.carregando = false;
   const params = new URLSearchParams({ pagina: String(recSearchState.pagina), limite: String(recSearchState.limite) });
   const campos = {
     busca: recValor('rec-busca'), cidade: recValor('rec-cidade'), uf: recValor('rec-uf').toUpperCase(),
@@ -1909,6 +1925,11 @@ async function loadVagasRecomendadas() {
   Object.entries(campos).forEach(([chave, valor]) => { if (valor !== '') params.set(chave, valor); });
   const grid = document.getElementById('vagas-recomendadas-grid');
   if (grid) grid.setAttribute('aria-busy', 'true');
+  recSearchState.carregando = true;
+  for (const id of ['rec-anterior', 'rec-proxima']) {
+    const botao = document.getElementById(id);
+    if (botao) botao.disabled = true;
+  }
   try {
     let dados;
 
@@ -1989,7 +2010,14 @@ async function loadVagasRecomendadas() {
     }
 
   } finally {
-    if (idPedido === recSearchState.requestId && grid) grid.removeAttribute('aria-busy');
+    if (idPedido === recSearchState.requestId) {
+      recSearchState.carregando = false;
+      if (grid) grid.removeAttribute('aria-busy');
+      const anterior = document.getElementById('rec-anterior');
+      const proximo = document.getElementById('rec-proxima');
+      if (anterior) anterior.disabled = recSearchState.pagina <= 1;
+      if (proximo) proximo.disabled = !recSearchState.proxima;
+    }
   }
 }
 
@@ -2752,7 +2780,7 @@ function renderVagasEmpresaTable(vagas) {
           <tr>
             <td>
               <strong>
-                ${escHtml(vaga.titulo)}
+                <button type="button" class="ei9-vaga-titulo" data-abrir-ranking="${Number(vaga.id)}">${escHtml(vaga.titulo)}</button>
               </strong>
             </td>
 
@@ -2931,7 +2959,7 @@ container
 
         loadCandidatosVaga(
           id,
-          vaga?.titulo || ''
+          vaga?.titulo || '', false
         );
       });
     });
@@ -3231,6 +3259,9 @@ function populateVagaSelector() {
     </option>
   `).join('');
 
+  if (currentVagaIdCandidatos && Array.from(seletor.options).some(o => o.value === String(currentVagaIdCandidatos))) {
+    seletor.value = String(currentVagaIdCandidatos);
+  }
   seletor.onchange = () => {
     if (seletor.value) {
       loadCandidatosVaga(
@@ -3245,12 +3276,14 @@ let rankingRequestId = 0;
 
 async function loadCandidatosVaga(
   vagaId,
-  titulo = ''
+  titulo = '',
+  navegar = true
 ) {
   const pedidoRanking = ++rankingRequestId;
   currentVagaIdCandidatos = vagaId;
 
-  navigateTo('candidatos');
+  if (navegar) navigateTo('candidatos');
+  titulo = titulo || allVagasEmp.find(v => Number(v.id) === Number(vagaId))?.titulo || '';
 
   const seletor = document.getElementById(
     'select-vaga-cands'
@@ -3273,7 +3306,7 @@ async function loadCandidatosVaga(
   }
 
   if (overview) {
-    overview.textContent = 'Carregando candidatos...';
+    overview.textContent = 'Carregando candidatos de ' + (titulo || 'vaga selecionada') + '...';
   }
 
   try {
@@ -3395,7 +3428,7 @@ async function loadCandidatosVaga(
                 );
 
                 if (String(currentVagaIdCandidatos) === String(vagaId)) {
-                  await loadCandidatosVaga(vagaId, titulo);
+                  await loadCandidatosVaga(vagaId, titulo, document.getElementById('section-candidatos')?.classList.contains('active'));
                 }
 
               } catch (erro) {
@@ -3441,8 +3474,17 @@ async function loadCandidatosVaga(
 
                 resultadoIA.textContent =
                   'Match: ' + dados.match_score + '%\n\n' +
-                  dados.resposta + '\n\n' +
+                  formatarRespostaSinho(dados.resposta) + '\n\n' +
                   dados.aviso;
+                if (String(currentVagaIdCandidatos) === String(vagaId)) {
+                  // A analise tambem recalcula o Match. Atualiza a ordem sem perder o texto.
+                  await loadCandidatosVaga(vagaId, titulo, document.getElementById('section-candidatos')?.classList.contains('active'));
+                  const atualizado = document.querySelector(`[data-analisar-ia="${id}"]`)?.closest('.ranking-card')?.querySelector('[data-resultado-ia]');
+                  if (atualizado && String(currentVagaIdCandidatos) === String(vagaId)) {
+                    atualizado.textContent = resultadoIA.textContent;
+                    atualizado.hidden = false;
+                  }
+                }
 
               } catch (erro) {
                 resultadoIA.textContent = erro.message;
@@ -3469,7 +3511,7 @@ async function loadCandidatosVaga(
     }
 
     if (overview) {
-      overview.innerHTML = candidatos
+      overview.innerHTML = `<div class="ei9-ranking-heading"><strong>${escHtml(titulo || 'Vaga selecionada')}</strong><button type="button" class="btn btn-secondary btn-sm" data-ei9-ranking-completo>Ver ranking completo</button></div>` + candidatos
         .slice(0, 5)
         .map(candidato => `
           <div style="padding:8px 0;">
@@ -3479,6 +3521,7 @@ async function loadCandidatosVaga(
             · ${scoreTexto(candidato.match)}
           </div>
         `).join('');
+      overview.querySelector('[data-ei9-ranking-completo]')?.addEventListener('click', () => loadCandidatosVaga(vagaId, titulo));
     }
 
     animateScoreBars();
