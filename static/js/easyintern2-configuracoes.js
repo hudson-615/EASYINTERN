@@ -148,10 +148,18 @@
 
     content.before(voltar);
 
-    function mostrarMenu() {
+    // GAB-V16: devolver o foco ao controle que abriu o painel.
+    let ultimoBotao = null;
+    function mostrarMenu(restaurarFoco = false) {
         menu.hidden = false;
         content.hidden = true;
         voltar.hidden = true;
+        const destino = ultimoBotao;
+        ultimoBotao = null;
+        if (restaurarFoco && destino && !destino.disabled &&
+            destino.isConnected && destino.getClientRects().length) {
+            destino.focus();
+        }
     }
 
     dados.forEach(([id, nome, descricao, icone]) => {
@@ -179,6 +187,7 @@
 
         if (!botao.disabled) {
             botao.addEventListener('click', () => {
+                ultimoBotao = botao;
                 menu.hidden = true;
                 content.hidden = false;
                 voltar.hidden = false;
@@ -186,11 +195,12 @@
                 secao.scrollIntoView({
                     block: 'start'
                 });
+                voltar.focus({preventScroll: true});
             });
         }
     });
 
-    voltar.addEventListener('click', mostrarMenu);
+    voltar.addEventListener('click', () => mostrarMenu(true));
 
     new MutationObserver(() => {
         if (!secao.classList.contains('active')) {

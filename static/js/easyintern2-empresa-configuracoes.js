@@ -12,10 +12,18 @@
     const abas = [...secao.querySelectorAll('[data-es-tab]')];
     const temas = [...secao.querySelectorAll('[data-es-theme]')];
 
-    function mostrarMenu() {
+    // GAB-V16: devolver o foco ao controle que abriu o painel.
+    let ultimoBotao = null;
+    function mostrarMenu(restaurarFoco = false) {
         menu.hidden = false;
         content.hidden = true;
         voltar.hidden = true;
+        const destino = ultimoBotao;
+        ultimoBotao = null;
+        if (restaurarFoco && destino && !destino.disabled &&
+            destino.isConnected && destino.getClientRects().length) {
+            destino.focus();
+        }
     }
 
     function abrirAba(nome) {
@@ -32,11 +40,13 @@
 
     abas.forEach(botao => {
         botao.addEventListener('click', () => {
+            ultimoBotao = botao;
             abrirAba(botao.dataset.esTab);
+            voltar.focus({preventScroll: true});
         });
     });
 
-    voltar.addEventListener('click', mostrarMenu);
+    voltar.addEventListener('click', () => mostrarMenu(true));
 
     function temaAtual() {
         return document.body.dataset.theme === 'dark'
