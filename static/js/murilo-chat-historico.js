@@ -47,6 +47,7 @@
         );
 
         item.dataset.mcCallId = chamada.id_chamada;
+        item.dataset.mcStatus = chamada.status;
         item.dataset.mcTimestamp = chamada.criada_em;
 
         const video = chamada.tipo === 'video';
@@ -69,9 +70,9 @@
         const icone = criar(
             'i',
             'bi ' + (
-                video ? 'bi-camera-video' :
-                perdida ? 'bi-telephone-x' :
-                'bi-telephone'
+                video ? (['recusada', 'expirada', 'cancelada'].includes(chamada.status) ? 'bi-camera-video-off' : 'bi-camera-video') :
+                (perdida || chamada.status === 'recusada') ? 'bi-telephone-x' :
+                chamada.minha ? 'bi-telephone-outbound' : 'bi-telephone-inbound'
             )
         );
 
