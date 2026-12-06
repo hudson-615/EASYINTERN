@@ -8,6 +8,8 @@
     if (!secao) return;
 
     const estados = new Map();
+    const INTERVALO_HISTORICO = 20000;
+    const LIMITE_ESTADOS = 20;
 
     const token = () =>
         localStorage.getItem('easyintern_token') ||
@@ -301,7 +303,7 @@
     }
 
     async function carregar(ctx, estado, antigo = false) {
-        if (estado.carregando) return;
+        if (estado.carregando || Date.now() < (estado.repetirApos || 0)) return;
 
         estado.carregando = true;
 
@@ -321,8 +323,12 @@
             });
 
             if (!resposta.ok) {
-                if ([401, 403, 404].includes(resposta.status)) {
+                estado.repetirApos = Date.now() + ([401, 403, 404, 409].includes(resposta.status) ? 60000 : 20000);
+                if ([401, 403, 404, 409].includes(resposta.status)) {
                     estado.items.clear();
+                    estado.proximo = null;
+                    estado.inicializado = false;
+                    estado.assinatura = '';
 
                     if (contextoValido(ctx))
                         ctx.host.querySelectorAll(
@@ -337,6 +343,7 @@
 
             if (!contextoValido(ctx)) return;
 
+            estado.repetirApos = 0;
             for (const item of dados.items || [])
                 estado.items.set(item.id_chamada, item);
 
@@ -374,6 +381,11 @@
             const chave = modalidade + ':' + ctx.id;
 
             if (!estados.has(chave)) {
+                if (estados.size >= LIMITE_ESTADOS) {
+                    const descartavel = [...estados].find(([, e]) => !e.carregando);
+                    if (descartavel) estados.delete(descartavel[0]);
+                    else continue;
+                }
                 estados.set(chave, {
                     chave,
                     items: new Map(),
@@ -388,7 +400,8 @@
 
             renderizar(ctx, estado);
 
-            if (Date.now() - estado.ultimaConsulta >= 5000) {
+            if (!estado.carregando && Date.now() >= (estado.repetirApos || 0) &&
+                Date.now() - estado.ultimaConsulta >= INTERVALO_HISTORICO) {
                 estado.ultimaConsulta = Date.now();
                 carregar(ctx, estado);
             }
@@ -400,7 +413,13 @@
         }
     }
 
-    setInterval(atualizar, 1000);
+    setInterval(atualizar, 2000);
     window.addEventListener('focus', atualizar);
+    document.addEventListener('visibilitychange', atualizar);
+    const motor = window.EasyInternChamadas;
+    motor?.addEventListener('limpeza', () => {
+        for (const estado of estados.values()) estado.ultimaConsulta = 0;
+        atualizar();
+    });
 
 })();

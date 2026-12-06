@@ -407,6 +407,7 @@
         if (atualizando || document.hidden || !token()) return;
 
         atualizando = true;
+        const sessao = token();
 
         try {
             const resultados = await Promise.allSettled([
@@ -414,6 +415,7 @@
                 api('/api/social/chat/contador')
             ]);
 
+            if (sessao !== token()) return;
             const geral = resultados[0];
             const social = resultados[1];
 
@@ -881,6 +883,9 @@
 
         const dados = await resposta.json().catch(() => ({}));
 
+        if (token !== (localStorage.getItem('easyintern_token') || localStorage.getItem('ag_token'))) {
+            throw new Error('Sessao alterada.');
+        }
         if (!resposta.ok) {
             const detalhe = dados.detail;
 
@@ -1035,10 +1040,13 @@
             });
     }
 
+    let assinaturaLista = null;
     function desenharLista() {
-        lista.replaceChildren();
-
         const termo = busca.value.toLowerCase().trim();
+        const assinatura = JSON.stringify([geracao, atual?.id_chat, atual?.id_candidato, termo, new Date().toDateString(), conversas, contatos]);
+        if (assinatura === assinaturaLista && lista.hasChildNodes()) return;
+        assinaturaLista = assinatura;
+        lista.replaceChildren();
 
         const registros = new Map();
 
@@ -1218,12 +1226,15 @@
         });
     }
 
+    let versaoLista = 0;
     async function carregarLista() {
+        const versao = ++versaoLista;
         const [a, b] = await Promise.all([
             api('/conversas?limite=100'),
             api('/disponiveis')
         ]);
 
+        if (versao !== versaoLista) return;
         conversas = a.items || [];
         contatos = b.items || [];
 
@@ -1436,7 +1447,25 @@
         return item;
     }
 
-    async function carregarMensagens(inicial = false) {
+    // V46.02: serialize reads for the same conversation generation.
+    let consultaMensagens = null;
+    function carregarMensagens(inicial = false) {
+        if (!atual) return Promise.resolve();
+        const versao = geracao;
+        if (consultaMensagens?.versao === versao) {
+            return consultaMensagens.promessa.then(() => {
+                if (geracao === versao) return carregarMensagens(inicial);
+            });
+        }
+        const registro = {versao, promessa: null};
+        consultaMensagens = registro;
+        registro.promessa = consultarMensagens(inicial).finally(() => {
+            if (consultaMensagens === registro) consultaMensagens = null;
+        });
+        return registro.promessa;
+    }
+
+    async function consultarMensagens(inicial = false) {
         if (!atual) return;
 
         const id = atual.id_chat;
@@ -1449,6 +1478,8 @@
 
         if (versao !== geracao || atual?.id_chat !== id)
             return;
+
+        const pertoDoFim = mensagens.scrollHeight - mensagens.scrollTop - mensagens.clientHeight < 100;
 
         if (inicial) {
             mensagens.replaceChildren();
@@ -1471,7 +1502,7 @@
 
         sincronizarLeituraSocial(dados);
 
-        if (inicial || novas)
+        if (inicial || (novas && pertoDoFim))
             mensagens.scrollTop = mensagens.scrollHeight;
 
         const sessaoLeitura =
@@ -1638,8 +1669,7 @@
         carregando = true;
 
         try {
-            await carregarLista();
-            if (atual) await carregarMensagens();
+            await Promise.all([carregarLista(), atual ? carregarMensagens() : Promise.resolve()]);
             aviso.textContent = '';
         } catch (erro) {
             aviso.textContent = erro.message;
@@ -1672,5 +1702,8 @@
         }
     });
 
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) atualizar();
+    });
     setInterval(atualizar, 4000);
 })();

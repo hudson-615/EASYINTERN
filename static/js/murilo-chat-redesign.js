@@ -1409,6 +1409,8 @@
     const fotos = new Map();
     let sessao = null;
     let agendado = false;
+    let ativos = 0;
+    let suspenso = false;
 
     function token() {
         return localStorage.getItem('easyintern_token') ||
@@ -1417,6 +1419,7 @@
 
     function limpar() {
         for (const registro of fotos.values()) {
+            registro.controller?.abort();
             if (registro.url)
                 URL.revokeObjectURL(registro.url);
         }
@@ -1448,9 +1451,12 @@
     }
 
     async function carregar(id) {
-        if (!id || fotos.has(id) || !sessao) return;
-
-        const registro = {url: null};
+        if (!id || fotos.has(id) || !sessao || ativos >= 2 || suspenso) return;
+        // Bound concurrent downloads and retry temporary failures.
+        const controller = new AbortController();
+        const registro = {url: null, controller, expira: Date.now() + 60000};
+        ativos++;
+        const timeout = setTimeout(() => controller.abort(), 10000);
         fotos.set(id, registro);
 
         const autenticacao = sessao;
@@ -1463,24 +1469,32 @@
                     headers: {
                         Authorization: 'Bearer ' + autenticacao
                     },
-                    cache: 'no-store'
+                    cache: 'no-store',
+                    signal: controller.signal
                 }
             );
 
-            if (!resposta.ok) return;
+            if (!resposta.ok) {
+                registro.expira = Date.now() + (resposta.status === 404 ? 600000 : 60000);
+                return;
+            }
 
             const blob = await resposta.blob();
 
             if (autenticacao !== token() ||
                 fotos.get(id) !== registro) return;
 
-            if (!blob.type.startsWith('image/')) return;
+            if (!blob.type.startsWith('image/') || !blob.size || blob.size > 5242880) return;
 
             registro.url = URL.createObjectURL(blob);
-            atualizar();
-
+            registro.expira = Date.now() + 300000;
         } catch (_) {
             // Keep initials when the photo is unavailable.
+        } finally {
+            clearTimeout(timeout);
+            registro.controller = null;
+            ativos--;
+            agendar();
         }
     }
 
@@ -1490,7 +1504,13 @@
             sessao = token();
         }
 
-        if (painel.hidden || !painel.closest('#section-chat')?.classList.contains('active') || document.hidden) return;
+        if (suspenso || painel.hidden || !painel.closest('#section-chat')?.classList.contains('active') || document.hidden) return;
+        for (const [id, registro] of fotos) {
+            if (!registro.controller && Date.now() >= registro.expira) {
+                if (registro.url) URL.revokeObjectURL(registro.url);
+                fotos.delete(id);
+            }
+        }
 
         const contatos = painel.querySelectorAll(
             '.sc-contact[data-mc-social-id]'
@@ -1503,7 +1523,10 @@
                 return;
 
             aplicar(contato, id);
-            carregar(id);
+            const rect = contato.getBoundingClientRect();
+            const limite = contato.parentElement.getBoundingClientRect();
+            if (rect.height && rect.bottom > Math.max(0, limite.top) &&
+                rect.top < Math.min(window.innerHeight, limite.bottom)) carregar(id);
         });
 
         const selecionado = painel.querySelector(
@@ -1523,6 +1546,7 @@
         );
 
         aplicar(header, id);
+        carregar(id);
 
         painel.querySelectorAll(
             '.sc-message:not(.minha)'
@@ -1549,9 +1573,22 @@
 
     window.addEventListener('storage', agendar);
 
-    window.addEventListener('pagehide', limpar);
-
-    window.addEventListener('pageshow', agendar);
+    painel.addEventListener('scroll', agendar, {capture: true, passive: true});
+    document.addEventListener('visibilitychange', agendar);
+    let timer = setInterval(agendar, 30000);
+    window.addEventListener('pagehide', () => {
+        suspenso = true;
+        clearInterval(timer);
+        limpar();
+    });
+    window.addEventListener('pageshow', evento => {
+        if (evento.persisted) {
+            suspenso = false;
+            clearInterval(timer);
+            timer = setInterval(agendar, 30000);
+            agendar();
+        }
+    });
 
     atualizar();
 })();
