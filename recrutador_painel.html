@@ -21,23 +21,30 @@
     }
   </style>
 
-  <!-- EI2-TEMA-ANTES-DO-PAINT -->
+  <!-- EI2-TEMA-ANTES-DO-PAINT / V47 -->
   <script>
     (() => {
+      let tema = 'light';
       try {
+        const publico = localStorage.getItem('easyintern_auth_theme');
+        if (publico === 'dark' || publico === 'light') tema = publico;
         const token = localStorage.getItem('easyintern_token') || localStorage.getItem('ag_token');
-        if (!token) return;
-        // O JWT aqui serve somente como dica visual; a autenticacao continua no servidor.
-        const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-        const id = Number(JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='))).sub);
-        if (!Number.isSafeInteger(id) || id <= 0) return;
-        const tema = localStorage.getItem(`easyintern-dashboard-theme_usuario_${id}`);
-        if (tema === 'dark') document.documentElement.dataset.ei2InitialTheme = 'dark';
+        if (token) {
+          // JWT apenas como dica visual; autenticacao continua no servidor.
+          const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+          const id = Number(JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='))).sub);
+          if (Number.isSafeInteger(id) && id > 0) {
+            const salvo = localStorage.getItem(`easyintern-dashboard-theme_usuario_${id}`);
+            if (salvo === 'dark' || salvo === 'light') tema = salvo;
+          }
+        }
       } catch (_) {}
+      document.documentElement.dataset.ei2InitialTheme = tema;
     })();
   </script>
   <style>
     html[data-ei2-initial-theme="dark"] { background-color: #11111d; color-scheme: dark; }
+    html[data-ei2-initial-theme="light"] { background-color: #edeef2; color-scheme: light; }
   </style>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -67,10 +74,24 @@
 <link rel="stylesheet" href="/static/css/marco-acessibilidade.css?v=1">
 <link rel="stylesheet" href="/static/css/empresa-imagens.css?v=1">
 <link rel="stylesheet" href="/static/css/gabriel-layout-final.css?v=20261204-layout62">
-<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261205-v43-01f">
+<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261206-v47-fix10">
 <link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=20261206-v44-11a">
 <link rel="stylesheet" href="/static/css/murilo-v44-responsive.css?v=20261206-1">
 <link rel="stylesheet" href="/static/css/murilo-v45-acabamento.css?v=20261206-45">
+
+  <!-- V47.7: evitar transicoes do tema durante inicializacao. -->
+  <style>html[data-v47-starting] *, html[data-v47-starting] *::before, html[data-v47-starting] *::after { transition-duration: 0s !important; transition-delay: 0s !important; }</style>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      root.setAttribute('data-v47-starting', '');
+      const liberar = () => root.removeAttribute('data-v47-starting');
+      const pronto = () => requestAnimationFrame(() => requestAnimationFrame(liberar));
+      document.addEventListener('DOMContentLoaded', pronto, {once: true});
+      window.addEventListener('pageshow', pronto, {once: true});
+      setTimeout(liberar, 2000);
+    })();
+  </script>
 </head>
 <body class="dash-body" data-panel="empresa">
 <script>
@@ -1049,20 +1070,20 @@
 
 <!-- Maxwell Barvian's NumberFlow custom element -->
 <script type="module" src="https://esm.sh/number-flow"></script>
-  <script src="/static/js/dashboard.js?v=20261205-integracao-final"></script>
-<script defer src="/static/js/chat.js?v=20261206-v46-03"></script>
+  <script src="/static/js/dashboard.js?v=20261206-v47-visual1"></script>
+<script defer src="/static/js/chat.js?v=20261206-v47-fix10"></script>
 <script src="/static/js/easyintern2-empresa.js?v=20261203-lote05"></script>
 <script src="/static/js/easyintern2-vaga-wizard.js?v=20261202-ibge"></script>
 <script src="/static/js/easyintern2-ranking.js?v=2"></script>
 <script src="/static/js/easyintern2-processos.js?v=4"></script>
 <script src="/static/js/easyintern2-perfil-recrutador.js?v=1"></script>
-<script defer src="/static/js/easyintern2-mensagens.js?v=20261206-v46-03"></script>
+<script defer src="/static/js/easyintern2-mensagens.js?v=20261206-v47-fix10"></script>
 <script defer src="/static/js/easyintern2-empresa-configuracoes.js?v=1"></script>
-<script src="/static/js/empresa-imagens.js?v=1" defer></script>
-<script src="/static/js/murilo-chat-redesign.js?v=20261206-v46-02"></script>
+<script src="/static/js/empresa-imagens.js?v=20261206-v47-visual1" defer></script>
+<script src="/static/js/murilo-chat-redesign.js?v=20261206-v47-fix10"></script>
 <script src="/static/js/murilo-chat-webrtc.js?v=20261206-v44-11a"></script>
-<script src="/static/js/murilo-chat-chamadas-ui.js?v=20261206-v44-11a"></script>
-<script defer src="/static/js/murilo-chat-historico.js?v=20261206-v46-01"></script>
+<script src="/static/js/murilo-chat-chamadas-ui.js?v=20261206-v47-lote4"></script>
+<script defer src="/static/js/murilo-chat-historico.js?v=20261206-v47-horarios"></script>
 <script defer src="/static/js/murilo-v44-responsive.js?v=20261206-1"></script>
 </body>
 </html>

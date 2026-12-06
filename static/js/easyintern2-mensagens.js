@@ -1,3 +1,11 @@
+function dataUtcV47(valor) {
+        if (typeof valor !== "string") return new Date(NaN);
+        const texto = valor.trim().replace(" ", "T");
+        // MySQL returns UTC wall-clock values without an offset in production.
+        const semFuso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(texto);
+        return new Date(semFuso ? texto + "Z" : texto);
+    }
+
 
 (() => {
     const recrutadores = document.getElementById('em-recruiters');
@@ -354,13 +362,11 @@
     function badge(elemento, total) {
         total = Math.max(0, Number(total) || 0);
 
-        elemento.textContent = total > 99 ? '99+' : String(total);
-        elemento.hidden = total === 0;
-
-        elemento.setAttribute(
-            'aria-label',
-            `${total} não lidas`
-        );
+        const texto = total > 99 ? '99+' : String(total);
+        const rotulo = `${total} não lidas`;
+        if (elemento.textContent !== texto) elemento.textContent = texto;
+        if (elemento.hidden !== (total === 0)) elemento.hidden = total === 0;
+        if (elemento.getAttribute('aria-label') !== rotulo) elemento.setAttribute('aria-label', rotulo);
     }
 
     const lerHeader = criar(
@@ -588,7 +594,7 @@
         const data = criar(
             'small', '',
             item.criado_em
-            ? new Date(item.criado_em).toLocaleString('pt-BR')
+            ? dataUtcV47(item.criado_em).toLocaleString('pt-BR')
             : ''
         );
 
@@ -1001,7 +1007,7 @@
     function bloquearCampo(bloquear) {
         compositor.hidden = !atual;
         campo.disabled = bloquear;
-        enviar.disabled = bloquear;
+        enviar.disabled = bloquear || enviando;
     }
 
     function fecharConversa() {
@@ -1013,6 +1019,7 @@
         ultimaLeituraConfirmada = 0;
         sessaoLeituraConfirmada = null;
         tentativa = null;
+        mostrarFilaV47();
         campo.value = '';
         mensagens.replaceChildren();
         mensagens.hidden = true;
@@ -1027,7 +1034,7 @@
     function mcHorario(valor) {
         if (!valor) return "";
 
-        const data = new Date(valor);
+        const data = dataUtcV47(valor);
 
         if (Number.isNaN(data.getTime())) return "";
 
@@ -1151,7 +1158,7 @@
                 String(c.nao_lidas || 0);
             botao.dataset.mcSocialId =
                 String(c.id_candidato || '');
-
+            botao.dataset.mcConversationId = String(c.id_chat || '');
 
             const previa = criar(
                 'small', 'mc-preview',
@@ -1186,6 +1193,7 @@
                 ))
             );
 
+            prepararV47(botao, c.id_chat);
             botao.onclick = async () => {
                 try {
                     await abrirContato(c);
@@ -1249,7 +1257,97 @@
         desenharLista();
     }
 
+    // V47.01: short-lived, session-scoped message previews (memory only).
+    const cacheV47 = new Map();
+    const estadoConversaV47 = new Map();
+    function salvarEstadoV47(id, campo, painel) {
+        if (!id || !credencialV47() || credencialV47() !== donoCacheV47) return;
+        const chave = String(id);
+        estadoConversaV47.delete(chave);
+        estadoConversaV47.set(chave, {texto: campo.value.slice(0, 10000),
+            distancia: Math.max(0, painel.scrollHeight - painel.clientHeight - painel.scrollTop)});
+        while (estadoConversaV47.size > 20) estadoConversaV47.delete(estadoConversaV47.keys().next().value);
+    }
+    function restaurarPosicaoV47(id, painel) {
+        const estado = estadoConversaV47.get(String(id));
+        if (estado && estado.distancia > 100)
+            painel.scrollTop = Math.max(0, painel.scrollHeight - painel.clientHeight - estado.distancia);
+    }
+
+    let donoCacheV47 = null;
+    const credencialV47 = () => localStorage.getItem('easyintern_token') || localStorage.getItem('ag_token');
+    function validarCacheV47() {
+        const credencial = credencialV47();
+        if (credencial !== donoCacheV47) {
+            cacheV47.clear();
+            estadoConversaV47.clear();
+            donoCacheV47 = credencial;
+        }
+        return credencial;
+    }
+    function lerCacheV47(id) {
+        if (!validarCacheV47()) return null;
+        const chave = String(id), entrada = cacheV47.get(chave);
+        cacheV47.delete(chave);
+        if (!entrada || Date.now() - entrada.hora > 15000) return null;
+        cacheV47.set(chave, entrada);
+        return entrada.dados;
+    }
+    function gravarCacheV47(id, dados, credencial) {
+        if (!credencial || validarCacheV47() !== credencial) return;
+        const chave = String(id);
+        cacheV47.delete(chave);
+        cacheV47.set(chave, {hora: Date.now(), dados: {
+            ...dados, items: (dados.items || []).slice(-50).map(m => ({...m}))
+        }});
+        while (cacheV47.size > 8) cacheV47.delete(cacheV47.keys().next().value);
+    }
+    // V47.02: intent-based prefetch, never creates chats or marks read.
+    let prefetchV47Ativo = false;
+    let prefetchV47Ultimo = 0;
+    function prepararV47(botao, id) {
+        if (!id) return;
+        let timer = null;
+        const cancelar = () => { clearTimeout(timer); timer = null; };
+        const agendar = () => {
+            cancelar();
+            timer = setTimeout(async () => {
+                timer = null;
+                if (!botao.isConnected || document.visibilityState !== 'visible' ||
+                    !(painel.getClientRects().length > 0 && !painel.hidden) || prefetchV47Ativo ||
+                    String(atual?.id_chat) === String(id) ||
+                    Date.now() - prefetchV47Ultimo < 2000 || lerCacheV47(id)) return;
+                const credencial = validarCacheV47();
+                if (!credencial) return;
+                const epoca = geracao;
+                prefetchV47Ativo = true;
+                prefetchV47Ultimo = Date.now();
+                try {
+                    const dados = await api(`/conversas/${id}/mensagens?limite=50`);
+                    if (epoca === geracao && credencial === validarCacheV47() &&
+                        botao.isConnected && document.visibilityState === 'visible') {
+                        gravarCacheV47(id, dados, credencial);
+                    }
+                } catch (_) {
+                    // Speculative request: errors must not affect the open conversation.
+                } finally { prefetchV47Ativo = false; }
+            }, 180);
+        };
+        botao.addEventListener('pointerenter', agendar);
+        botao.addEventListener('pointerleave', cancelar);
+        botao.addEventListener('focus', agendar);
+        botao.addEventListener('blur', cancelar);
+        botao.addEventListener('click', cancelar);
+    }
+
+    window.addEventListener('storage', validarCacheV47);
+    window.addEventListener('pagehide', () => { cacheV47.clear(); estadoConversaV47.clear(); });
+
+    let aberturaV47 = null;
+    let previaExibidaV47 = null;
     async function abrirContato(c) {
+        if (atual && aberturaV47 !== geracao) salvarEstadoV47(atual.id_chat, campo, mensagens);
+        const credencial = validarCacheV47();
         const versao = ++geracao;
         bloquearCampo(true);
         aviso.textContent = '';
@@ -1279,7 +1377,7 @@
         ultimaLeituraConfirmada = 0;
         sessaoLeituraConfirmada = null;
         tentativa = null;
-        campo.value = '';
+        campo.value = estadoConversaV47.get(String(id))?.texto || '';
 
         vazio.hidden = true;
         cabecalho.hidden = false;
@@ -1302,13 +1400,29 @@
 
         cabecalho.textContent = nomeReal;
 
+        const previa = lerCacheV47(id);
+        previaExibidaV47 = previa ? {versao, items: previa.items || []} : null;
         mensagens.replaceChildren();
-
+        if (previa) {
+            (previa.items || []).forEach(m => mensagens.append(balao(m)));
+            atualizarSeparadoresSocial();
+            sincronizarLeituraSocial(previa);
+            mensagens.scrollTop = mensagens.scrollHeight;
+        } else {
+            mensagens.textContent = 'Carregando conversa...';
+        }
+        mostrarFilaV47();
+        aberturaV47 = versao;
         try {
             await carregarMensagens(true);
+            if (versao === geracao && credencial === credencialV47()) restaurarPosicaoV47(id, mensagens);
         } catch (erro) {
+            cacheV47.delete(String(id));
+            estadoConversaV47.delete(String(id));
             if (versao === geracao) fecharConversa();
             throw erro;
+        } finally {
+            if (aberturaV47 === versao) aberturaV47 = null;
         }
 
         if (versao === geracao) {
@@ -1371,7 +1485,7 @@
     function dataSocial(valor) {
         if (!valor) return '';
 
-        const data = new Date(valor);
+        const data = dataUtcV47(valor);
 
         if (Number.isNaN(data.getTime())) return '';
 
@@ -1418,6 +1532,8 @@
     }
 
     function balao(m) {
+        const recuperado = recuperarBalaoV47(m);
+        if (recuperado) return recuperado;
         const item = criar(
             'article',
             'sc-message' + (m.minha ? ' minha' : '')
@@ -1438,7 +1554,8 @@
         item.append(
             criar('div', '', m.conteudo),
             criar('small', '',
-                String(m.enviada_em || '').replace('T', ' ')
+                m.enviada_em && !Number.isNaN(dataUtcV47(m.enviada_em).getTime())
+                    ? dataUtcV47(m.enviada_em).toLocaleString('pt-BR') : ''
             )
         );
 
@@ -1450,7 +1567,7 @@
     // V46.02: serialize reads for the same conversation generation.
     let consultaMensagens = null;
     function carregarMensagens(inicial = false) {
-        if (!atual) return Promise.resolve();
+        if (!atual || (!inicial && aberturaV47 === geracao)) return Promise.resolve();
         const versao = geracao;
         if (consultaMensagens?.versao === versao) {
             return consultaMensagens.promessa.then(() => {
@@ -1471,6 +1588,7 @@
         const id = atual.id_chat;
         const versao = geracao;
         const rota = `/conversas/${id}/mensagens`;
+        const credencial = credencialV47();
 
         const dados = await api(
             rota + (inicial ? '' : `?depois_de=${ultimo}`)
@@ -1482,7 +1600,12 @@
         const pertoDoFim = mensagens.scrollHeight - mensagens.scrollTop - mensagens.clientHeight < 100;
 
         if (inicial) {
-            mensagens.replaceChildren();
+            gravarCacheV47(id, dados, credencial);
+            const iguais = previaExibidaV47?.versao === versao &&
+                JSON.stringify(previaExibidaV47.items) === JSON.stringify(dados.items || []);
+            previaExibidaV47 = null;
+            ultimo = iguais ? Number((dados.items || []).at(-1)?.id_mensagem || 0) : 0;
+            if (!iguais) mensagens.replaceChildren();
             anteriores.hidden = !dados.tem_mais;
         }
 
@@ -1491,7 +1614,8 @@
         (dados.items || []).forEach(m => {
             if (Number(m.id_mensagem) <= ultimo) return;
 
-            mensagens.append(balao(m));
+            const no = balao(m);
+            mensagens.insertBefore(no, mensagens.querySelector(':scope > [data-v47-pending]'));
             ultimo = Number(m.id_mensagem);
             novas++;
         });
@@ -1501,6 +1625,7 @@
         }
 
         sincronizarLeituraSocial(dados);
+        mostrarFilaV47();
 
         if (inicial || (novas && pertoDoFim))
             mensagens.scrollTop = mensagens.scrollHeight;
@@ -1577,13 +1702,123 @@
         }
     };
 
+
+    // V47.5B: bounded, session-scoped FIFO for text messages.
+    let filaV47 = [], filaRodandoV47 = false, donoFilaV47 = null;
+    // V47 Fix10: pending messages live inside the conversation, not above the composer.
+    const confirmadasV47 = new Map();
+    function limparFilaV47() {
+        for (const item of [...filaV47, ...confirmadasV47.values()]) item.no?.remove();
+        filaV47 = []; donoFilaV47 = null; confirmadasV47.clear();
+    }
+    function chaveConfirmadaV47(id, mid) { return String(id) + ':' + String(mid); }
+    function recuperarBalaoV47(m) {
+        if (donoFilaV47 !== credencialV47() || !m.minha) return null;
+        const chave = chaveConfirmadaV47(atual?.id_chat, m.id_mensagem);
+        const item = confirmadasV47.get(chave);
+        if (!item) return null;
+        confirmadasV47.delete(chave);
+        const no = item.no;
+        if (!no) return null;
+        delete no.dataset.v47Pending;
+        no.removeAttribute('aria-busy');
+        no.firstElementChild.textContent = m.conteudo || '';
+        const horario = no.querySelector('small');
+        const data = dataUtcV47(m.enviada_em);
+        horario.textContent = Number.isNaN(data.getTime()) ? '' : data.toLocaleString('pt-BR');
+        no.dataset.id = String(m.id_mensagem);
+        no.dataset.mcTimestamp = String(m.enviada_em || '');
+        no.dataset.mcDate = dataSocial(m.enviada_em);
+        indicadorSocial(no, Boolean(m.lida_em));
+        return no;
+    }
+    function mostrarFilaV47(rolar = false) {
+        const cred = credencialV47();
+        if (donoFilaV47 !== cred) { limparFilaV47(); donoFilaV47 = cred; }
+        const painel = mensagens;
+        const id = atual?.id_chat;
+        if (!painel) return;
+        const desejados = [...confirmadasV47.values(), ...filaV47.filter(item => !item.confirmada)]
+            .filter(item => cred && id != null && String(item.id) === String(id));
+        const manter = new Set(desejados.map(item => item.uuid_cliente));
+        for (const no of painel.querySelectorAll(':scope > [data-v47-pending]')) {
+            if (!manter.has(no.dataset.v47Pending)) no.remove();
+        }
+        for (const item of desejados) {
+            if (item.confirmada && [...painel.children].some(no => no.dataset.id === String(item.mid))) {
+                item.no?.remove(); confirmadasV47.delete(chaveConfirmadaV47(item.id,item.mid)); continue;
+            }
+            if (!item.no) {
+                const no = document.createElement('article'); no.className = 'sc-message minha';
+                no.dataset.v47Pending = item.uuid_cliente;
+                const texto = document.createElement('div'); texto.textContent = item.conteudo;
+                const horario = document.createElement('small');
+                horario.append(document.createTextNode(new Date(item.criado).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) + ' '));
+                const estado = document.createElement('i'); estado.setAttribute('role','img'); horario.append(estado);
+                const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Tentar novamente';
+                retry.addEventListener('click', () => { if (donoFilaV47 !== credencialV47() || filaV47[0] !== item) return; item.falhou = false; mostrarFilaV47(); void processarFilaV47(); });
+                horario.append(retry); no.append(texto,horario); item.no = no;
+            }
+            const no = item.no, estado = no.querySelector('i'), retry = no.querySelector('button');
+            const rotulo = item.falhou ? 'Envio não confirmado' : item.confirmada ? 'Mensagem enviada' : 'Enviando';
+            const classe = 'bi mc-read-receipt ' + (item.falhou ? 'bi-exclamation-circle' : item.confirmada ? 'bi-check2' : 'bi-clock');
+            if (estado.className !== classe) estado.className = classe;
+            if (estado.title !== rotulo) { estado.title = rotulo; estado.setAttribute('aria-label',rotulo); }
+            if (retry.hidden !== !item.falhou) retry.hidden = !item.falhou;
+            const ocupado = String(!item.falhou && !item.confirmada);
+            if (no.getAttribute('aria-busy') !== ocupado) no.setAttribute('aria-busy', ocupado);
+            if (no.parentNode !== painel) painel.append(no);
+        }
+        if (rolar) painel.scrollTop = painel.scrollHeight;
+    }
+    async function processarFilaV47() {
+        if (filaRodandoV47) return;
+        filaRodandoV47 = true;
+        try {
+            while (filaV47.length && !filaV47[0].falhou) {
+                const item = filaV47[0], cred = donoFilaV47;
+                if (!cred || cred !== credencialV47()) { limparFilaV47(); break; }
+                let resultado;
+                try { resultado = await api(`/conversas/${item.id}/mensagens`, {method:'POST',body:JSON.stringify({conteudo:item.conteudo,uuid_cliente:item.uuid_cliente})}); }
+                catch (erro) {
+                    if (cred === credencialV47() && filaV47[0] === item) { item.falhou = true; mostrarFilaV47(); }
+                    break;
+                }
+                if (cred !== credencialV47() || filaV47[0] !== item) break;
+                item.confirmada = true;
+                item.mid = resultado?.id_mensagem;
+                if (Number.isSafeInteger(Number(item.mid)) && Number(item.mid) > 0)
+                    confirmadasV47.set(chaveConfirmadaV47(item.id,item.mid),item);
+                mostrarFilaV47();
+                try { if (String(atual?.id_chat) === String(item.id)) await carregarMensagens(); await carregarLista(); } catch (_) { /* confirmed await api(`/conversas/${item.id}/mensagens`, {method:'POST',body:JSON.stringify({conteudo:item.conteudo,uuid_cliente:item.uuid_cliente})}); must not be retried because refresh failed */ }
+                if (cred !== credencialV47() || filaV47[0] !== item) break;
+                filaV47.shift(); mostrarFilaV47();
+            }
+        } finally {
+            filaRodandoV47 = false;
+            mostrarFilaV47();
+            if (filaV47.length && !filaV47[0].falhou) void processarFilaV47();
+        }
+    }
+    function enfileirarV47(id, conteudo) {
+        mostrarFilaV47();
+        if (!donoFilaV47 || filaV47.length >= 20 || confirmadasV47.size >= 100) return false;
+        filaV47.push({id,conteudo,uuid_cliente:crypto.randomUUID(),falhou:false,criado:Date.now()});
+        campo.value = '';
+        mostrarFilaV47(true); void processarFilaV47(); return true;
+    }
+    window.addEventListener('storage', () => { if (donoFilaV47 !== credencialV47()) limparFilaV47(); });
+    window.addEventListener('pagehide', limparFilaV47);
+    new MutationObserver(() => mostrarFilaV47()).observe(compositor, {attributes:true,attributeFilter:['data-mc-conversation-id']});
     async function enviarMensagem() {
-        if (!atual || enviando) return;
+        if (!atual || enviando || aberturaV47 === geracao) return;
+        aviso.textContent = '';
 
         if (
             compositor.dataset.mcAttachmentSelected === '1'
             && typeof compositor.mcEnviarAnexo === 'function'
         ) {
+            if (filaV47.length || filaRodandoV47) { aviso.textContent = 'Conclua os envios de texto antes de enviar anexos.'; return; }
             const idAnexo = atual.id_chat;
             const versaoAnexo = geracao;
 
@@ -1618,49 +1853,9 @@
             return;
         }
 
-        if (!campo.value.trim()) return;
-
-        const id = atual.id_chat;
-        const versao = geracao;
         const texto = campo.value.trim();
-
-        if (!tentativa ||
-            tentativa.id !== id ||
-            tentativa.conteudo !== texto) {
-            tentativa = {
-                id,
-                conteudo: texto,
-                uuid_cliente: crypto.randomUUID()
-            };
-        }
-
-        enviando = true;
-        bloquearCampo(true);
-
-        try {
-            await api(`/conversas/${id}/mensagens`, {
-                method: 'POST',
-                body: JSON.stringify({
-                    conteudo: tentativa.conteudo,
-                    uuid_cliente: tentativa.uuid_cliente
-                })
-            });
-
-            if (versao !== geracao) return;
-
-            tentativa = null;
-            campo.value = '';
-            aviso.textContent = '';
-
-            await carregarMensagens();
-            await carregarLista();
-
-        } catch (erro) {
-            aviso.textContent = erro.message;
-        } finally {
-            enviando = false;
-            if (atual) bloquearCampo(false);
-        }
+        if (!texto) return;
+        if (!enfileirarV47(atual.id_chat, texto)) aviso.textContent = 'Fila cheia ou sessão indisponível.';
     }
 
     async function atualizar() {

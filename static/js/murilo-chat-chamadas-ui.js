@@ -911,6 +911,23 @@
         fotoChamada = id;
         fotoSessao = sessao;
 
+        // V47: reuse a recent, authorized conversation photo when available.
+        // This URL belongs to the call and can outlive chat cache eviction.
+        const idChat = Number(chamada.id_chat);
+        const consulta = chamada.modalidade === 'empresa' ? window.mcFotoEmpresaV47 :
+            chamada.modalidade === 'social' ? window.mcFotoSocialV47 : null;
+        const emCache = Number.isSafeInteger(idChat) && idChat > 0 &&
+            ['chamando', 'aceita'].includes(chamada.status) && consulta?.(idChat, sessao);
+        if (emCache instanceof Blob) {
+            fotoUrl = URL.createObjectURL(emCache);
+            avatar.style.setProperty('--mc-call-photo', 'url("' + fotoUrl + '")');
+            avatar.classList.add('mc-call-real-photo');
+            previaAvatar.style.backgroundImage = 'url("' + fotoUrl + '")';
+            previaAvatar.textContent = '';
+            previaAvatar.classList.add('mc-has-real-photo');
+            return;
+        }
+
         const versao = fotoGeracao;
         const controle = new AbortController();
 

@@ -1059,7 +1059,17 @@ function initThemeControl() {
   // M25: preferência de tema é local por conta neste MVP.
   // A coluna candidatos.modo_escuro fica reservada para sincronização futura.
   const chaveTema = getProfileStorageKey('easyintern-dashboard-theme');
-  aplicar(prefGet(chaveTema) || 'light');
+  // V47: use a mesma regra do bootstrap, apos confirmar a identidade.
+  let temaInicial = 'light';
+  try {
+    const salvo = prefGet(chaveTema);
+    const publico = localStorage.getItem('easyintern_auth_theme');
+    if (salvo === 'dark' || salvo === 'light') temaInicial = salvo;
+    else if (publico === 'dark' || publico === 'light') temaInicial = publico;
+    if (chaveTema && salvo !== 'dark' && salvo !== 'light') prefSet(chaveTema, temaInicial);
+    localStorage.setItem('easyintern_auth_theme', temaInicial);
+  } catch (_) {}
+  aplicar(temaInicial);
 
   botoes.forEach(botao => {
     botao.addEventListener('click', () => {
@@ -1070,7 +1080,10 @@ function initThemeControl() {
 
       aplicar(proximo);
 
-      prefSet(chaveTema, proximo);
+      try {
+        prefSet(chaveTema, proximo);
+        localStorage.setItem('easyintern_auth_theme', proximo);
+      } catch (_) {}
     });
   });
 }
