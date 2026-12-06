@@ -178,6 +178,19 @@ def match_empresa():
     }
 
 
+def test_ia_empresarial_modera_saida_preserva_score():
+    with patch.object(
+        empresa, "solicitar_match_empresa", return_value=match_empresa()
+    ), patch.object(
+        protecao_ia, "inferir",
+        return_value={"message": {"content": "Voce e um imbecil"}}
+    ):
+        resposta = empresa.gerar_analise_ia_empresa(1, {"sub": "10"})
+        assert resposta["match_score"] == 75
+        assert "imbecil" not in resposta["resposta"].lower()
+        assert "profissional" in resposta["resposta"]
+
+
 def test_ia_empresarial_preserva_score():
 
     with patch.object(
@@ -241,3 +254,14 @@ def test_ia_empresa_sem_autorizacao():
         assert erro.value.status_code == 404
 
         inferir.assert_not_called()
+
+
+def test_ia_empresarial_redacao_saida_v3():
+    with patch.object(empresa, "solicitar_match_empresa", return_value=match_empresa()), patch.object(
+        protecao_ia, "inferir", return_value={"message": {"content": "Contato qa@example.com. Estude Python."}}
+    ):
+        resposta = empresa.gerar_analise_ia_empresa(1, {"sub": "10"})
+    assert resposta["match_score"] == 75
+    assert "qa@example.com" not in resposta["resposta"]
+    assert "[EMAIL OMITIDO]" in resposta["resposta"]
+    assert "Estude Python." in resposta["resposta"]

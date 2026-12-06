@@ -148,10 +148,18 @@
 
     content.before(voltar);
 
-    function mostrarMenu() {
+    // GAB-V16: devolver o foco ao controle que abriu o painel.
+    let ultimoBotao = null;
+    function mostrarMenu(restaurarFoco = false) {
         menu.hidden = false;
         content.hidden = true;
         voltar.hidden = true;
+        const destino = ultimoBotao;
+        ultimoBotao = null;
+        if (restaurarFoco && destino && !destino.disabled &&
+            destino.isConnected && destino.getClientRects().length) {
+            destino.focus();
+        }
     }
 
     dados.forEach(([id, nome, descricao, icone]) => {
@@ -179,6 +187,7 @@
 
         if (!botao.disabled) {
             botao.addEventListener('click', () => {
+                ultimoBotao = botao;
                 menu.hidden = true;
                 content.hidden = false;
                 voltar.hidden = false;
@@ -186,11 +195,12 @@
                 secao.scrollIntoView({
                     block: 'start'
                 });
+                voltar.focus({preventScroll: true});
             });
         }
     });
 
-    voltar.addEventListener('click', mostrarMenu);
+    voltar.addEventListener('click', () => mostrarMenu(true));
 
     new MutationObserver(() => {
         if (!secao.classList.contains('active')) {
@@ -218,8 +228,13 @@
     const publico = $('privacidade-publico');
     const salvarPrivacidade = $('privacidade-salvar');
 
-    if (!salvar || !publico || !salvarPrivacidade ||
-        Object.values(campos).some(c => !c)) return;
+    // GAB-V10: a politica de privacidade nao pode bloquear notificacoes.
+    const temNotificacoes = Boolean(salvar && $('notif-feedback') &&
+        Object.values(campos).every(Boolean));
+    const temPrivacidade = Boolean(publico && salvarPrivacidade &&
+        $('privacidade-feedback'));
+    if (!temNotificacoes && !temPrivacidade) return;
+    let carregandoNotificacoes = false;
 
     async function api(url, options = {}) {
         const token =
@@ -233,6 +248,7 @@
         const resposta = await fetch(url, {
             ...options,
             cache: 'no-store',
+            signal: AbortSignal.timeout(12000),
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json'
@@ -240,6 +256,9 @@
         });
 
         const dados = await resposta.json().catch(() => ({}));
+        const sessaoAtual = localStorage.getItem('easyintern_token') ||
+            localStorage.getItem('ag_token');
+        if (token !== sessaoAtual) throw new Error('Sessao alterada. Entre novamente.');
 
         if (!resposta.ok) {
             throw new Error(
@@ -261,26 +280,36 @@
     }
 
     async function carregarPreferencias() {
+        if (!temNotificacoes || carregandoNotificacoes) return;
+        carregandoNotificacoes = true;
         bloquearPreferencias(true);
+        $('notif-feedback').textContent = 'Carregando preferências...';
 
         try {
             const dados = await api(
                 '/api/notificacoes/preferencias'
             );
 
+            if (!Object.keys(campos).every(chave => typeof dados[chave] === 'boolean')) {
+                throw new Error('Preferências indisponíveis. Abra Notificações novamente.');
+            }
             Object.entries(campos).forEach(([chave, campo]) => {
-                campo.checked = Boolean(dados[chave]);
+                campo.checked = dados[chave];
             });
 
             $('notif-feedback').textContent = '';
             bloquearPreferencias(false);
 
         } catch (erro) {
-            $('notif-feedback').textContent = erro.message;
+            $('notif-feedback').textContent = 'Não foi possível carregar. Volte e abra Notificações novamente.';
+        } finally {
+            carregandoNotificacoes = false;
         }
     }
 
-    salvar.addEventListener('click', async () => {
+    if (temNotificacoes) salvar.addEventListener('click', async () => {
+        if (carregandoNotificacoes || salvar.disabled) return;
+        carregandoNotificacoes = true;
         const dados = Object.fromEntries(
             Object.entries(campos).map(
                 ([chave, campo]) => [chave, campo.checked]
@@ -296,16 +325,18 @@
             });
 
             $('notif-feedback').textContent =
-                'Preferencias salvas com sucesso.';
+                'Preferências salvas com sucesso.';
 
         } catch (erro) {
             $('notif-feedback').textContent = erro.message;
         } finally {
+            carregandoNotificacoes = false;
             bloquearPreferencias(false);
         }
     });
 
     async function carregarPrivacidade() {
+        if (!temPrivacidade) return;
         publico.disabled = true;
         salvarPrivacidade.disabled = true;
 
@@ -327,7 +358,7 @@
         }
     }
 
-    salvarPrivacidade.addEventListener('click', async () => {
+    if (temPrivacidade) salvarPrivacidade.addEventListener('click', async () => {
         publico.disabled = true;
         salvarPrivacidade.disabled = true;
 

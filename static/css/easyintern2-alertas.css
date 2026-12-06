@@ -54,18 +54,18 @@ body[data-theme="dark"] #ei2-toast-container {
     border-radius: 10px;
     background: var(--toast-icon);
     color: var(--toast-accent);
-    font-size: 21px;
+    font-size: calc(21px * var(--ei-text-scale, 1));
 }
 
 .ei2-toast-content strong {
     display: block;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     margin-bottom: 6px;
 }
 
 .ei2-toast-content p {
     color: var(--toast-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     line-height: 1.6;
     margin: 0;
     overflow-wrap: anywhere;

@@ -36,7 +36,7 @@
 }
 
 .topbar h1 {
-    font-size: 30px;
+    font-size: calc(30px * var(--ei-text-scale, 1));
     letter-spacing: -.8px;
 }
 
@@ -48,7 +48,7 @@
 }
 
 .hero h2 {
-    font-size: 25px;
+    font-size: calc(25px * var(--ei-text-scale, 1));
 }
 
 .hero-illustration {
@@ -69,7 +69,7 @@
 }
 
 .section-heading h2 {
-    font-size: 21px;
+    font-size: calc(21px * var(--ei-text-scale, 1));
 }
 
 .search-wrap, .select-wrap {
@@ -167,7 +167,7 @@
     }
 
     .hero h2 {
-        font-size: 21px;
+        font-size: calc(21px * var(--ei-text-scale, 1));
     }
 
     .section-heading {
@@ -249,7 +249,7 @@
     grid-row: 3;
     margin: 0 0 0 60px;
     color: var(--ei-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 .ei2-embedded .person .actions {
@@ -335,11 +335,11 @@
 }
 
 .ei2-embedded .person h3 {
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
 }
 
 .ei2-embedded .person .course {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 @media(max-width:600px) {
@@ -365,7 +365,7 @@
 }
 
 .ei2-embedded .ei2-people-filters strong {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     color: var(--ei-muted);
 }
 
@@ -379,7 +379,7 @@
     background: var(--ei-card);
     color: var(--ei-text);
     font-family: inherit;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     cursor: pointer;
 }
 
@@ -542,7 +542,7 @@
     border: none;
     background: transparent;
     color: var(--ei-highlight);
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     font-weight: 600;
     cursor: pointer;
     padding: 10px 0 18px;
@@ -583,7 +583,7 @@
     border: 5px solid var(--ei-card);
     border-radius: 50%;
     color: white;
-    font-size: 34px;
+    font-size: calc(34px * var(--ei-text-scale, 1));
     font-weight: 800;
     overflow: hidden;
     box-sizing: border-box;
@@ -598,19 +598,19 @@
 }
 
 .ei2-profile-info h1 {
-    font-size: 28px;
+    font-size: calc(28px * var(--ei-text-scale, 1));
     letter-spacing: -.6px;
     margin: 0 0 8px;
 }
 
 .ei2-profile-course {
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
     margin: 0 0 8px;
 }
 
 .ei2-profile-location {
     color: var(--ei-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     margin: 0 0 22px;
 }
 
@@ -678,13 +678,13 @@
 }
 
 .ei2-profile-block h2 {
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
     margin: 0 0 16px;
 }
 
 .ei2-profile-block p {
     color: var(--ei-muted);
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     line-height: 1.7;
     margin: 0;
     overflow-wrap: anywhere;
@@ -700,7 +700,7 @@
         height: 92px;
         top: -46px;
         left: 16px;
-        font-size: 26px;
+        font-size: calc(26px * var(--ei-text-scale, 1));
     }
 
     .ei2-profile-info {
@@ -708,7 +708,7 @@
     }
 
     .ei2-profile-info h1 {
-        font-size: 24px;
+        font-size: calc(24px * var(--ei-text-scale, 1));
     }
 
     .ei2-profile-actions button {
@@ -801,7 +801,7 @@
 }
 
 .ei2-profile-info h1 {
-    font-size: 30px;
+    font-size: calc(30px * var(--ei-text-scale, 1));
     font-weight: 750;
 }
 
@@ -825,11 +825,11 @@
 
 .ei2-profile-block .tag {
     padding: 6px 10px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 @media(max-width:600px) {
     .ei2-profile-info h1 {
-        font-size: 24px;
+        font-size: calc(24px * var(--ei-text-scale, 1));
     }
 }

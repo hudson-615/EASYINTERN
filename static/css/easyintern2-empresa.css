@@ -64,7 +64,7 @@ body[data-panel="empresa"] .sidebar-footer {
 
 body[data-panel="empresa"] .brand-name {
     color: var(--ep-text) !important;
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
     letter-spacing: -.5px;
 }
 
@@ -163,13 +163,13 @@ body[data-panel="empresa"] .dash-section {
 
 .ei2-empresa-eyebrow {
     color: var(--ep-accent);
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     font-weight: 800;
     letter-spacing: 1.5px;
 }
 
 .ei2-empresa-hero h1 {
-    font-size: clamp(24px, 3vw, 32px);
+    font-size: clamp(calc(24px * var(--ei-text-scale, 1)), calc(3vw * var(--ei-text-scale, 1)), calc(32px * var(--ei-text-scale, 1)));
     font-weight: 800;
     letter-spacing: -.7px;
     color: var(--ep-text);
@@ -177,7 +177,7 @@ body[data-panel="empresa"] .dash-section {
 }
 
 .ei2-empresa-hero p {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     color: var(--ep-muted);
     margin: 0;
 }
@@ -191,7 +191,7 @@ body[data-panel="empresa"] .dash-section {
     color: var(--ep-accent);
     display: grid;
     place-items: center;
-    font-size: 40px;
+    font-size: calc(40px * var(--ei-text-scale, 1));
 }
 
 body[data-panel="empresa"] .glass-card,
@@ -228,12 +228,12 @@ body[data-panel="empresa"] .stat-icon {
 
 body[data-panel="empresa"] .stat-value {
     color: var(--ep-text) !important;
-    font-size: 28px;
+    font-size: calc(28px * var(--ei-text-scale, 1));
 }
 
 body[data-panel="empresa"] .stat-label {
     color: var(--ep-muted) !important;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 body[data-panel="empresa"] .card-header {
@@ -242,7 +242,7 @@ body[data-panel="empresa"] .card-header {
 }
 
 body[data-panel="empresa"] .card-header h3 {
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
     color: var(--ep-text) !important;
 }
 
@@ -312,7 +312,7 @@ body[data-panel="empresa"] .dash-header-actions .theme-toggle {
     border: 1px solid var(--ep-border) !important;
     color: var(--ep-accent) !important;
     box-shadow: none !important;
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
 }
 
 body[data-panel="empresa"] .ei2-sun {
@@ -369,7 +369,7 @@ body[data-panel="empresa"] #section-overview td button {
 
 body[data-panel="empresa"] .stat-value {
     display: block;
-    font-size: 32px !important;
+    font-size: calc(32px * var(--ei-text-scale, 1)) !important;
     font-weight: 800 !important;
     line-height: 1.2;
 }
@@ -405,20 +405,20 @@ body[data-panel="empresa"] .ei2-empresa-hero-icon {
 }
 
 .ep-insight-header h3 {
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
     font-weight: 700;
     margin: 0 0 6px;
     color: var(--ep-text);
 }
 
 .ep-insight-header p {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     color: var(--ep-muted);
     margin: 0;
 }
 
 .ep-insight-header > i {
-    font-size: 20px;
+    font-size: calc(20px * var(--ei-text-scale, 1));
     color: var(--ep-accent);
 }
 
@@ -427,7 +427,7 @@ body[data-panel="empresa"] .ei2-empresa-hero-icon {
     flex-direction: column;
     gap: 20px;
     color: var(--ep-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 .ep-chart-row {
@@ -442,7 +442,7 @@ body[data-panel="empresa"] .ei2-empresa-hero-icon {
     justify-content: space-between;
     gap: 12px;
     color: var(--ep-text);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 .ep-chart-label strong {
@@ -474,7 +474,7 @@ body[data-panel="empresa"] .ei2-empresa-hero-icon {
 
 .ep-chart-summary strong {
     color: var(--ep-text);
-    font-size: 22px;
+    font-size: calc(22px * var(--ei-text-scale, 1));
 }
 
 .ep-quick-actions {
@@ -511,18 +511,18 @@ body[data-panel="empresa"] .ei2-empresa-hero-icon {
     height: 38px;
     display: grid;
     place-items: center;
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
     color: var(--ep-accent);
 }
 
 .ep-quick-actions button > i:last-child {
     color: var(--ep-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 .ep-quick-actions strong {
     display: block;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 600;
     margin-bottom: 4px;
 }
@@ -530,7 +530,7 @@ body[data-panel="empresa"] .ei2-empresa-hero-icon {
 .ep-quick-actions small {
     display: block;
     color: var(--ep-muted);
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
 }
 
 body[data-panel="empresa"] #header-theme-toggle {
@@ -574,7 +574,7 @@ body[data-panel="empresa"] #header-theme-toggle i {
 .ep-quick-actions button > i:first-child {
     width: 32px;
     height: 32px;
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
 }
 
 #ep-chart-vagas {
@@ -635,11 +635,11 @@ body[data-panel="empresa"] .dash-greeting {
     }
 
     body[data-panel="empresa"] .dash-page-title {
-        font-size: 14px;
+        font-size: calc(14px * var(--ei-text-scale, 1));
     }
 
     body[data-panel="empresa"] .dash-greeting {
-        font-size: 10px;
+        font-size: calc(10px * var(--ei-text-scale, 1));
     }
 
     body[data-panel="empresa"] #btn-nova-vaga-header {
@@ -660,11 +660,11 @@ body[data-panel="empresa"] .dash-greeting {
     }
 
     body[data-panel="empresa"] .stat-label {
-        font-size: 11px;
+        font-size: calc(11px * var(--ei-text-scale, 1));
     }
 
     body[data-panel="empresa"] .stat-value {
-        font-size: 26px !important;
+        font-size: calc(26px * var(--ei-text-scale, 1)) !important;
     }
 
     body[data-panel="empresa"] .ep-insight-card {
@@ -686,7 +686,7 @@ body[data-panel="empresa"] #section-nova-vaga .card-header {
 }
 
 body[data-panel="empresa"] #section-nova-vaga .card-header h3 {
-    font-size: 23px;
+    font-size: calc(23px * var(--ei-text-scale, 1));
     font-weight: 750;
 }
 
@@ -696,7 +696,7 @@ body[data-panel="empresa"] #section-nova-vaga .card-header h3 {
 }
 
 .ep-wizard-description {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     color: var(--ep-muted);
     margin-bottom: 26px;
 }
@@ -714,7 +714,7 @@ body[data-panel="empresa"] #section-nova-vaga .card-header h3 {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     color: var(--ep-muted);
 }
 
@@ -767,19 +767,19 @@ body[data-panel="empresa"] #section-nova-vaga .card-header h3 {
 
 .ep-wizard-heading h4 {
     color: var(--ep-text);
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
     margin: 0 0 8px;
 }
 
 .ep-wizard-heading p {
     color: var(--ep-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     margin: 0 0 8px;
 }
 
 body[data-panel="empresa"] #form-nova-vaga .field-label {
     color: var(--ep-text) !important;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 600;
     margin-bottom: 8px;
 }
@@ -837,7 +837,7 @@ body[data-panel="empresa"][data-theme="dark"] #form-nova-vaga {
 .ep-wizard-actions button {
     padding: 11px 20px !important;
     border-radius: 9px !important;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 .ep-wizard-actions .btn-ghost {
@@ -863,7 +863,7 @@ body[data-panel="empresa"][data-theme="dark"] #form-nova-vaga {
     gap: 20px;
     padding: 12px 0;
     border-bottom: 1px solid var(--ep-border);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 .ep-review-row:last-child {
@@ -895,7 +895,7 @@ body[data-panel="empresa"][data-theme="dark"] #form-nova-vaga {
     .ep-wizard-step {
         flex-direction: column;
         text-align: center;
-        font-size: 10px;
+        font-size: calc(10px * var(--ei-text-scale, 1));
     }
 
     .ep-wizard-actions {
@@ -922,13 +922,13 @@ body[data-panel="empresa"] #section-vagas .vaga-card::after {
 }
 
 body[data-panel="empresa"] #section-vagas .vaga-titulo {
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
     color: var(--ep-text) !important;
 }
 
 body[data-panel="empresa"] #section-vagas .vaga-empresa {
     color: var(--ep-muted) !important;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 body[data-panel="empresa"] #section-vagas .filter-btn,
@@ -983,7 +983,7 @@ body[data-panel="empresa"] #section-vagas .btn:disabled {
 
 .ep-wizard-step.completed .ep-wizard-number::after {
     content: '\2713';
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
 }
 
 .ep-review-row strong {
@@ -1021,7 +1021,7 @@ body[data-panel="empresa"] #paginacao-vagas-empresa {
     padding: 18px 20px;
     margin: 22px 0 8px !important;
     color: var(--ep-text);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 #paginacao-vagas-empresa[hidden] {
@@ -1041,7 +1041,7 @@ body[data-panel="empresa"] #paginacao-vagas-empresa {
     align-items: center;
     gap: 8px;
     color: var(--ep-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 body[data-panel="empresa"] #paginacao-vagas-empresa select {

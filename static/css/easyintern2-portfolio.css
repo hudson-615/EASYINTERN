@@ -19,27 +19,27 @@
 }
 
 .ep-eyebrow {
-    font-size: 10px;
+    font-size: calc(10px * var(--ei-text-scale, 1));
     letter-spacing: 2px;
     font-weight: 700;
     color: var(--ei-highlight);
 }
 
 .ep-heading h1 {
-    font-size: 29px;
+    font-size: calc(29px * var(--ei-text-scale, 1));
     margin: 8px 0;
 }
 
 .ep-heading p {
     color: var(--ei-muted);
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
 }
 
 .ep-primary, .ep-secondary {
     padding: 11px 18px;
     border-radius: 8px;
     font: inherit;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 600;
     cursor: pointer;
 }
@@ -81,12 +81,12 @@
 }
 
 .ep-summary span {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     color: var(--ei-muted);
 }
 
 .ep-summary strong {
-    font-size: 28px;
+    font-size: calc(28px * var(--ei-text-scale, 1));
     color: var(--ei-text);
 }
 
@@ -99,7 +99,7 @@
 }
 
 .ep-list-heading h2 {
-    font-size: 19px;
+    font-size: calc(19px * var(--ei-text-scale, 1));
 }
 
 .ei2-portfolio input,
@@ -111,7 +111,7 @@
     border-radius: 8px;
     padding: 12px;
     font: inherit;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     min-width: 0;
 }
 
@@ -145,11 +145,11 @@
 }
 
 .ep-cover i {
-    font-size: 38px;
+    font-size: calc(38px * var(--ei-text-scale, 1));
 }
 
 .ep-cover span {
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     letter-spacing: 1px;
 }
 
@@ -158,14 +158,14 @@
 }
 
 .ep-card h3 {
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
     margin-bottom: 12px;
     overflow-wrap: anywhere;
 }
 
 .ep-card p {
     color: var(--ei-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -183,7 +183,7 @@
     color: var(--ei-highlight);
     padding: 5px 9px;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     overflow-wrap: anywhere;
 }
 
@@ -199,7 +199,7 @@
 
 .ep-card-actions a {
     color: var(--ei-highlight);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     margin-right: auto;
 }
 
@@ -218,18 +218,18 @@
     background: var(--ei-accent);
     color: var(--ei-highlight);
     border-radius: 16px;
-    font-size: 26px;
+    font-size: calc(26px * var(--ei-text-scale, 1));
 }
 
 .ep-empty h2 {
     margin: 20px 0 10px;
-    font-size: 20px;
+    font-size: calc(20px * var(--ei-text-scale, 1));
 }
 
 .ep-empty p {
     color: var(--ei-muted);
     margin-bottom: 22px;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
 }
 
 .ep-dialog {
@@ -257,7 +257,7 @@
 }
 
 .ep-dialog label {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 600;
 }
 
@@ -270,7 +270,7 @@
 
 .ep-storage-note {
     margin-top: 20px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     color: var(--ei-muted);
 }
 
@@ -289,11 +289,11 @@
     }
 
     .ep-summary strong {
-        font-size: 23px;
+        font-size: calc(23px * var(--ei-text-scale, 1));
     }
 
     .ep-summary span {
-        font-size: 11px;
+        font-size: calc(11px * var(--ei-text-scale, 1));
     }
 }
 
@@ -341,7 +341,7 @@
     border-radius: 10px;
     background: #ef444412;
     color: var(--ei-text, inherit);
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     line-height: 1.5;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -364,7 +364,7 @@
     border-radius: 10px;
     background: #7134db;
     color: #fff !important;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     font-weight: 600;
     text-decoration: none !important;
     transition: background .2s ease;
@@ -373,7 +373,7 @@
 
 .ep-card-actions > a::after {
     content: "\2197";
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
 }
 
 .ep-card-actions > a:hover {

@@ -700,3 +700,67 @@ def encerrar_sessao(
             cursor.close()
         if conexao is not None:
             conexao.close()
+
+
+# GAB-V9: alteracao autenticada; nao substitui a recuperacao por e-mail.
+from pydantic import BaseModel, SecretStr
+from seguranca.rate_limit import Limitador
+import re as _re_senha
+
+_limitador_senha_conta = Limitador(5, 900)
+
+
+class AlteracaoSenhaConta(BaseModel):
+    senha_atual: SecretStr
+    nova_senha: SecretStr
+
+
+@router.post("/alterar-senha", dependencies=[Depends(limitar_login)])
+def alterar_senha_conta(dados: AlteracaoSenhaConta,
+                        token: dict = Depends(obter_usuario_autenticado)):
+    usuario = int(token["sub"])
+    versao = int(token["versao_sessao"])
+    _limitador_senha_conta.verificar(str(usuario))
+    atual = dados.senha_atual.get_secret_value()
+    nova = dados.nova_senha.get_secret_value()
+    if not 1 <= len(atual) <= 128 or not 8 <= len(nova) <= 128:
+        raise HTTPException(422, "Informe uma senha atual e uma nova senha de 8 a 128 caracteres.")
+    if not _re_senha.search(r"[A-Z]", nova) or not _re_senha.search(r"\d", nova):
+        raise HTTPException(422, "A nova senha deve conter uma maiuscula e um numero.")
+    if atual == nova:
+        raise HTTPException(422, "Escolha uma senha diferente da atual.")
+    conexao = cursor = None
+    try:
+        conexao = conectar()
+        cursor = conexao.cursor()
+        cursor.execute("""SELECT senha_hash FROM usuarios WHERE id_usuario=%s
+                          AND versao_sessao=%s AND ativo=1 AND deletado_em IS NULL""",
+                       (usuario, versao))
+        registro = cursor.fetchone()
+        if not registro:
+            raise HTTPException(401, "Sessao indisponivel.")
+        try:
+            correta = bool(registro[0]) and password_hash.verify(atual, registro[0])
+        except Exception:
+            # Hash ausente, invalido ou nao suportado nunca autoriza a troca.
+            correta = False
+        if not correta:
+            raise HTTPException(403, "Senha atual incorreta. Se usa Google, utilize a recuperacao de senha quando disponivel.")
+        hash_novo = password_hash.hash(nova)
+        cursor.execute("""UPDATE usuarios SET senha_hash=%s, versao_sessao=versao_sessao+1,
+                          token_recuperacao=NULL, token_recuperacao_expira=NULL
+                          WHERE id_usuario=%s AND versao_sessao=%s
+                          AND ativo=1 AND deletado_em IS NULL""", (hash_novo, usuario, versao))
+        if cursor.rowcount != 1:
+            raise HTTPException(409, "A sessao mudou. Entre novamente.")
+        conexao.commit()
+        return {"mensagem": "Senha alterada. Todas as sessoes foram encerradas."}
+    except HTTPException:
+        if conexao is not None: conexao.rollback()
+        raise
+    except (Error, RuntimeError):
+        if conexao is not None: conexao.rollback()
+        raise HTTPException(503, "Nao foi possivel alterar a senha.")
+    finally:
+        if cursor is not None: cursor.close()
+        if conexao is not None: conexao.close()

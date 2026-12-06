@@ -58,7 +58,7 @@
 
   <link rel="stylesheet" href="/static/css/easyintern.css?v=20261202-lote2" />
   <link rel="stylesheet" href="/static/css/dashboard.css?v=13" />
-  <link rel="stylesheet" href="/static/css/dashboard-easyintern2.css?v=20261202-lote3" />
+  <link rel="stylesheet" href="/static/css/dashboard-easyintern2.css?v=20261206-gab-a11y-v17" />
 
   <style>
     /* Formulário editável do candidato */
@@ -79,7 +79,7 @@
     }
 
     #form-editar-perfil label {
-      font-size: 14px;
+      font-size: calc(14px * var(--ei-text-scale, 1));
       font-weight: 600;
       color: var(--text-primary);
     }
@@ -130,47 +130,47 @@
   <style id="rec-filtros-estilos">
     .rec-search-panel{margin:12px 0 16px;padding:14px;border:1px solid var(--border-color,#ddd);background:var(--card-bg,transparent);border-radius:14px}
     .rec-search-line{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
-    .rec-field{display:flex;flex:1 1 150px;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--text-muted,#555)}
+    .rec-field{display:flex;flex:1 1 150px;flex-direction:column;gap:5px;font-size:calc(12px * var(--ei-text-scale, 1));font-weight:600;color:var(--text-muted,#555)}
     .rec-field.rec-wide{flex:2 1 250px}.rec-field.rec-uf{flex:0 1 75px}
     .rec-field input,.rec-field select{box-sizing:border-box;width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;background:var(--card-bg,#fff);color:var(--text-primary,inherit);font:inherit;min-height:40px}
     .rec-primary,.rec-secondary,.rec-pagination button{padding:10px 14px;border-radius:9px;border:1px solid #aaa;cursor:pointer;min-height:40px}
     .rec-primary{background:#246ed0;border-color:#246ed0;color:white;font-weight:600}.rec-secondary{background:transparent;color:inherit}
-    .rec-more{margin-top:10px}.rec-more summary{cursor:pointer;font-size:13px}.rec-advanced{margin-top:12px}
-    .rec-pagination{display:flex;gap:12px;justify-content:center;align-items:center;margin:16px 0 6px;font-size:13px}.rec-pagination[hidden]{display:none}
+    .rec-more{margin-top:10px}.rec-more summary{cursor:pointer;font-size:calc(13px * var(--ei-text-scale, 1))}.rec-advanced{margin-top:12px}
+    .rec-pagination{display:flex;gap:12px;justify-content:center;align-items:center;margin:16px 0 6px;font-size:calc(13px * var(--ei-text-scale, 1))}.rec-pagination[hidden]{display:none}
     .rec-pagination button:disabled{opacity:.45;cursor:not-allowed}
     @media(max-width:520px){.rec-field,.rec-field.rec-wide{flex:1 1 100%}.rec-field.rec-uf{flex:1 1 90px}}
   </style>
 
-<link rel="stylesheet" href="/static/css/chat.css?v=20261205-final-v18">
+<link rel="stylesheet" href="/static/css/chat.css?v=20261206-gab-a11y-v17">
 
   <link rel="stylesheet" href="/static/css/easyintern2-tokens.css?v=20261127-20" />
-  <link rel="stylesheet" href="/static/css/easyintern2-shell.css?v=1" />
+  <link rel="stylesheet" href="/static/css/easyintern2-shell.css?v=20261206-gab-a11y-v17" />
 
-<link rel="stylesheet" href="/static/css/easyintern2-candidate-review.css?v=1">
+<link rel="stylesheet" href="/static/css/easyintern2-candidate-review.css?v=20261206-gab-a11y-v17">
   <link rel="icon" type="image/svg+xml" href="/static/img/easyintern-logo.svg?v=2">
-<link rel="stylesheet" href="/static/css/easyintern2-portfolio.css?v=20261205-final-v14">
-<link rel="stylesheet" href="/static/css/easyintern2-mensagens.css?v=20261204-notificacoes-v2">
+<link rel="stylesheet" href="/static/css/easyintern2-portfolio.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/easyintern2-mensagens.css?v=20261206-gab-a11y-v17">
 <link rel="stylesheet" href="/static/css/easyintern2-gabriel-theme.css?v=20261127-20">
-<link rel="stylesheet" href="/static/css/easyintern2-dashboard-final.css?v=3">
+<link rel="stylesheet" href="/static/css/easyintern2-dashboard-final.css?v=20261206-gab-a11y-v17">
 
-<link rel="stylesheet" href="/static/css/easyintern2-configuracoes.css?v=2">
-<link rel="stylesheet" href="/static/css/easyintern2-alertas.css?v=1">
-<link rel="stylesheet" href="/static/css/easyintern2-candidatura.css?v=2">
-<link rel="stylesheet" href="/static/css/easyintern2-navigation-fixes.css?v=20261202-modal-saida">
-<link rel="stylesheet" href="/static/css/easyintern2-acessibilidade.css?v=20261206-v44-09">
-<script src="/static/js/easyintern2-acessibilidade.js?v=20261206-v48-10"></script>
-<link rel="stylesheet" href="/static/css/easyintern2-assistente-ia.css?v=20261205-v44-04">
-<link rel="stylesheet" href="/static/css/marco-municipios.css?v=3">
+<link rel="stylesheet" href="/static/css/easyintern2-configuracoes.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/easyintern2-alertas.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/easyintern2-candidatura.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/easyintern2-navigation-fixes.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/easyintern2-acessibilidade.css?v=20261206-gab-a11y-v17">
+<script src="/static/js/easyintern2-acessibilidade.js?v=20261206-gab-v16-a11y"></script>
+<link rel="stylesheet" href="/static/css/easyintern2-assistente-ia.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/marco-municipios.css?v=20261206-gab-a11y-v17">
 <link rel="stylesheet" href="/static/css/marco-acessibilidade.css?v=1">
-<link rel="stylesheet" href="/static/css/marco-refinamento-visual.css?v=20261205-profile-v26">
-<link rel="stylesheet" href="/static/css/gabriel-layout-final.css?v=20261205-logout-mobile">
+<link rel="stylesheet" href="/static/css/marco-refinamento-visual.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/gabriel-layout-final.css?v=20261206-gab-a11y-v17">
 <link rel="stylesheet" href="/static/css/murilo-candidaturas.css?v=4">
-<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261206-v47-fix10">
-<link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=20261206-v44-11a">
-<link rel="stylesheet" href="/static/css/sinho-final.css?v=3">
-<link rel="stylesheet" href="/static/css/sinho-experiencia.css?v=acabamento-02">
-<link rel="stylesheet" href="/static/css/murilo-v44-responsive.css?v=20261206-1">
-<link rel="stylesheet" href="/static/css/murilo-v45-acabamento.css?v=20261206-45">
+<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/sinho-final.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/sinho-experiencia.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/murilo-v44-responsive.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/murilo-v45-acabamento.css?v=20261206-gab-a11y-v17">
 
   <!-- V47.7: evitar transicoes do tema durante inicializacao. -->
   <style>html[data-v47-starting] *, html[data-v47-starting] *::before, html[data-v47-starting] *::after { transition-duration: 0s !important; transition-delay: 0s !important; }</style>
@@ -185,6 +185,8 @@
       setTimeout(liberar, 2000);
     })();
   </script>
+<link rel="stylesheet" href="/static/css/gabriel-acabamento-v9.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/gabriel-paridade-v18.css?v=20261206-gab-v18">
 </head>
 
 <body class="dash-body" data-panel="candidato">
@@ -456,7 +458,6 @@ document.addEventListener('DOMContentLoaded', () => {
     <p id="sx-dash-description">Continue sua jornada e acompanhe suas oportunidades.</p>
     <div class="sx-dash-actions">
       <button type="button" data-sx-nav="recomendadas" class="sx-primary"><i class="bi bi-search" aria-hidden="true"></i> Explorar vagas</button>
-      <button type="button" data-sx-nav="perfil" class="sx-secondary"><i class="bi bi-person" aria-hidden="true"></i> Ver meu perfil</button>
     </div>
   </div>
   <div class="sx-dash-visual">
@@ -720,9 +721,9 @@ document.addEventListener('DOMContentLoaded', () => {
 <div id="ei2-social-host"></div>
 
 <template id="ei2-social-template">
-  <link rel="stylesheet" href="/static/css/conexoes.css">
-  <link rel="stylesheet" href="/static/css/easyintern2-conexoes.css?v=11">
-  <link rel="stylesheet" href="/static/css/easyintern2-social-integrado.css?v=20261205-final-v17">
+  <link rel="stylesheet" href="/static/css/conexoes.css?v=20261206-gab-a11y-v17">
+  <link rel="stylesheet" href="/static/css/easyintern2-conexoes.css?v=20261206-gab-a11y-v17">
+  <link rel="stylesheet" href="/static/css/easyintern2-social-integrado.css?v=20261206-gab-a11y-v17">
 
   <div class="ei2-embedded">
     <div class="main">
@@ -1393,13 +1394,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 </button>
             </div>
 
-            <div class="es-row">
-                <div>
-                    <strong>Seguran&ccedil;a da conta</strong>
-                    <p>Altera&ccedil;&atilde;o de senha pelas configura&ccedil;&otilde;es ainda indispon&iacute;vel.</p>
-                </div>
-                <i class="bi bi-lock"></i>
-            </div>
+            <div class="es-row ei9-security-row"><div><strong>Senha e acesso</strong><p>Altere sua senha com segurança. Todas as sessões serão encerradas após a alteração.</p></div><button type="button" class="es-button" data-ei9-password>Alterar senha</button></div>
+            <div class="es-row ei9-security-row"><div><strong>Sessões ativas</strong><p>Encerre o acesso desta conta em todos os dispositivos.</p></div><button type="button" class="es-button ei9-secondary" data-ei9-logout>Sair de todos os dispositivos</button></div>
+            <p class="ei9-security-note">Se você acessa somente pelo Google, use a recuperação de senha da plataforma quando disponível.</p>
 
         </article>
 
@@ -1407,23 +1404,11 @@ document.addEventListener('DOMContentLoaded', () => {
     <h2>Notifica&ccedil;&otilde;es</h2>
     <p>Gerencie os avisos recebidos pela plataforma.</p>
 
-    <div class="es-row">
-        <strong>Solicita&ccedil;&otilde;es de conex&atilde;o</strong>
-        <input type="checkbox" id="notif-solicitacoes" disabled
-               aria-label="Solicitacoes de conexao">
-    </div>
+    <label class="es-row ei9-notif-row" for="notif-solicitacoes"><span><strong>Solicitações de conexão</strong><small>Avise quando alguém enviar um convite.</small></span><input type="checkbox" role="switch" id="notif-solicitacoes" disabled></label>
 
-    <div class="es-row">
-        <strong>Conex&otilde;es aceitas</strong>
-        <input type="checkbox" id="notif-aceites" disabled
-               aria-label="Conexoes aceitas">
-    </div>
+    <label class="es-row ei9-notif-row" for="notif-aceites"><span><strong>Conexões aceitas</strong><small>Avise quando seu convite for aceito.</small></span><input type="checkbox" role="switch" id="notif-aceites" disabled></label>
 
-    <div class="es-row">
-        <strong>Notifica&ccedil;&otilde;es de mensagens</strong>
-        <input type="checkbox" id="notif-mensagens" disabled
-               aria-label="Notificacoes de mensagens">
-    </div>
+    <label class="es-row ei9-notif-row" for="notif-mensagens"><span><strong>Notificações de mensagens</strong><small>Avise quando receber novas mensagens.</small></span><input type="checkbox" role="switch" id="notif-mensagens" disabled></label>
 
     <button type="button" class="es-button"
             id="notif-salvar" disabled>
@@ -1858,16 +1843,16 @@ document.addEventListener('DOMContentLoaded', () => {
               border-radius:16px;
               background:#8b5cf620;
               color:var(--ei-highlight,#9563db);
-              font-size:25px;">
+              font-size:calc(25px * var(--ei-text-scale, 1));">
     </i>
 
-    <strong style="font-size:14px;
+    <strong style="font-size:calc(14px * var(--ei-text-scale, 1));
                    font-weight:700;
                    color:var(--ei-text);">
         Conversas da rede
     </strong>
 
-    <p style="font-size:13px;
+    <p style="font-size:calc(13px * var(--ei-text-scale, 1));
               line-height:1.6;
               max-width:240px;
               margin:0;
@@ -2071,7 +2056,7 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script type="module" src="https://esm.sh/number-flow"></script>
-  <script src="/static/js/dashboard.js?v=20261206-v48-15"></script>
+  <script src="/static/js/dashboard.js?v=20261206-gab-v19"></script>
   <script src="/static/js/perfil-formacoes-habilidades.js?v=20261205-education-v22"></script>
   <script defer src="/static/js/curriculo-perfil.js?v=20261202-bug019"></script>
   <script defer src="/static/js/chat.js?v=20261206-v48-22"></script>
@@ -2178,24 +2163,25 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
-<script defer src="/static/js/easyintern2-configuracoes.js?v=20261206-v48-15"></script>
+<script defer src="/static/js/easyintern2-configuracoes.js?v=20261206-gab-v16-a11y"></script>
 <script src="/static/js/easyintern2-alertas.js?v=1"></script>
-<script src="/static/js/perfil-imagens.js?v=20261206-v47-visual1" defer></script>
+<script src="/static/js/perfil-imagens.js?v=20261206-gab-v19" defer></script>
 <!-- EI2-ASSISTENTE-IA -->
 <aside id="ei-ai-panel" aria-labelledby="ei-ai-title" hidden>
-  <header><img class="eazy-avatar" src="/static/img/sinho-avatar-original.webp" alt="" width="64" height="64"><div><h2 id="ei-ai-title">Sinho</h2><small>Mascote e IA do EasyIntern</small></div><button type="button" id="ei-ai-close" aria-label="Recolher assistente">−</button></header>
+  <header><img class="eazy-avatar" src="/static/img/sinho-avatar-original.webp" alt="" width="64" height="64"><div><h2 id="ei-ai-title">Sinho</h2></div><button type="button" id="ei-ai-close" aria-label="Recolher assistente">−</button></header>
   <div id="ei-ai-scroll"><div id="ei-ai-log" role="log" aria-live="polite"><p data-role="assistant">Olá! 👋 Eu sou o Sinho, seu assistente de carreira. Estou aqui para ajudar você a melhorar seu perfil, preparar entrevistas e encontrar novas oportunidades.</p></div>
   <div id="ei-ai-suggestions"><button type="button">Como melhorar meu Match?</button><button type="button">Como melhorar meu currículo?</button><button type="button">Como me preparar para entrevistas?</button></div></div>
   <form id="ei-ai-form" autocomplete="off"><label for="ei-ai-input">Sua pergunta</label><div><input id="ei-ai-input" maxlength="1000" placeholder="Digite sua pergunta..." required autocomplete="off"><button type="submit" id="ei-ai-send" aria-label="Enviar pergunta"><i class="bi bi-send-fill" aria-hidden="true"></i></button></div></form>
   <small id="ei-ai-status" role="status">Respostas de IA podem conter erros.</small>
 </aside>
 <button type="button" id="ei-ai-launch" aria-label="Abrir Sinho, assistente de carreira" aria-controls="ei-ai-panel" aria-expanded="false"><img class="eazy-avatar" src="/static/img/sinho-avatar-original.webp" alt="" width="64" height="64"></button>
-<script src="/static/js/easyintern2-assistente-ia.js?v=404" defer></script>
-<script src="/static/js/murilo-chat-redesign.js?v=20261206-v48-19"></script>
-<script src="/static/js/murilo-chat-webrtc.js?v=20261206-v48-03"></script>
+<script src="/static/js/easyintern2-assistente-ia.js?v=20261206-gab-v121" defer></script>
+<script src="/static/js/murilo-chat-redesign.js?v=20261206-gab-mur-v11"></script>
+<script src="/static/js/murilo-chat-webrtc.js?v=20261206-gab-mur-v11"></script>
 <script src="/static/js/murilo-chat-chamadas-ui.js?v=20261206-v47-lote4"></script>
 <script defer src="/static/js/murilo-chat-historico.js?v=20261206-v47-horarios"></script>
 <script src="/static/js/sinho-experiencia.js?v=20261206-v48-10" defer></script>
 <script defer src="/static/js/murilo-v44-responsive.js?v=20261206-1"></script>
+<script src="/static/js/gabriel-acabamento-v9.js?v=20261206-gab-v19" defer></script>
 </body>
 </html>

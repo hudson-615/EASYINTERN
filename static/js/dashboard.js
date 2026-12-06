@@ -229,6 +229,8 @@ async function encerrarSessaoSegura() {
     }
   }
 
+  // GAB-V19: resposta de logout antigo nunca encerra uma nova conta.
+  if (getToken() !== token) return false;
   limparSessao();
 
   window.location.replace('/');
@@ -290,6 +292,18 @@ window.addEventListener('storage', evento => {
   }
 });
 
+
+// GAB-V9: texto simples, sem interpretar HTML fornecido por um modelo.
+function formatarRespostaSinho(valor) {
+  return String(valor ?? '').replace(/\r\n?/g, '\n').split('\n').map(linha => {
+    return linha.replace(/^\s{0,3}#{1,6}\s+/, '')
+      .replace(/^\s*[-*+]\s+/, '• ')
+      .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+      .replace(/__([^_\n]+)__/g, '$1')
+      .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '$1')
+      .replace(/^\s*\*{2,}\s*|\s*\*{2,}\s*$/g, '');
+  }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 
 async function apiFetch(url, body = null, method = 'GET') {
   const token = getToken();
@@ -1698,7 +1712,7 @@ function renderTimeline() {
 // VAGAS REAIS DO MYSQL
 // ============================================================
 
-const recSearchState = { pagina: 1, limite: 10, total: 0, proxima: false, requestId: 0, iniciado: false };
+const recSearchState = { pagina: 1, limite: 10, total: 0, proxima: false, requestId: 0, iniciado: false, carregando: false };
 
 function recValor(id) { return document.getElementById(id)?.value.trim() || ''; }
 let recLocalizacao = null;
@@ -1762,8 +1776,8 @@ function recSetupLocalizacao(form) {
   const botao = document.getElementById('rec-usar-localizacao');
 
   botao.addEventListener('click', () => {
-    if (!navigator.geolocation) {
-      status.textContent = 'Geolocalização indisponível.';
+    if (!window.isSecureContext || !navigator.geolocation) {
+      status.textContent = 'A localização exige HTTPS ou localhost e permissão do navegador.';
       return;
     }
 
@@ -1781,21 +1795,23 @@ function recSetupLocalizacao(form) {
           longitude: Number(posicao.coords.longitude.toFixed(3))
         };
 
-        status.textContent = 'Busca por proximidade ativada.';
+        status.textContent = 'Buscando vagas com localização cadastrada...';
         botao.disabled = false;
 
         recSearchState.pagina = 1;
         loadVagasRecomendadas();
       },
 
-      () => {
+      erro => {
         if (pedido !== recPedidoGeo) return;
 
         botao.disabled = false;
-
-        status.textContent = recLocalizacao
-          ? 'Não foi possível atualizar. Localização anterior mantida.'
-          : 'Localização indisponível ou permissão negada.';
+        const motivo = {
+          1: 'Permissão negada. Autorize a localização nas configurações do navegador.',
+          2: 'Localização indisponível. Verifique os serviços de localização do dispositivo.',
+          3: 'Tempo de localização esgotado. Tente novamente.'
+        }[erro.code] || 'Não foi possível obter a localização.';
+        status.textContent = motivo + (recLocalizacao ? ' Localização anterior mantida.' : '');
       },
 
       {
@@ -1843,11 +1859,13 @@ function recSetupBusca() {
   if (!form) return;
   recSearchState.iniciado = true;
   recSetupLocalizacao(form);
-  form.addEventListener('submit', (evento) => { evento.preventDefault(); recSearchState.pagina = 1; loadVagasRecomendadas(); });
+  let tempoDebounce;
+  const cancelarDebounce = () => clearTimeout(tempoDebounce);
+  form.addEventListener('submit', (evento) => { evento.preventDefault(); cancelarDebounce(); recSearchState.pagina = 1; loadVagasRecomendadas(); });
   ['rec-nivel','rec-ordenar'].forEach(id => document.getElementById(id)?.addEventListener('change', () => {
+    cancelarDebounce();
     recSearchState.pagina = 1; loadVagasRecomendadas();
   }));
-  let tempoDebounce;
   ['rec-busca','rec-cidade','rec-uf','rec-bolsa-min','rec-bolsa-max','rec-tag'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', () => {
       clearTimeout(tempoDebounce);
@@ -1855,6 +1873,7 @@ function recSetupBusca() {
     });
   });
   document.getElementById('rec-limpar')?.addEventListener('click', () => {
+    cancelarDebounce();
     form.reset();
     recLimparLocalizacao();
     document.querySelectorAll('.filter-btn[data-rec-filter]').forEach(btn => btn.classList.toggle('active', btn.dataset.recFilter === 'todos'));
@@ -1862,16 +1881,17 @@ function recSetupBusca() {
     recSearchState.pagina = 1; loadVagasRecomendadas();
   });
   document.getElementById('rec-anterior')?.addEventListener('click', () => {
-    if (recSearchState.pagina > 1) { recSearchState.pagina--; loadVagasRecomendadas(); }
+    if (!recSearchState.carregando && recSearchState.pagina > 1) { cancelarDebounce(); recSearchState.pagina--; loadVagasRecomendadas(); }
   });
   document.getElementById('rec-proxima')?.addEventListener('click', () => {
-    if (recSearchState.proxima) { recSearchState.pagina++; loadVagasRecomendadas(); }
+    if (!recSearchState.carregando && recSearchState.proxima) { cancelarDebounce(); recSearchState.pagina++; loadVagasRecomendadas(); }
   });
 }
 
 async function loadVagasRecomendadas() {
   recSetupBusca();
   const idPedido = ++recSearchState.requestId;
+  recSearchState.carregando = false;
   const params = new URLSearchParams({ pagina: String(recSearchState.pagina), limite: String(recSearchState.limite) });
   const campos = {
     busca: recValor('rec-busca'), cidade: recValor('rec-cidade'), uf: recValor('rec-uf').toUpperCase(),
@@ -1912,6 +1932,11 @@ async function loadVagasRecomendadas() {
   Object.entries(campos).forEach(([chave, valor]) => { if (valor !== '') params.set(chave, valor); });
   const grid = document.getElementById('vagas-recomendadas-grid');
   if (grid) grid.setAttribute('aria-busy', 'true');
+  recSearchState.carregando = true;
+  for (const id of ['rec-anterior', 'rec-proxima']) {
+    const botao = document.getElementById(id);
+    if (botao) botao.disabled = true;
+  }
   try {
     let dados;
 
@@ -1942,6 +1967,13 @@ async function loadVagasRecomendadas() {
     allVagasRec = dados.items;
     recSearchState.total = Number(dados.total) || 0;
     recSearchState.proxima = Boolean(dados.tem_proxima);
+    if (recLocalizacao) {
+      const geoStatus = document.getElementById('rec-geo-status');
+      const raio = recValor('rec-raio') || '20';
+      if (geoStatus) geoStatus.textContent = recSearchState.total
+        ? `${recSearchState.total} vaga(s) com coordenadas em até ${raio} km.`
+        : `Nenhuma vaga presencial ou híbrida com coordenadas em até ${raio} km para os filtros atuais. Amplie o raio ou revise os filtros.`;
+    }
     renderVagasRec('todos');
     setText('rec-count', `${recSearchState.total} ${recSearchState.total === 1 ? 'vaga' : 'vagas'}`);
 
@@ -1957,6 +1989,10 @@ async function loadVagasRecomendadas() {
   } catch (erro) {
     if (idPedido !== recSearchState.requestId) return;
     console.warn('Erro ao carregar vagas:', erro.message);
+    if (recLocalizacao) {
+      const geoStatus = document.getElementById('rec-geo-status');
+      if (geoStatus) geoStatus.textContent = 'Localização obtida, mas a consulta falhou. Tente novamente.';
+    }
     allVagasRec = [];
     recSearchState.proxima = false;
     setText('rec-count', '— vagas');
@@ -1981,7 +2017,14 @@ async function loadVagasRecomendadas() {
     }
 
   } finally {
-    if (idPedido === recSearchState.requestId && grid) grid.removeAttribute('aria-busy');
+    if (idPedido === recSearchState.requestId) {
+      recSearchState.carregando = false;
+      if (grid) grid.removeAttribute('aria-busy');
+      const anterior = document.getElementById('rec-anterior');
+      const proximo = document.getElementById('rec-proxima');
+      if (anterior) anterior.disabled = recSearchState.pagina <= 1;
+      if (proximo) proximo.disabled = !recSearchState.proxima;
+    }
   }
 }
 
@@ -2011,7 +2054,7 @@ function renderVagasRec(filtro = 'todos') {
         <h4>Nenhuma vaga encontrada.</h4>
 
         <p>
-          Tente mudar o filtro ou aguarde novas vagas.
+          ${recLocalizacao ? 'A busca por distância inclui somente vagas presenciais ou híbridas com coordenadas cadastradas. Vagas remotas ou sem coordenadas não entram no cálculo.' : 'Tente mudar o filtro ou aguarde novas vagas.'}
         </p>
         <button type="button"
                 class="btn btn-secondary btn-sm"
@@ -2744,7 +2787,7 @@ function renderVagasEmpresaTable(vagas) {
           <tr>
             <td>
               <strong>
-                ${escHtml(vaga.titulo)}
+                <button type="button" class="ei9-vaga-titulo" data-abrir-ranking="${Number(vaga.id)}">${escHtml(vaga.titulo)}</button>
               </strong>
             </td>
 
@@ -2923,7 +2966,7 @@ container
 
         loadCandidatosVaga(
           id,
-          vaga?.titulo || ''
+          vaga?.titulo || '', false
         );
       });
     });
@@ -3223,6 +3266,9 @@ function populateVagaSelector() {
     </option>
   `).join('');
 
+  if (currentVagaIdCandidatos && Array.from(seletor.options).some(o => o.value === String(currentVagaIdCandidatos))) {
+    seletor.value = String(currentVagaIdCandidatos);
+  }
   seletor.onchange = () => {
     if (seletor.value) {
       loadCandidatosVaga(
@@ -3237,12 +3283,14 @@ let rankingRequestId = 0;
 
 async function loadCandidatosVaga(
   vagaId,
-  titulo = ''
+  titulo = '',
+  navegar = true
 ) {
   const pedidoRanking = ++rankingRequestId;
   currentVagaIdCandidatos = vagaId;
 
-  navigateTo('candidatos');
+  if (navegar) navigateTo('candidatos');
+  titulo = titulo || allVagasEmp.find(v => Number(v.id) === Number(vagaId))?.titulo || '';
 
   const seletor = document.getElementById(
     'select-vaga-cands'
@@ -3265,7 +3313,7 @@ async function loadCandidatosVaga(
   }
 
   if (overview) {
-    overview.textContent = 'Carregando candidatos...';
+    overview.textContent = 'Carregando candidatos de ' + (titulo || 'vaga selecionada') + '...';
   }
 
   try {
@@ -3387,7 +3435,7 @@ async function loadCandidatosVaga(
                 );
 
                 if (String(currentVagaIdCandidatos) === String(vagaId)) {
-                  await loadCandidatosVaga(vagaId, titulo);
+                  await loadCandidatosVaga(vagaId, titulo, document.getElementById('section-candidatos')?.classList.contains('active'));
                 }
 
               } catch (erro) {
@@ -3432,9 +3480,18 @@ async function loadCandidatosVaga(
                 );
 
                 resultadoIA.textContent =
-                  'Match: ' + dados.match_score + '%\\n\\n' +
-                  dados.resposta + '\\n\\n' +
+                  'Match: ' + dados.match_score + '%\n\n' +
+                  formatarRespostaSinho(dados.resposta) + '\n\n' +
                   dados.aviso;
+                if (String(currentVagaIdCandidatos) === String(vagaId)) {
+                  // A analise tambem recalcula o Match. Atualiza a ordem sem perder o texto.
+                  await loadCandidatosVaga(vagaId, titulo, document.getElementById('section-candidatos')?.classList.contains('active'));
+                  const atualizado = document.querySelector(`[data-analisar-ia="${id}"]`)?.closest('.ranking-card')?.querySelector('[data-resultado-ia]');
+                  if (atualizado && String(currentVagaIdCandidatos) === String(vagaId)) {
+                    atualizado.textContent = resultadoIA.textContent;
+                    atualizado.hidden = false;
+                  }
+                }
 
               } catch (erro) {
                 resultadoIA.textContent = erro.message;
@@ -3461,7 +3518,7 @@ async function loadCandidatosVaga(
     }
 
     if (overview) {
-      overview.innerHTML = candidatos
+      overview.innerHTML = `<div class="ei9-ranking-heading"><strong>${escHtml(titulo || 'Vaga selecionada')}</strong><button type="button" class="btn btn-secondary btn-sm" data-ei9-ranking-completo>Ver ranking completo</button></div>` + candidatos
         .slice(0, 5)
         .map(candidato => `
           <div style="padding:8px 0;">
@@ -3471,6 +3528,7 @@ async function loadCandidatosVaga(
             · ${scoreTexto(candidato.match)}
           </div>
         `).join('');
+      overview.querySelector('[data-ei9-ranking-completo]')?.addEventListener('click', () => loadCandidatosVaga(vagaId, titulo));
     }
 
     animateScoreBars();
@@ -4669,6 +4727,12 @@ function setupDashboardCarousel(
       wrapper
         .querySelectorAll('.stat-card')
         .forEach(card => {
+          if (card.dataset.eiCarouselLink === '1') {
+            card.removeAttribute('role');
+            card.removeAttribute('tabindex');
+            card.removeAttribute('aria-label');
+            delete card.dataset.eiCarouselLink;
+          }
           grid.appendChild(card);
         });
 
@@ -4743,6 +4807,64 @@ function setupDashboardCarousel(
   const cards = Array.from(
     track.querySelectorAll('.stat-card')
   );
+
+  // EI-GAB-V7: clique sem movimento navega; arraste preserva o comportamento existente.
+  if (grid.closest('#section-overview') && document.body.dataset.panel !== 'empresa') {
+    const destinos = {
+      'stat-candidaturas': ['candidaturas', 'todos', 'Abrir todas as candidaturas'],
+      'stat-aprovadas': ['candidaturas', 'aprovado', 'Abrir candidaturas aprovadas'],
+      'stat-em-analise': ['candidaturas', 'em_analise', 'Abrir candidaturas em análise'],
+      'stat-match': ['candidaturas', 'todos', 'Abrir candidaturas e seus Matches']
+    };
+    const abrirCard = card => {
+      const destino = destinos[card.id];
+      if (!destino) return;
+      navigateTo(destino[0]);
+      const filtro = document.querySelector(`#section-candidaturas [data-filter="${destino[1]}"]`);
+      if (filtro) filtro.click();
+    };
+    cards.forEach(card => {
+      const destino = destinos[card.id];
+      if (!destino) return;
+      card.setAttribute('role', 'link');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', destino[2]);
+      card.dataset.eiCarouselLink = '1';
+    });
+    // O wrapper pode ser reutilizado quando o modelo muda. Substituir o handler evita duplicatas.
+    if (!track.dataset.eiCarouselEvents) {
+      track.dataset.eiCarouselEvents = '1';
+      let inicio = null;
+      let arrastou = false;
+      track.addEventListener('pointerdown', e => {
+        if (!e.isPrimary || e.button !== 0) return;
+        inicio = {x:e.clientX, y:e.clientY, id:e.pointerId};
+        arrastou = false;
+      });
+      track.addEventListener('pointermove', e => {
+        if (inicio && inicio.id === e.pointerId && Math.hypot(e.clientX-inicio.x, e.clientY-inicio.y) > 8) arrastou = true;
+      });
+      track.addEventListener('pointercancel', () => { arrastou = true; inicio = null; });
+      track.addEventListener('pointerup', e => {
+        if (inicio && inicio.id === e.pointerId && Math.hypot(e.clientX-inicio.x, e.clientY-inicio.y) > 8) arrastou = true;
+        inicio = null;
+      });
+      track.addEventListener('dragstart', () => { arrastou = true; });
+      track.addEventListener('click', e => {
+        const card = e.target.closest('.stat-card[data-ei-carousel-link]');
+        if (!card || e.target.closest('.drag-handle, button, a, input, select, textarea')) return;
+        if (arrastou && e.detail !== 0) { arrastou = false; return; }
+        abrirCard(card);
+      });
+      track.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const card = e.target.closest('.stat-card[data-ei-carousel-link]');
+        if (!card || e.target !== card) return;
+        e.preventDefault();
+        abrirCard(card);
+      });
+    }
+  }
 
   const anterior = wrapper.querySelector(
     '#carousel-btn-prev'

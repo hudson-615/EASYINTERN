@@ -72,12 +72,18 @@
     function save(){
       apply(); cache(); revision++;
       const snapshot={...prefs};
+      const versaoSalva=revision;
       message('Salvando preferencias...');
       queue=queue.catch(()=>{}).then(async()=>{
+        // O estado completo mais recente substitui estados ainda na fila.
+        // Uma requisicao em andamento termina antes da proxima.
+        if(versaoSalva!==revision) return;
         if(typeof apiFetch!=='function') throw new Error('API indisponivel');
         await apiFetch(endpoint,snapshot,'PUT');
-        message('Preferencias salvas na conta.');
-      }).catch(()=>{message('Preferencias locais aplicadas; sincronizacao indisponivel.');});
+        if(versaoSalva===revision) message('Preferencias salvas na conta.');
+      }).catch(()=>{
+        if(versaoSalva===revision) message('Preferencias locais aplicadas; sincronizacao indisponivel.');
+      });
       return queue;
     }
     async function restoreAccount(){

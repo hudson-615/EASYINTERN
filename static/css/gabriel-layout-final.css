@@ -66,7 +66,7 @@ html:not([data-ei-contrast]) body
 }
 
 #section-overview .ei2-final-metric strong {
-    font-size: clamp(1.45rem,3vw,2rem);
+    font-size: clamp(1.45rem,calc(3vw * var(--ei-text-scale, 1)),2rem);
     font-variant-numeric: tabular-nums;
 }
 

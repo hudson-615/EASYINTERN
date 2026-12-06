@@ -98,7 +98,7 @@ def test_bloqueio_liberado_apos_falha(monkeypatch):
     cursor = conexao.cursor.return_value
     cursor.execute.assert_any_call(
         "SELECT RELEASE_LOCK(%s) AS liberado",
-        ("easyintern:avaliacao:global",)
+        ("easyintern:match:global",)
     )
 
 
@@ -177,3 +177,21 @@ def test_consulta_exclui_avaliacoes_e_tentativas_esgotadas():
     assert "INTERVAL 5 MINUTE" in sql
     assert parametros == (20,)
     assert resultado == [{"id_candidatura": 3}]
+
+
+def test_worker_usa_lock_proprio_v4(monkeypatch):
+    monkeypatch.setenv("IA_AUTOMATICA", "true")
+    conexao = preparar_banco()
+    with patch("ia.servico_avaliacao.conectar", return_value=conexao), \
+         patch("ia.servico_avaliacao.avaliar_candidatura",
+               return_value={"match_score": 80}), \
+         patch("ia.servico_avaliacao.salvar_avaliacao_no_banco"):
+        assert processar_avaliacao(3) is True
+    cursor = conexao.cursor.return_value
+    cursor.execute.assert_any_call(
+        "SELECT GET_LOCK(%s, 0) AS adquirido", ("easyintern:match:global",))
+    cursor.execute.assert_any_call(
+        "SELECT RELEASE_LOCK(%s) AS liberado", ("easyintern:match:global",))
+    assert not any(
+        "easyintern:avaliacao:global" in str(chamada)
+        for chamada in cursor.execute.call_args_list)

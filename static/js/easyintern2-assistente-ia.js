@@ -27,9 +27,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-candida
 document.querySelectorAll('#ei-ai-suggestions button').forEach(b=>b.addEventListener('click',()=>{input.value=b.textContent;input.focus();}));
 
 async function consultarStream(body, atualizar, url=endpoint+'/stream') {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 150000);
+    try {
+        return await consultarStreamInterno(body, atualizar, url, controller.signal);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function consultarStreamInterno(body, atualizar, url, signal) {
     const token = getToken();
 
     const resposta = await fetch(url, {
+        signal,
         method: 'POST',
         headers: {
             'Authorization': 'Bearer ' + token,
@@ -46,9 +57,15 @@ async function consultarStream(body, atualizar, url=endpoint+'/stream') {
             );
         }
 
-        throw new Error(
-            'Consulta indisponivel (HTTP ' + resposta.status + ').'
-        );
+        const mensagens = {
+            401: 'Sua sessão expirou. Entre novamente.',
+            403: 'Você não tem permissão para esta consulta.',
+            404: 'A candidatura solicitada não está disponível.',
+            422: 'Revise a pergunta e mantenha uma linguagem profissional.',
+            503: 'Sinho está temporariamente indisponível.'
+        };
+        throw new Error(mensagens[resposta.status] ||
+            'Consulta indisponível (HTTP ' + resposta.status + ').');
     }
 
     const tipo = resposta.headers.get('content-type') || '';
@@ -73,15 +90,23 @@ async function consultarStream(body, atualizar, url=endpoint+'/stream') {
     let texto = '';
     let terminou = false;
     let metadados = {};
+    const limiteTexto = 12000;
+    const limiteLinha = 262144;
 
     function processar(linha) {
         if (!linha.trim()) return;
+        if (linha.length > limiteLinha || terminou) {
+            throw new Error('Resposta inv\u00e1lida ou acima do limite.');
+        }
 
         const parte = JSON.parse(linha);
 
         if (parte.erro) throw new Error(parte.erro);
 
         if (typeof parte.texto === 'string') {
+            if (texto.length + parte.texto.length > limiteTexto * 2) {
+                throw new Error('Resposta acima do limite permitido.');
+            }
             texto += parte.texto;
         }
 
@@ -101,6 +126,9 @@ async function consultarStream(body, atualizar, url=endpoint+'/stream') {
 
             const linhas = buffer.split('\n');
             buffer = linhas.pop();
+            if (buffer.length > limiteLinha) {
+                throw new Error('Resposta acima do limite permitido.');
+            }
 
             const anterior = texto;
             for (const linha of linhas) {
@@ -128,6 +156,15 @@ async function consultarStream(body, atualizar, url=endpoint+'/stream') {
     }
 }
 
+function mensagemFalhaSinho(erro) {
+    if (erro?.name === 'AbortError' || erro?.name === 'TimeoutError') {
+        return 'Sinho demorou para responder. Tente novamente.';
+    }
+    if (erro instanceof TypeError) return 'Falha de conexão. Tente novamente.';
+    if (erro instanceof SyntaxError) return 'Resposta inválida. Tente novamente.';
+    return erro?.message || 'Não foi possível consultar a IA.';
+}
+
 send.disabled=!endpoint;
 document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.preventDefault();if(!endpoint||send.disabled)return;const pergunta=input.value.trim();if(!pergunta)return;send.disabled=true;
     append(pergunta,'user');
@@ -142,7 +179,7 @@ document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.prev
         data=await consultarStream(
             {mensagem:pergunta,id_candidatura:candidaturaId,historico},
             texto=>{
-                balao.textContent=texto;
+                balao.textContent=formatarRespostaSinho(texto);
                 const scroll=document.getElementById('ei-ai-scroll');
                 scroll.scrollTop=scroll.scrollHeight;
                 status.textContent='Sinho está entregando a resposta...';
@@ -151,9 +188,15 @@ document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.prev
     } catch (erro) {
         balao.textContent='Resposta interrompida. Tente novamente.';
         throw erro;
-    }if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');balao.textContent=data.resposta;
+    }if(typeof data?.resposta!=='string')throw new Error('Resposta inválida');balao.textContent=formatarRespostaSinho(data.resposta);
     registrarHistorico('user',pergunta);
-    registrarHistorico('assistant',data.resposta);status.textContent='Respostas de IA podem conter erros.';}catch{status.textContent='Não foi possível consultar a IA. Tente novamente.';}finally{send.disabled=false;}});
+    registrarHistorico('assistant',data.resposta);status.textContent='Respostas de IA podem conter erros.';} catch (erro) {
+        if (!input.value.trim()) input.value = pergunta;
+        status.textContent = mensagemFalhaSinho(erro);
+    } finally {
+        send.disabled = false;
+    }
+});
 
 document.addEventListener('click', async e => {
     const button = e.target.closest('[data-ai-feedback]');
@@ -184,7 +227,7 @@ document.addEventListener('click', async e => {
             );
 
             append(
-                'Match registrado: ' + match.match_score + '%',
+                match.match_score == null ? 'Match sem pontuação disponível.' : 'Match registrado: ' + match.match_score + '%',
                 'assistant'
             );
 
@@ -223,7 +266,7 @@ document.addEventListener('click', async e => {
             data = await consultarStream(
                 {},
                 texto => {
-                    balao.textContent = texto;
+                    balao.textContent = formatarRespostaSinho(texto);
                     status.textContent = 'Entregando feedback validado...';
                     const scroll = document.getElementById('ei-ai-scroll');
                     scroll.scrollTop = scroll.scrollHeight;
@@ -235,13 +278,17 @@ document.addEventListener('click', async e => {
             throw erro;
         }
 
-        balao.textContent = data.resposta;
+        balao.textContent = formatarRespostaSinho(data.resposta);
 
         append([
             'RESULTADO OBJETIVO',
-            'Match: ' + (data.match_score ?? 'Indisponível'),
-            'Atendidos: ' + ((data.requisitos_atendidos || []).join(', ') || 'Nenhum'),
-            'Lacunas: ' + ((data.requisitos_nao_identificados || []).join(', ') || 'Nenhuma')
+            data.match_score == null
+                ? 'Match indisponível: não foi possível calcular a compatibilidade.'
+                : 'Match: ' + data.match_score + '%',
+            data.match_score == null ? 'Requisitos atendidos: não avaliados.'
+                : 'Requisitos atendidos: ' + ((data.requisitos_atendidos || []).join(', ') || 'Nenhum identificado'),
+            data.match_score == null ? 'Lacunas: não avaliadas.'
+                : 'Requisitos sem correspondência no perfil: ' + ((data.requisitos_nao_identificados || []).join(', ') || 'Nenhum identificado')
         ].join('\n'), 'assistant');
 
         if (data.feedback_recrutador) {
@@ -255,8 +302,7 @@ document.addEventListener('click', async e => {
         status.textContent = data.aviso ||
             'Análise orientativa da IA. Não representa justificativa oficial do recrutador.';
     } catch (erro) {
-        status.textContent =
-            erro.message || 'Nao foi possivel gerar o feedback.';
+        status.textContent = mensagemFalhaSinho(erro);
     } finally {
         send.disabled = false;
         button.removeAttribute('aria-busy');

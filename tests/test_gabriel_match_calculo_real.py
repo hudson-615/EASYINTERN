@@ -97,3 +97,34 @@ def test_vaga_sem_requisitos():
     assert motor.calcular_score_ponderado(
         {1}, []
     ) is None
+
+
+@pytest.mark.parametrize("habilidades", [set(), {1}, {1, 2}])
+def test_match_evita_consulta_redundante_v4(habilidades):
+    candidatura = {"id_candidatura": 1, "id_candidato": 2,
+                   "id_vaga": 3, "versao_avaliacao": 1,
+                   "versao_habilidades": 1}
+    with patch.object(motor, "obter_candidatura", return_value=candidatura), \
+         patch.object(motor, "obter_habilidades_para_score",
+                      return_value=(habilidades, REQUISITOS)), \
+         patch.object(motor, "montar_perfil_candidato") as perfil:
+        resultado = motor.avaliar_match_objetivo(1)
+        assert resultado["match_score"] == motor.calcular_score_ponderado(
+            habilidades, REQUISITOS)
+        perfil.assert_not_called()
+
+
+def test_match_preserva_fallback_sem_nome_v4():
+    candidatura = {"id_candidatura": 1, "id_candidato": 2,
+                   "id_vaga": 3, "versao_avaliacao": 1,
+                   "versao_habilidades": 1}
+    requisitos = [{"id_tag": 1, "peso": 1}]
+    with patch.object(motor, "obter_candidatura", return_value=candidatura), \
+         patch.object(motor, "obter_habilidades_para_score",
+                      return_value=({1}, requisitos)), \
+         patch.object(motor, "montar_perfil_candidato",
+                      return_value="Habilidades: Python") as perfil:
+        resultado = motor.avaliar_match_objetivo(1)
+        perfil.assert_called_once_with(2)
+        assert resultado["match_score"] == 100
+        assert "Python" in resultado["pontos_fortes"]

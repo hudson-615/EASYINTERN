@@ -1,0 +1,41 @@
+/* GAB V18: shared appearance, without changing navigation, metrics or chat. */
+html body[data-panel="empresa"] #section-overview .gab-v18-empresa-hero {
+  display:grid; grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);
+  align-items:center; gap:22px; min-height:270px; height:auto;
+  padding:24px clamp(22px,4vw,68px); margin:0 0 20px;
+  border:1px solid var(--sx-border); border-radius:24px;
+  background:var(--sx-hero); color:var(--sx-ink); overflow:hidden;
+  box-sizing:border-box;
+}
+.gab-v18-hero-copy,.gab-v18-hero-visual{min-width:0}
+html body[data-panel="empresa"] #section-overview .gab-v18-empresa-hero h1 {
+  font-size:clamp(calc(28px * var(--ei-text-scale,1)),calc(3.1vw * var(--ei-text-scale,1)),calc(56px * var(--ei-text-scale,1)));
+  color:var(--sx-ink); line-height:1.12; letter-spacing:-.035em;
+  margin:10px 0; overflow-wrap:anywhere;
+}
+html body[data-panel="empresa"] #section-overview .gab-v18-empresa-hero p {
+  font-size:clamp(calc(16px * var(--ei-text-scale,1)),calc(1.6vw * var(--ei-text-scale,1)),calc(24px * var(--ei-text-scale,1)));
+  color:var(--sx-muted); line-height:1.4; margin:0 0 22px;
+}
+.gab-v18-empresa-hero .ei2-empresa-eyebrow {color:var(--sx-accent);overflow-wrap:anywhere}
+.gab-v18-hero-visual{display:flex;align-items:center;justify-content:center;min-height:0}
+.gab-v18-hero-visual .sx-mascot{width:100%;height:250px;max-width:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 8px 12px #55149a36);}
+.gab-v18-empresa-hero .sx-dash-actions button{white-space:normal;max-width:100%;text-align:center}
+/* Both image editors: keyboard-visible picker and wrapping controls. */
+.ei2-image-picker:has(+ #ei2-image-input:focus-visible){outline:3px solid #8b5cf6;outline-offset:3px;}
+#ei9-crop-controls input:focus-visible,.ei2-image-dialog button:focus-visible{outline:3px solid #8b5cf6;outline-offset:3px;}
+#ei9-crop-controls label{overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);}
+.ei2-image-dialog .ei2-image-actions{flex-wrap:wrap;}
+.ei2-image-dialog .ei2-image-actions button{min-width:min(125px,100%);white-space:normal;}
+.ei2-image-dialog .ei2-image-picker{min-height:44px;text-align:center;}
+#ei9-crop-current{max-width:100%;white-space:normal;}
+@media(max-width:760px){
+ html body[data-panel="empresa"] #section-overview .gab-v18-empresa-hero{grid-template-columns:minmax(0,1fr);padding:20px;gap:16px;}
+ .gab-v18-hero-visual .sx-mascot{height:180px;}
+}
+@media(max-width:360px){#ei9-crop-controls label{grid-template-columns:1fr;}}
+@media(forced-colors:active){
+ html body[data-panel="empresa"] #section-overview .gab-v18-empresa-hero{background:Canvas;color:CanvasText;border-color:CanvasText;}
+ html body[data-panel="empresa"] #section-overview .gab-v18-empresa-hero :is(h1,p,.ei2-empresa-eyebrow){color:CanvasText;}
+ .gab-v18-empresa-hero .sx-dash-actions button{forced-color-adjust:auto;}
+}

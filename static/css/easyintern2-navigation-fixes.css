@@ -32,11 +32,11 @@
 .ei2-logout-dialog::backdrop { background: #09081799; }
 .ei2-logout-dialog[open] { animation: ei2-logout-enter .16s ease-out; }
 @keyframes ei2-logout-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-.ei2-logout-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:14px; background:var(--ei-accent); color:var(--ei-highlight); font-size:24px; margin-bottom:18px; }
-.ei2-logout-dialog h2 { font-size:22px; line-height:1.3; margin:0 0 10px; color:var(--ei-text); }
-.ei2-logout-dialog p { font-size:14px; line-height:1.6; color:var(--ei-muted); margin:0; }
+.ei2-logout-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:14px; background:var(--ei-accent); color:var(--ei-highlight); font-size:calc(24px * var(--ei-text-scale, 1)); margin-bottom:18px; }
+.ei2-logout-dialog h2 { font-size:calc(22px * var(--ei-text-scale, 1)); line-height:1.3; margin:0 0 10px; color:var(--ei-text); }
+.ei2-logout-dialog p { font-size:calc(14px * var(--ei-text-scale, 1)); line-height:1.6; color:var(--ei-muted); margin:0; }
 .ei2-logout-actions { display:flex; gap:10px; border-top:1px solid var(--ei-border); padding-top:20px; margin-top:24px; }
-.ei2-logout-actions button { flex:1; padding:12px 8px; border:1px solid var(--ei-border); border-radius:10px; background:var(--ei-surface); color:var(--ei-text); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+.ei2-logout-actions button { flex:1; padding:12px 8px; border:1px solid var(--ei-border); border-radius:10px; background:var(--ei-surface); color:var(--ei-text); font:inherit; font-size:calc(14px * var(--ei-text-scale, 1)); font-weight:600; cursor:pointer; }
 .ei2-logout-actions button[value="logout"] { background:#6d28d9; border-color:#6d28d9; color:white; }
 .ei2-logout-actions button:focus-visible { outline:2px solid var(--ei-highlight); outline-offset:3px; }
 @media(prefers-reduced-motion:reduce) { .ei2-logout-dialog[open] { animation:none; } }

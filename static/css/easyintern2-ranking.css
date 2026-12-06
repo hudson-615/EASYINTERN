@@ -14,19 +14,19 @@
 
 .er-hero h2 {
     color: var(--ep-text);
-    font-size: 26px;
+    font-size: calc(26px * var(--ei-text-scale, 1));
     margin: 10px 0;
     overflow-wrap: anywhere;
 }
 
 .er-hero p {
     color: var(--ep-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 .er-eyebrow {
     color: var(--ep-accent);
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     font-weight: 800;
     letter-spacing: 1.4px;
 }
@@ -39,7 +39,7 @@
     border-radius: 16px;
     display: grid;
     place-items: center;
-    font-size: 32px;
+    font-size: calc(32px * var(--ei-text-scale, 1));
     flex-shrink: 0;
 }
 
@@ -108,19 +108,19 @@
     border-radius: 10px;
     display: grid;
     place-items: center;
-    font-size: 20px;
+    font-size: calc(20px * var(--ei-text-scale, 1));
     flex-shrink: 0;
 }
 
 .er-stat strong {
     display: block;
-    font-size: 28px;
+    font-size: calc(28px * var(--ei-text-scale, 1));
     color: var(--ep-text);
 }
 
 .er-stat span {
     color: var(--ep-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 .er-results {
@@ -137,7 +137,7 @@
 
 .er-controls h3 {
     color: var(--ep-text);
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
     margin-bottom: 16px;
 }
 
@@ -182,7 +182,7 @@
     padding: 14px 20px;
     background: var(--ep-soft);
     color: var(--ep-muted);
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     font-weight: 700;
 }
 
@@ -224,7 +224,7 @@
     display: grid;
     place-items: center;
     font-weight: 700;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 #candidatos-ranking .ranking-pos {
@@ -233,13 +233,13 @@
 
 #candidatos-ranking .ranking-nome {
     color: var(--ep-text) !important;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     font-weight: 700;
 }
 
 #candidatos-ranking .ranking-sub {
     color: var(--ep-muted) !important;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     overflow-wrap: anywhere;
 }
 
@@ -247,7 +247,7 @@
     color: var(--ep-muted) !important;
     min-width: 0;
     width: auto;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 .er-status {
@@ -260,7 +260,7 @@
     border: 1px solid var(--ep-border);
     border-radius: 8px;
     padding: 9px 12px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -280,13 +280,13 @@
     border: 1px solid var(--ep-border);
     border-radius: 10px;
     color: var(--ep-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     line-height: 1.6;
 }
 
 .er-disclaimer i {
     color: var(--ep-accent);
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
 }
 
 #candidatos-ranking .empty-state {
@@ -298,7 +298,7 @@
     padding: 30px;
     text-align: center;
     color: var(--ep-muted);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 #section-candidatos [hidden] {
@@ -332,7 +332,7 @@
     }
 
     .er-hero h2 {
-        font-size: 21px;
+        font-size: calc(21px * var(--ei-text-scale, 1));
     }
 
     .er-stats {
@@ -347,11 +347,11 @@
     }
 
     .er-stat strong {
-        font-size: 24px;
+        font-size: calc(24px * var(--ei-text-scale, 1));
     }
 
     .er-stat span {
-        font-size: 10px;
+        font-size: calc(10px * var(--ei-text-scale, 1));
     }
 }
 
@@ -389,7 +389,7 @@
 }
 
 #modal-candidato .modal-header h3 {
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
     color: var(--ep-text);
 }
 
@@ -423,19 +423,19 @@
     color: white !important;
     display: grid;
     place-items: center;
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
     font-weight: 700;
     flex-shrink: 0;
 }
 
 #modal-candidato .ranking-nome {
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
     color: var(--ep-text);
 }
 
 #modal-candidato .ranking-sub {
     color: var(--ep-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     margin: 5px 0 8px;
 }
 
@@ -463,14 +463,14 @@
 #modal-candidato .er-profile-match strong,
 #modal-candidato .er-profile-feedback strong {
     display: block;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     color: var(--ep-text);
     margin-bottom: 7px;
 }
 
 #modal-candidato .er-profile-details p,
 #modal-candidato .er-profile-match p {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     color: var(--ep-muted);
     line-height: 1.65;
     overflow-wrap: anywhere;
@@ -488,7 +488,7 @@
     border: 1px solid var(--ep-border);
     border-radius: 7px;
     padding: 6px 10px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 600;
 }
 
@@ -511,7 +511,7 @@
     border: 1px solid var(--ep-border) !important;
     border-radius: 9px !important;
     font-family: inherit !important;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     padding: 12px;
     box-shadow: none !important;
 }
@@ -533,7 +533,7 @@
 
 #ei-feedback-aviso {
     color: var(--ep-muted);
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 #modal-candidato .ei-iniciar-chat {

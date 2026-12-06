@@ -23,7 +23,8 @@ def processar_avaliacao(id_candidatura: int) -> bool:
     if not ia_automatica_ativa():
         return False
 
-    chave = "easyintern:avaliacao:global"
+    # O Match objetivo nao usa Ollama. Nao disputa seu bloqueio de inferencia.
+    chave = "easyintern:match:global"
 
     try:
         with closing(conectar()) as conn:
@@ -71,6 +72,12 @@ def processar_avaliacao(id_candidatura: int) -> bool:
                           AND EXISTS (
                               SELECT 1
                               FROM candidaturas AS c
+                              JOIN candidatos AS cand
+                                ON cand.id_candidato = c.id_candidato
+                              JOIN usuarios AS uc
+                                ON uc.id_usuario = cand.id_usuario
+                                AND uc.ativo = 1
+                                AND uc.deletado_em IS NULL
                               JOIN vaga_tags AS vt
                                 ON vt.id_vaga = c.id_vaga
                               WHERE c.id_candidatura =

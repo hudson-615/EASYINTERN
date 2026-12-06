@@ -471,7 +471,7 @@ body[data-theme="dark"] #section-overview {
 
 #section-overview .ei2-eyebrow {
   color: var(--ei2-lavender);
-  font-size: 11px;
+  font-size: calc(11px * var(--ei-text-scale, 1));
   font-weight: 700;
   letter-spacing: 1.6px;
 }
@@ -479,7 +479,7 @@ body[data-theme="dark"] #section-overview {
 #section-overview .ei2-welcome h1 {
   margin: 12px 0;
   color: var(--ei2-text);
-  font-size: clamp(25px, 3vw, 36px);
+  font-size: clamp(calc(25px * var(--ei-text-scale, 1)), calc(3vw * var(--ei-text-scale, 1)), calc(36px * var(--ei-text-scale, 1)));
   line-height: 1.2;
   font-weight: 750;
   letter-spacing: -1px;
@@ -488,7 +488,7 @@ body[data-theme="dark"] #section-overview {
 #section-overview .ei2-welcome p {
   max-width: 520px;
   color: var(--ei2-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--ei-text-scale, 1));
   line-height: 1.7;
 }
 
@@ -507,7 +507,7 @@ body[data-theme="dark"] #section-overview {
   min-height: 44px;
   padding: 10px 18px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
   font-weight: 600;
   text-decoration: none;
 }
@@ -536,7 +536,7 @@ body[data-theme="dark"] #section-overview {
   border-radius: 28px;
   background: var(--overview-accent);
   color: var(--ei2-lavender);
-  font-size: clamp(44px, 6vw, 76px);
+  font-size: clamp(calc(44px * var(--ei-text-scale, 1)), calc(6vw * var(--ei-text-scale, 1)), calc(76px * var(--ei-text-scale, 1)));
 }
 
 #section-overview .ei2-section-heading {
@@ -546,13 +546,13 @@ body[data-theme="dark"] #section-overview {
 #section-overview .ei2-section-heading h2 {
   margin: 0 0 6px;
   color: var(--ei2-text);
-  font-size: 21px;
+  font-size: calc(21px * var(--ei-text-scale, 1));
   font-weight: 700;
 }
 
 #section-overview .ei2-section-heading p {
   color: var(--ei2-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 #section-overview #stats-grid {
@@ -591,13 +591,13 @@ body[data-theme="dark"] #section-overview {
 
 #section-overview .stat-value {
   color: var(--ei2-text);
-  font-size: 30px;
+  font-size: calc(30px * var(--ei-text-scale, 1));
   font-weight: 750;
 }
 
 #section-overview .stat-label {
   color: var(--ei2-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 #section-overview #dash-widgets-grid {
@@ -613,7 +613,7 @@ body[data-theme="dark"] #section-overview {
 }
 
 #section-overview .card-header h3 {
-  font-size: 16px;
+  font-size: calc(16px * var(--ei-text-scale, 1));
   color: var(--ei2-text);
 }
 
@@ -666,12 +666,12 @@ body[data-theme="dark"] #section-overview {
 }
 
 #section-overview .ei2-welcome h1 {
-  font-size: clamp(24px, 3vw, 32px);
+  font-size: clamp(calc(24px * var(--ei-text-scale, 1)), calc(3vw * var(--ei-text-scale, 1)), calc(32px * var(--ei-text-scale, 1)));
 }
 
 #section-overview .ei2-welcome-art {
   width: 120px;
-  font-size: 56px;
+  font-size: calc(56px * var(--ei-text-scale, 1));
   border-radius: 22px;
 }
 
@@ -702,11 +702,11 @@ body[data-theme="dark"] #section-overview {
   height: 46px;
   display: grid;
   place-items: center;
-  font-size: 21px;
+  font-size: calc(21px * var(--ei-text-scale, 1));
 }
 
 #section-overview .stat-value {
-  font-size: 27px;
+  font-size: calc(27px * var(--ei-text-scale, 1));
 }
 
 #section-overview .card-header {
@@ -961,13 +961,13 @@ body[data-theme="dark"] #section-recomendadas {
 
 #section-recomendadas .ei2-jobs-eyebrow {
   color: var(--ei2-lavender);
-  font-size: 11px;
+  font-size: calc(11px * var(--ei-text-scale, 1));
   font-weight: 700;
   letter-spacing: 1.5px;
 }
 
 #section-recomendadas .ei2-jobs-hero h1 {
-  font-size: clamp(23px, 3vw, 32px);
+  font-size: clamp(calc(23px * var(--ei-text-scale, 1)), calc(3vw * var(--ei-text-scale, 1)), calc(32px * var(--ei-text-scale, 1)));
   font-weight: 750;
   letter-spacing: -.7px;
   color: var(--ei2-text);
@@ -976,7 +976,7 @@ body[data-theme="dark"] #section-recomendadas {
 
 #section-recomendadas .ei2-jobs-hero p {
   color: var(--ei2-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--ei-text-scale, 1));
   line-height: 1.7;
 }
 
@@ -989,7 +989,7 @@ body[data-theme="dark"] #section-recomendadas {
   border-radius: 24px;
   background: var(--jobs-accent);
   color: var(--ei2-lavender);
-  font-size: 48px;
+  font-size: calc(48px * var(--ei-text-scale, 1));
 }
 
 /* Pesquisa e filtros */
@@ -1012,7 +1012,7 @@ body[data-theme="dark"] #section-recomendadas {
   background: var(--jobs-card);
   border: 1px solid var(--jobs-border);
   color: var(--ei2-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 #section-recomendadas .filter-btn.active {
@@ -1036,7 +1036,7 @@ body[data-theme="dark"] #section-recomendadas {
 #section-recomendadas .rec-field {
   gap: 8px;
   color: var(--ei2-text);
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 #section-recomendadas .rec-field input,
@@ -1132,13 +1132,13 @@ body[data-theme="dark"] #section-recomendadas {
 #section-recomendadas .vaga-titulo {
   color: var(--ei2-text);
   font-weight: 700;
-  font-size: 17px;
+  font-size: calc(17px * var(--ei-text-scale, 1));
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 #section-recomendadas .vaga-empresa {
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
   color: var(--ei2-muted);
   margin-top: 6px;
 }
@@ -1157,7 +1157,7 @@ body[data-theme="dark"] #section-recomendadas {
   border-radius: 8px;
   background: var(--jobs-surface);
   color: var(--ei2-text);
-  font-size: 12px;
+  font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 #section-recomendadas .tag-chip {
@@ -1253,7 +1253,7 @@ body[data-theme="dark"] #section-recomendadas {
 }
 
 #section-recomendadas .match-score-big {
-  font-size: 24px;
+  font-size: calc(24px * var(--ei-text-scale, 1));
   font-weight: 750;
 }
 
@@ -1262,7 +1262,7 @@ body[data-theme="dark"] #section-recomendadas .match-score-big {
 }
 
 #section-recomendadas .match-label-small {
-  font-size: 9px;
+  font-size: calc(9px * var(--ei-text-scale, 1));
   color: var(--ei2-muted);
   letter-spacing: .4px;
 }
@@ -1285,7 +1285,7 @@ body[data-theme="dark"] #section-recomendadas .match-score-big {
 }
 
 #section-recomendadas .vaga-card > p {
-  font-size: 14px !important;
+  font-size: calc(14px * var(--ei-text-scale, 1)) !important;
   line-height: 1.7 !important;
   color: var(--ei2-muted) !important;
 }
@@ -1324,7 +1324,7 @@ body[data-theme="dark"] #section-recomendadas .match-score-big {
   background: transparent;
   color: var(--ei2-lavender);
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -1379,7 +1379,7 @@ body[data-theme="dark"] .ei2-job-dialog {
 }
 
 .ei2-detail-header strong {
-  font-size: 11px;
+  font-size: calc(11px * var(--ei-text-scale, 1));
   letter-spacing: 1.4px;
   color: var(--ei2-lavender);
 }
@@ -1414,23 +1414,23 @@ body[data-theme="dark"] .ei2-job-dialog {
   border-radius: 14px;
   background: var(--detail-accent);
   color: var(--ei2-lavender);
-  font-size: 28px;
+  font-size: calc(28px * var(--ei-text-scale, 1));
 }
 
 .ei2-job-dialog h2 {
-  font-size: 22px;
+  font-size: calc(22px * var(--ei-text-scale, 1));
   line-height: 1.4;
   margin-bottom: 5px;
   overflow-wrap: anywhere;
 }
 
 .ei2-job-dialog h3 {
-  font-size: 16px;
+  font-size: calc(16px * var(--ei-text-scale, 1));
   margin: 24px 0 12px;
 }
 
 .ei2-job-dialog p {
-  font-size: 14px;
+  font-size: calc(14px * var(--ei-text-scale, 1));
   line-height: 1.7;
   color: var(--ei2-muted);
   overflow-wrap: anywhere;
@@ -1454,7 +1454,7 @@ body[data-theme="dark"] .ei2-job-dialog {
   border-radius: 8px;
   background: var(--detail-surface);
   color: var(--ei2-text);
-  font-size: 12px;
+  font-size: calc(12px * var(--ei-text-scale, 1));
 }
 
 .ei2-detail-tags span {
@@ -1475,7 +1475,7 @@ body[data-theme="dark"] .ei2-job-dialog {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ei-text-scale, 1));
 }
 
 .ei2-detail-match-title strong:last-child {
@@ -1504,7 +1504,7 @@ body[data-theme="dark"] .ei2-job-dialog {
 
 .ei2-detail-status {
   padding: 12px;
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
   color: var(--ei2-muted);
 }
 
@@ -1516,7 +1516,7 @@ body[data-theme="dark"] .ei2-job-dialog {
   }
 
   .ei2-job-dialog h2 {
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
   }
 }
 
@@ -1558,14 +1558,14 @@ body[data-theme="dark"] #section-candidaturas {
 }
 
 #section-candidaturas .ei2-cand-eyebrow {
-  font-size: 11px;
+  font-size: calc(11px * var(--ei-text-scale, 1));
   font-weight: 700;
   letter-spacing: 1.5px;
   color: var(--ei2-lavender);
 }
 
 #section-candidaturas .ei2-cand-hero h1 {
-  font-size: clamp(23px, 3vw, 32px);
+  font-size: clamp(calc(23px * var(--ei-text-scale, 1)), calc(3vw * var(--ei-text-scale, 1)), calc(32px * var(--ei-text-scale, 1)));
   font-weight: 750;
   letter-spacing: -.7px;
   color: var(--ei2-text);
@@ -1574,7 +1574,7 @@ body[data-theme="dark"] #section-candidaturas {
 
 #section-candidaturas .ei2-cand-hero p {
   color: var(--ei2-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--ei-text-scale, 1));
   line-height: 1.7;
 }
 
@@ -1587,7 +1587,7 @@ body[data-theme="dark"] #section-candidaturas {
   border-radius: 24px;
   background: var(--cand-accent);
   color: var(--ei2-lavender);
-  font-size: 48px;
+  font-size: calc(48px * var(--ei-text-scale, 1));
 }
 
 #section-candidaturas .ei2-cand-explore {
@@ -1599,7 +1599,7 @@ body[data-theme="dark"] #section-candidaturas {
   background: var(--ei2-purple);
   color: #ffffff;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
   font-weight: 600;
   text-decoration: none;
 }
@@ -1609,14 +1609,14 @@ body[data-theme="dark"] #section-candidaturas {
 }
 
 #section-candidaturas .ei2-cand-heading h2 {
-  font-size: 21px;
+  font-size: calc(21px * var(--ei-text-scale, 1));
   color: var(--ei2-text);
   margin-bottom: 6px;
 }
 
 #section-candidaturas .ei2-cand-heading p {
   color: var(--ei2-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 /* Filtros */
@@ -1641,7 +1641,7 @@ body[data-theme="dark"] #section-candidaturas {
   border: 1px solid var(--cand-border);
   border-radius: 9px;
   color: var(--ei2-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 #section-candidaturas .filter-btn.active {
@@ -1688,13 +1688,13 @@ body[data-theme="dark"] #section-candidaturas {
 }
 
 #section-candidaturas .cand-card > div:first-child > div:first-child > div:first-child {
-  font-size: 17px !important;
+  font-size: calc(17px * var(--ei-text-scale, 1)) !important;
   line-height: 1.5;
   color: var(--ei2-text);
 }
 
 #section-candidaturas .cand-card > div:first-child > div:first-child > div:nth-child(2) {
-  font-size: 13px !important;
+  font-size: calc(13px * var(--ei-text-scale, 1)) !important;
   margin-top: 6px;
 }
 
@@ -1709,7 +1709,7 @@ body[data-theme="dark"] #section-candidaturas {
 }
 
 #section-candidaturas .match-score-big {
-  font-size: 24px;
+  font-size: calc(24px * var(--ei-text-scale, 1));
   font-weight: 750;
 }
 
@@ -1805,14 +1805,14 @@ body[data-theme="dark"] #section-candidaturas .match-score-big {
 }
 
 #section-candidaturas .cand-card > div > strong {
-  font-size: 14px;
+  font-size: calc(14px * var(--ei-text-scale, 1));
   color: var(--ei2-lavender);
 }
 
 #section-candidaturas .cand-card > div > p {
   white-space: normal !important;
   text-align: left;
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
   line-height: 1.7;
 }
 
@@ -1889,7 +1889,7 @@ body[data-theme="dark"] #section-perfil {
   position: absolute;
   top: 22px;
   right: 26px;
-  font-size: 18px;
+  font-size: calc(18px * var(--ei-text-scale, 1));
   font-weight: 700;
   color: #f8f7ff;
 }
@@ -1898,7 +1898,7 @@ body[data-theme="dark"] #section-perfil {
   position: absolute;
   right: 50px;
   bottom: -40px;
-  font-size: 210px;
+  font-size: calc(210px * var(--ei-text-scale, 1));
   color: rgba(255,255,255,.13);
   transform: rotate(-12deg);
 }
@@ -1928,12 +1928,12 @@ body[data-theme="dark"] #section-perfil {
   background: var(--ei2-purple);
   color: #ffffff;
   box-shadow: none;
-  font-size: 48px;
+  font-size: calc(48px * var(--ei-text-scale, 1));
 }
 
 #section-perfil .perfil-nome {
   margin: 0;
-  font-size: 26px;
+  font-size: calc(26px * var(--ei-text-scale, 1));
   line-height: 1.3;
   color: var(--ei2-text);
   overflow-wrap: anywhere;
@@ -1961,7 +1961,7 @@ body[data-theme="dark"] #section-perfil {
 
 #section-perfil .perfil-info-item {
   color: var(--ei2-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 #section-perfil .perfil-info-item i {
@@ -1988,14 +1988,14 @@ body[data-theme="dark"] #section-perfil {
 
 #section-perfil .ei2-profile-about h3 {
   margin-bottom: 12px;
-  font-size: 17px;
+  font-size: calc(17px * var(--ei-text-scale, 1));
 }
 
 #section-perfil #ei2-profile-bio {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--ei2-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--ei-text-scale, 1));
   line-height: 1.8;
 }
 
@@ -2011,7 +2011,7 @@ body[data-theme="dark"] #section-perfil {
 }
 
 #section-perfil .card-header h3 {
-  font-size: 17px;
+  font-size: calc(17px * var(--ei-text-scale, 1));
   color: var(--ei2-text);
 }
 
@@ -2025,7 +2025,7 @@ body[data-theme="dark"] #section-perfil {
 
 #section-perfil .perfil-area {
   color: var(--ei2-lavender);
-  font-size: 20px;
+  font-size: calc(20px * var(--ei-text-scale, 1));
   font-weight: 700;
 }
 
@@ -2098,7 +2098,7 @@ body[data-theme="dark"] #section-perfil {
 
 #section-perfil #ei-perfil-educacao h4 {
   margin: 20px 0 14px;
-  font-size: 16px;
+  font-size: calc(16px * var(--ei-text-scale, 1));
 }
 
 #section-perfil .ei-education-row {
@@ -2121,7 +2121,7 @@ body[data-theme="dark"] #section-perfil {
 #section-perfil .ei-inline-form label {
   flex: 1 1 130px;
   min-width: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--ei-text-scale, 1));
   color: var(--ei2-muted);
 }
 
@@ -2184,7 +2184,7 @@ body[data-theme="dark"] #section-perfil {
   }
 
   #section-perfil .perfil-nome {
-    font-size: 22px;
+    font-size: calc(22px * var(--ei-text-scale, 1));
   }
 }
 
@@ -2368,15 +2368,15 @@ body[data-theme="dark"] #section-perfil #curriculo-excluir {
   #section-overview .stat-icon {
     width: 36px;
     height: 36px;
-    font-size: 18px;
+    font-size: calc(18px * var(--ei-text-scale, 1));
   }
 
   #section-overview .stat-value {
-    font-size: 25px;
+    font-size: calc(25px * var(--ei-text-scale, 1));
   }
 
   #section-overview .stat-label {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     overflow-wrap: anywhere;
   }
 
@@ -2385,7 +2385,7 @@ body[data-theme="dark"] #section-perfil #curriculo-excluir {
   }
 
   #section-overview .card-header h3 {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
   }
 
   #section-overview .card-body {
@@ -2421,7 +2421,7 @@ body[data-theme="dark"] #section-perfil #curriculo-excluir {
 
 @media (max-width: 600px) {
   #section-perfil #form-editar-perfil :is(input, select, textarea) {
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
   }
 
   #section-perfil #btn-salvar-perfil,
@@ -2452,12 +2452,12 @@ body[data-theme="dark"] #section-perfil #curriculo-excluir {
 
 .ei2-cv-header > i {
     color: #8b5cf6;
-    font-size: 20px;
+    font-size: calc(20px * var(--ei-text-scale, 1));
 }
 
 .ei2-cv-header h3 {
     margin: 0;
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
 }
 
 .ei2-cv-body {
@@ -2468,7 +2468,7 @@ body[data-theme="dark"] #section-perfil #curriculo-excluir {
 }
 
 #curriculo-situacao {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 600;
     opacity: .8;
     margin: 0;
@@ -2485,7 +2485,7 @@ body[data-theme="dark"] #section-perfil #curriculo-excluir {
 }
 
 .ei2-cv-document > i:first-child {
-    font-size: 30px;
+    font-size: calc(30px * var(--ei-text-scale, 1));
     color: #8b5cf6;
 }
 
@@ -2516,7 +2516,7 @@ body[data-theme="dark"] #section-perfil #curriculo-excluir {
 }
 
 .ei2-cv-upload-icon {
-    font-size: 32px;
+    font-size: calc(32px * var(--ei-text-scale, 1));
     color: #8b5cf6;
 }
 
@@ -2550,7 +2550,7 @@ body[data-theme="dark"] #section-perfil #curriculo-excluir {
 }
 
 #curriculo-nome-arquivo {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     overflow-wrap: anywhere;
     max-width: 100%;
 }
@@ -2592,14 +2592,14 @@ body[data-theme="dark"] #section-perfil #curriculo-excluir {
     display: flex;
     justify-content: center;
     gap: 6px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     opacity: .75;
 }
 
 #curriculo-mensagem {
     padding: 12px;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     background: #8b5cf612;
     margin: 0;
 }
@@ -2643,7 +2643,7 @@ html[data-theme="dark"] .ei2-cv-dialog {
 }
 
 .ei2-cv-dialog p {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     line-height: 1.6;
     opacity: .8;
 }
@@ -2656,7 +2656,7 @@ html[data-theme="dark"] .ei2-cv-dialog {
     border-radius: 50%;
     color: #ef4444;
     background: #ef444415;
-    font-size: 24px;
+    font-size: calc(24px * var(--ei-text-scale, 1));
 }
 
 .ei2-cv-dialog-actions {
@@ -2716,7 +2716,7 @@ html[data-theme="dark"] .ei2-cv-dialog {
     box-shadow: 0 3px 12px #00000020;
     cursor: pointer;
     z-index: 5;
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
 }
 
 .perfil-avatar-lg .ei2-image-edit-button {
@@ -2755,12 +2755,12 @@ html[data-theme="dark"] .ei2-image-dialog {
 }
 
 .ei2-image-dialog h3 {
-    font-size: 21px;
+    font-size: calc(21px * var(--ei-text-scale, 1));
     margin: 0 0 12px;
 }
 
 .ei2-image-dialog p {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     line-height: 1.6;
     margin: 10px 0;
 }
@@ -2910,7 +2910,7 @@ html[data-theme="dark"] .ei2-image-dialog {
 }
 #section-perfil .ei2-profile-cover > .ei2-image-edit-button > i {
     position: static;
-    font-size: 16px;
+    font-size: calc(16px * var(--ei-text-scale, 1));
     color: inherit;
     transform: none;
     line-height: 1;

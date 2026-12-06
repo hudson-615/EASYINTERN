@@ -54,8 +54,7 @@ class PerguntaIA(BaseModel):
     @classmethod
     def moderar_historico_eazy(cls, historico):
         for mensagem in historico:
-            if mensagem.papel == "user":
-                validar_conteudo_profissional(mensagem.texto)
+            validar_conteudo_profissional(mensagem.texto)
 
         return historico
 
@@ -72,6 +71,35 @@ def conversar(
     token: dict = Depends(obter_usuario_autenticado),
 ):
     return _conversar(dados, token)
+
+
+def _indicacao_vagas_real(token):
+    # A mesma consulta autenticada da tela de vagas. Nao inventa oportunidades.
+    from dashboard.routes import listar_vagas_candidato
+    protecao_ia.controle_ia.registrar(str(token["sub"]))
+    dados = listar_vagas_candidato(token=token, ordenar="compatibilidade", limite=20)
+    linhas = []
+    for vaga in dados["items"]:
+        if vaga.get("ja_candidatou"):
+            continue
+        titulo = minimizar_texto(vaga["titulo"], 150).strip()
+        empresa = minimizar_texto(vaga["empresa"], 150).strip()
+        try:
+            validar_conteudo_profissional(titulo + " " + empresa)
+        except ValueError:
+            continue
+        match = vaga.get("match") or {}
+        score = match.get("score")
+        detalhe = f" — {score}% de compatibilidade estimada" if score is not None else " — sem requisitos suficientes para estimar o Match"
+        linhas.append(f"• {titulo} | {empresa}{detalhe}")
+        if len(linhas) == 5:
+            break
+    texto = ("Encontrei estas vagas abertas na plataforma:\n\n" + "\n".join(linhas)
+             + "\n\nAbra Vagas recomendadas para conferir os requisitos e candidatar-se. O Match e uma estimativa, nao uma garantia de contratacao."
+             if linhas else "Nao encontrei novas vagas entre as primeiras recomendacoes. Abra Vagas recomendadas e experimente outros filtros.")
+    return {"resposta": protecao_ia.proteger_saida_ia(texto), "origem": "local",
+            "match_score": None, "requisitos_atendidos": [],
+            "requisitos_nao_identificados": [], "feedback_recrutador": None}
 
 
 # V49: perguntas gerais autossuficientes; nunca enviar perfil ou historico ao modelo rapido.
@@ -241,8 +269,16 @@ class _ClienteRapido:
         try:
             fluxo = self.cliente.chat(**kwargs)
             partes = []
+            total_caracteres = 0
             try:
                 for parte in fluxo:
+                    conteudo = parte["message"]["content"]
+                    if not isinstance(conteudo, str):
+                        raise ValueError("Fragmento de IA invalido.")
+                    total_caracteres += len(conteudo)
+                    if (total_caracteres > protecao_ia.MAX_CARACTERES_SAIDA
+                            or len(partes) >= protecao_ia.MAX_CARACTERES_SAIDA):
+                        raise ValueError("Resposta da IA excede o limite permitido.")
                     partes.append(parte)
                 if (not any(p["message"]["content"].strip() for p in partes) or
                         not partes or _campo(partes[-1], "done_reason") == "length"
@@ -266,7 +302,6 @@ class _ClienteRapido:
             yield from partes
 
 
-
 def _conversar(dados, token, streaming=False):
     pergunta = dados.mensagem.strip()
 
@@ -279,6 +314,25 @@ def _conversar(dados, token, streaming=False):
         raise HTTPException(422, str(exc)) from exc
 
     contexto = {}
+    # V12: reconhecer pedidos diretos, inclusive abreviacoes e pontuacao.
+    # O endpoint de vagas valida o candidato e consulta apenas vagas disponiveis.
+    if dados.id_candidatura is None and _normalizar_intencao(pergunta) in {
+        "quero indicacao de vagas", "indique vagas", "recomende vagas",
+        "quero vagas recomendadas", "quais vagas voce recomenda",
+        "me indique vagas", "me recomende vagas", "quero recomendacao de vagas",
+        "quais vagas combinam comigo", "quais vagas combinam com meu perfil",
+        "quais vagas sao indicadas para mim", "voce pode me indicar vagas",
+        "quero sugestoes de vagas", "sugira vagas para mim",
+    }:
+        try:
+            return _indicacao_vagas_real(token)
+        except LimiteIA as exc:
+            raise HTTPException(429, str(exc), headers={"Retry-After": "60"}) from exc
+        except HTTPException:
+            raise
+        except (Error, RuntimeError) as exc:
+            raise HTTPException(503, "Não foi possível consultar as vagas agora.") from exc
+
     rapido = _modo_rapido(dados)
     modelo = "qwen2.5:1.5b" if rapido else MODELO_IA
 
@@ -319,17 +373,15 @@ def _conversar(dados, token, streaming=False):
                 resposta_local = respostas_locais.get(saudacao) or _resposta_social(pergunta)
                 if dados.id_candidatura is None and resposta_local:
                     try:
-                        with protecao_ia.controle_ia.reservar(
-                            token["sub"]
-                        ):
-                            return {
-                                "resposta": resposta_local,
-                                "origem": "local",
-                                "match_score": None,
-                                "requisitos_atendidos": [],
-                                "requisitos_nao_identificados": [],
-                                "feedback_recrutador": None,
-                            }
+                        protecao_ia.controle_ia.registrar(str(token["sub"]))
+                        return {
+                            "resposta": resposta_local,
+                            "origem": "local",
+                            "match_score": None,
+                            "requisitos_atendidos": [],
+                            "requisitos_nao_identificados": [],
+                            "feedback_recrutador": None,
+                        }
                     except LimiteIA as exc:
                         raise HTTPException(
                             429,
@@ -376,39 +428,39 @@ def _conversar(dados, token, streaming=False):
                 if (dados.id_candidatura is None and not rapido and
                         _normalizar_intencao(pergunta) in _PERGUNTAS_PERFIL):
                     try:
-                        with protecao_ia.controle_ia.reservar(token["sub"]):
-                            cur.execute(
-                                """SELECT t.nome AS habilidade
-                                   FROM candidato_tags ct
-                                   JOIN tags_conhecimento t ON t.id_tag = ct.id_tag
-                                   WHERE ct.id_candidato = %s
-                                   ORDER BY t.nome LIMIT 8""",
-                                (candidato,),
-                            )
-                            return {
-                                "resposta": _resumo_objetivo_perfil(
-                                    contexto["formacoes"], cur.fetchall()),
-                                "origem": "local",
-                                "match_score": None,
-                                "requisitos_atendidos": [],
-                                "requisitos_nao_identificados": [],
-                                "feedback_recrutador": None,
-                            }
+                        protecao_ia.controle_ia.registrar(str(token["sub"]))
+                        cur.execute(
+                            """SELECT t.nome AS habilidade
+                               FROM candidato_tags ct
+                               JOIN tags_conhecimento t ON t.id_tag = ct.id_tag
+                               WHERE ct.id_candidato = %s
+                               ORDER BY t.nome LIMIT 8""",
+                            (candidato,),
+                        )
+                        return {
+                            "resposta": protecao_ia.proteger_saida_ia(_resumo_objetivo_perfil(
+                                contexto["formacoes"], cur.fetchall())),
+                            "origem": "local",
+                            "match_score": None,
+                            "requisitos_atendidos": [],
+                            "requisitos_nao_identificados": [],
+                            "feedback_recrutador": None,
+                        }
                     except LimiteIA as exc:
                         raise HTTPException(429, str(exc), headers={"Retry-After": "60"}) from exc
 
                 if (dados.id_candidatura is None and
                         _normalizar_intencao(pergunta) in _PERGUNTAS_FORMACAO):
                     try:
-                        with protecao_ia.controle_ia.reservar(token["sub"]):
-                            return {
-                                "resposta": _resposta_formacoes(contexto["formacoes"]),
-                                "origem": "local",
-                                "match_score": None,
-                                "requisitos_atendidos": [],
-                                "requisitos_nao_identificados": [],
-                                "feedback_recrutador": None,
-                            }
+                        protecao_ia.controle_ia.registrar(str(token["sub"]))
+                        return {
+                            "resposta": protecao_ia.proteger_saida_ia(_resposta_formacoes(contexto["formacoes"])),
+                            "origem": "local",
+                            "match_score": None,
+                            "requisitos_atendidos": [],
+                            "requisitos_nao_identificados": [],
+                            "feedback_recrutador": None,
+                        }
                     except LimiteIA as exc:
                         raise HTTPException(429, str(exc), headers={"Retry-After": "60"}) from exc
 
@@ -451,6 +503,14 @@ def _conversar(dados, token, streaming=False):
         "Compreenda girias, abreviacoes e erros de digitacao. "
         "Entenda vc, pq, tbm, blz, eae e outras expressoes comuns. "
         "Nao corrija o usuario desnecessariamente. "
+        "Converse como um tutor de carreira, de forma natural e direta. "
+        "Use portugues brasileiro, texto simples, paragrafos curtos e listas com o caractere •. "
+        "Nao use marcadores Markdown, asteriscos, hashtags ou expressoes em ingles desnecessarias. "
+        "Nao repita a pergunta nem a saudacao em cada resposta. "
+        "Separe idiomas de habilidades tecnicas e comportamentais. "
+        "Sugira acoes pequenas, verificaveis, com exemplos adaptados ao nivel cadastrado. "
+        "Nao afirme que o usuario tem experiencia, projetos, certificados ou cursos que nao constem no perfil. "
+        "Nao anuncie vagas, empresas, bolsas ou prazos nao consultados. Para oportunidades reais, oriente a aba Vagas recomendadas. "
         "Responda primeiro a pergunta atual, nao resuma o perfil sem necessidade. "
         "Fale diretamente com o usuario, usando voce, nao o candidato. "
         "Use o historico apenas quando relevante para a pergunta atual. "
@@ -519,6 +579,17 @@ def _conversar(dados, token, streaming=False):
             "Nao use insultos, ameacas ou discriminacao. Termine a resposta."
         )
 
+    if not rapido and dados.id_candidatura is None:
+        sistema += (
+            " Atue como tutor de carreira. Separe idiomas de habilidades tecnicas e comportamentais. "
+            "Sugira acoes pequenas, verificaveis e adequadas aos dados realmente cadastrados. "
+            "Nao invente cursos, projetos, certificados, vagas, empresas, bolsas ou prazos. "
+            "Para vagas reais, oriente a aba Vagas recomendadas. "
+            "Use paragrafos curtos e listas com o caractere •, sem Markdown ou asteriscos."
+        )
+    elif rapido:
+        sistema += " Use texto simples, sem Markdown ou asteriscos. Nao invente oportunidades."
+
     entrada = json.dumps(
         {
             "contexto": minimizar_contexto(contexto),
@@ -560,10 +631,16 @@ def _conversar(dados, token, streaming=False):
                     )
                     try:
                         fragmentos = []
+                        total_caracteres = 0
 
                         for parte in fluxo:
                             texto = parte["message"]["content"]
                             if texto:
+                                if not isinstance(texto, str):
+                                    raise ValueError("Fragmento de IA invalido.")
+                                total_caracteres += len(texto)
+                                if total_caracteres > protecao_ia.MAX_CARACTERES_SAIDA:
+                                    raise ValueError("Resposta da IA excede o limite permitido.")
                                 fragmentos.append(texto)
 
                         resposta_completa = "".join(fragmentos)
@@ -580,6 +657,11 @@ def _conversar(dados, token, streaming=False):
                                 "Vamos manter uma conversa respeitosa. "
                                 "Posso ajudar com seu perfil, vagas e carreira."
                             ]
+
+                        texto_moderado = "".join(fragmentos)
+                        texto_protegido = protecao_ia.proteger_saida_ia(texto_moderado)
+                        if texto_protegido != texto_moderado:
+                            fragmentos = [texto_protegido]
 
                     finally:
                         fechar = getattr(fluxo, "close", None)
@@ -643,6 +725,8 @@ def _conversar(dados, token, streaming=False):
         )
 
         texto = resposta["message"]["content"].strip()
+        if len(texto) > protecao_ia.MAX_CARACTERES_SAIDA:
+            raise ValueError("Resposta da IA excede o limite permitido.")
 
         try:
             validar_conteudo_profissional(texto)
@@ -652,6 +736,7 @@ def _conversar(dados, token, streaming=False):
                 "Posso ajudar com seu perfil, vagas e carreira."
             )
 
+        texto = protecao_ia.proteger_saida_ia(texto)
         if not texto:
             raise ValueError("Resposta vazia.")
 
@@ -705,7 +790,13 @@ def _feedback(id_candidatura, token, streaming=False):
         "4. Sugestoes praticas para melhorar o curriculo; "
         "5. Possiveis fatores que podem reduzir a compatibilidade. "
         "Nao apresente hipoteses como motivos reais de reprovacao. "
-        "Nao invente qualificacoes ou experiencias."
+        "Nao invente qualificacoes ou experiencias. "
+        "Para cada lacuna real, explique por que importa e de um exercicio pratico de estudo. "
+        "Sugira como registrar evidencias no curriculo apenas depois de realizar a atividade. "
+        "Se nao houver requisitos estruturados, diga que nao e possivel avaliar lacunas objetivas. "
+        "Nao prometa prazo de contratacao, aumento de Match ou aprovacao. "
+        "Se houver poucos dados, indique quais informacoes o candidato deve completar. "
+        "Evite dicas genericas e repeticoes; priorize ate tres proximos passos."
     )
 
     resultado = _conversar(

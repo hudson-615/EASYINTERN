@@ -1,4 +1,4 @@
-﻿.ei-chat-layout {
+.ei-chat-layout {
     display: grid;
     grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
     min-height: 540px;
@@ -230,7 +230,7 @@
     color: #ffffff !important;
     border: 1px solid #b91c1c !important;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ei-text-scale, 1));
     font-weight: 700;
     min-width: 20px;
     padding: 2px 6px;
@@ -279,18 +279,18 @@
     border-radius: 50%;
     background: #8b5cf620;
     color: var(--ei-highlight, #8b5cf6);
-    font-size: 26px;
+    font-size: calc(26px * var(--ei-text-scale, 1));
     margin: 0 auto 18px;
 }
 
 .ei-chat-confirm-dialog h2 {
     margin: 0 0 12px;
-    font-size: 22px;
+    font-size: calc(22px * var(--ei-text-scale, 1));
 }
 
 .ei-chat-confirm-dialog p {
     line-height: 1.6;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     color: var(--ei-muted, CanvasText);
     margin-bottom: 24px;
 }
@@ -342,7 +342,7 @@
     border-radius: 8px;
     background: #ef444412;
     color: var(--ei-text, inherit);
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     line-height: 1.5;
     white-space: pre-wrap;
     overflow-wrap: anywhere;

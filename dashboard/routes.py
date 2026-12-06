@@ -778,7 +778,7 @@ def _consultar_vagas_candidato(
             condicoes.extend([
                 "v.latitude IS NOT NULL",
                 "v.longitude IS NOT NULL",
-                "v.modalidade IN ('Presencial', 'Hibrido', 'H?brido')",
+                "v.modalidade IN ('Presencial', 'Híbrido', 'Hibrido')",
                 "(" + distancia_sql + ") <= %s",
             ])
 

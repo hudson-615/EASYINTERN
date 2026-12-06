@@ -36,7 +36,7 @@ body[data-theme="dark"] #section-configuracoes {
 
 .es-heading h1 {
     color: var(--es-text);
-    font-size: 28px;
+    font-size: calc(28px * var(--ei-text-scale, 1));
     font-weight: 750;
     margin: 0 0 6px;
     letter-spacing: -.5px;
@@ -45,7 +45,7 @@ body[data-theme="dark"] #section-configuracoes {
 .es-heading p,
 .es-panel p {
     color: var(--es-muted);
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     line-height: 1.6;
     margin: 0;
 }
@@ -77,14 +77,14 @@ body[data-theme="dark"] #section-configuracoes {
     color: var(--es-muted);
     border: 0;
     border-radius: 7px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 600;
     text-align: left;
     cursor: pointer;
 }
 
 .es-menu button i {
-    font-size: 17px;
+    font-size: calc(17px * var(--ei-text-scale, 1));
 }
 
 .es-menu button:hover {
@@ -110,14 +110,14 @@ body[data-theme="dark"] #section-configuracoes {
 }
 
 .es-panel h2 {
-    font-size: 21px;
+    font-size: calc(21px * var(--ei-text-scale, 1));
     font-weight: 750;
     margin: 0 0 6px;
     color: var(--es-text);
 }
 
 .es-panel h3 {
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
     font-weight: 650;
     margin: 0 0 6px;
     color: var(--es-text);
@@ -139,17 +139,17 @@ body[data-theme="dark"] #section-configuracoes {
 
 .es-row strong {
     display: block;
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     margin-bottom: 5px;
 }
 
 .es-row p {
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
 }
 
 .es-row > i {
     color: var(--es-accent);
-    font-size: 20px;
+    font-size: calc(20px * var(--ei-text-scale, 1));
 }
 
 .es-button {
@@ -158,7 +158,7 @@ body[data-theme="dark"] #section-configuracoes {
     padding: 10px 15px;
     background: #6430bd;
     color: #ffffff;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
@@ -244,7 +244,7 @@ body[data-theme="dark"] #section-configuracoes {
     align-items: center;
     gap: 8px;
     padding: 13px 3px 3px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 600;
 }
 
@@ -268,7 +268,7 @@ body[data-theme="dark"] #section-configuracoes {
 
 .es-empty > i {
     display: block;
-    font-size: 30px;
+    font-size: calc(30px * var(--ei-text-scale, 1));
     color: var(--es-accent);
     margin-bottom: 15px;
 }
@@ -278,7 +278,7 @@ body[data-theme="dark"] #section-configuracoes {
     border: 1px solid var(--es-border);
     border-radius: 7px;
     padding: 12px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     line-height: 1.6;
     color: var(--es-muted);
     margin: 16px 0;
@@ -376,7 +376,7 @@ body[data-theme="dark"] #section-configuracoes {
 
 @media(max-width:480px) {
     .es-menu button {
-        font-size: 12px;
+        font-size: calc(12px * var(--ei-text-scale, 1));
         padding: 10px 8px;
     }
 
@@ -390,7 +390,7 @@ body[data-theme="dark"] #section-configuracoes {
     }
 
     .es-heading h1 {
-        font-size: 24px;
+        font-size: calc(24px * var(--ei-text-scale, 1));
     }
 
     #section-configuracoes .edit-dash-mode-selector {
@@ -451,7 +451,7 @@ body[data-theme="dark"] #section-configuracoes {
     border-radius: 9px;
     background: var(--es-selected);
     color: var(--es-accent);
-    font-size: 20px;
+    font-size: calc(20px * var(--ei-text-scale, 1));
 }
 
 #section-configuracoes .es-option-text {
@@ -461,18 +461,18 @@ body[data-theme="dark"] #section-configuracoes {
 }
 
 #section-configuracoes .es-option-text strong {
-    font-size: 15px;
+    font-size: calc(15px * var(--ei-text-scale, 1));
     font-weight: 650;
 }
 
 #section-configuracoes .es-option-text small {
-    font-size: 12px;
+    font-size: calc(12px * var(--ei-text-scale, 1));
     font-weight: 400;
     color: var(--es-muted);
 }
 
 #section-configuracoes .es-option-arrow {
-    font-size: 14px;
+    font-size: calc(14px * var(--ei-text-scale, 1));
     color: var(--es-accent);
 }
 
@@ -490,7 +490,7 @@ body[data-theme="dark"] #section-configuracoes {
     border: 0;
     padding: 10px 0;
     margin-bottom: 14px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
     font-weight: 600;
     cursor: pointer;
 }
@@ -518,6 +518,6 @@ body[data-theme="dark"] #section-configuracoes {
     #section-configuracoes .es-menu button > i:first-child {
         width: 36px;
         height: 36px;
-        font-size: 17px;
+        font-size: calc(17px * var(--ei-text-scale, 1));
     }
 }
