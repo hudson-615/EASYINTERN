@@ -26,8 +26,9 @@
     function abrirAba(nome) {
         abas.forEach(botao => {
             const ativo = botao.dataset.esTab === nome;
-            botao.classList.toggle('active', ativo);
-            botao.setAttribute('aria-pressed', String(ativo));
+            if (botao.classList.contains('active') !== ativo) botao.classList.toggle('active', ativo);
+            const pressionado = String(ativo);
+            if (botao.getAttribute('aria-pressed') !== pressionado) botao.setAttribute('aria-pressed', pressionado);
         });
 
         paineis.forEach(painel => {
@@ -67,8 +68,9 @@
 
         temas.forEach(botao => {
             const ativo = botao.dataset.esTheme === atual;
-            botao.classList.toggle('active', ativo);
-            botao.setAttribute('aria-pressed', String(ativo));
+            if (botao.classList.contains('active') !== ativo) botao.classList.toggle('active', ativo);
+            const pressionado = String(ativo);
+            if (botao.getAttribute('aria-pressed') !== pressionado) botao.setAttribute('aria-pressed', pressionado);
         });
     }
 
