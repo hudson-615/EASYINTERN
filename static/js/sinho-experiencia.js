@@ -46,5 +46,7 @@
   update();
   // Fallback for cases in which /me returns after the existing greeting observer.
   let attempts = 0;
-  const timer = setInterval(() => { update(); if (applied !== null || ++attempts >= 120) clearInterval(timer); }, 250);
+  if (applied === null) {
+    const timer = setInterval(() => { update(); if (applied !== null || ++attempts >= 120) clearInterval(timer); }, 250);
+  }
 })();

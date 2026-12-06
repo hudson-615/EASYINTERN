@@ -131,7 +131,7 @@
             shadow.append(estilo);
         }
 
-        estilo.textContent = media.matches ? `
+        const css = media.matches ? `
             #vlibras-access {
                 position: fixed !important;
                 top: auto !important;
@@ -145,9 +145,14 @@
                 z-index: 1051 !important;
             }
         ` : '';
+        if (estilo.textContent !== css) estilo.textContent = css;
     }
 
-    const observer = new MutationObserver(posicionar);
+    let frame = null;
+    const observer = new MutationObserver(() => {
+        if (frame !== null) return;
+        frame = requestAnimationFrame(() => { frame = null; posicionar(); });
+    });
 
     observer.observe(document.documentElement, {
         childList: true,
@@ -205,7 +210,11 @@
         }
     }
 
-    const observer = new MutationObserver(ajustar);
+    let frame = null;
+    const observer = new MutationObserver(() => {
+        if (frame !== null) return;
+        frame = requestAnimationFrame(() => { frame = null; ajustar(); });
+    });
 
     observer.observe(document.documentElement, {
         childList: true,

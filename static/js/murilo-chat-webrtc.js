@@ -315,6 +315,9 @@
 
             } finally {
                 this.preparando = false;
+                if (geracao === this.geracao && this.chamada?.status === 'aceita') {
+                    void this.sincronizar();
+                }
             }
         }
 
@@ -1302,18 +1305,29 @@
 
             // V25.9 - ACTIVATION EVENTS
 
-            this.timer = setInterval(
-                () => this.sincronizar(),
-                2000
-            );
-
-            this.sincronizar();
+            // V48: acelerar somente a negociacao inicial, sem sobrepor consultas.
+            const ciclo = async () => {
+                const atual = this.timer;
+                if (atual === null) return;
+                try {
+                    await this.sincronizar();
+                } finally {
+                    if (this.timer === atual) {
+                        const negociando = this.chamada &&
+                            (this.chamada.status === 'chamando' ||
+                             (this.chamada.status === 'aceita' &&
+                              this.pc?.connectionState !== 'connected'));
+                        this.timer = setTimeout(ciclo, negociando ? 500 : 2000);
+                    }
+                }
+            };
+            this.timer = setTimeout(ciclo, 0);
 
             this.emitir('ativacao');
         }
 
         desativar() {
-            clearInterval(this.timer);
+            clearTimeout(this.timer);
             this.timer = null;
 
             this.limpar();

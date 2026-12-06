@@ -122,6 +122,7 @@ function filtrar() {
           imagem.src = url.href;
           imagem.alt = '';
           imagem.loading = 'lazy';
+          imagem.decoding = 'async';
 
           imagem.addEventListener('error', () => {
             imagem.remove();

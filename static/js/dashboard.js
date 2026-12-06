@@ -902,27 +902,27 @@ function navigateTo(secao, modoHistorico = 'push') {
   const url = new URL(window.location.href);
   const atual = url.searchParams.get('secao') || 'overview';
   url.searchParams.set('secao', secao);
-  if (modoHistorico === 'replace') {
+  if (modoHistorico === 'replace' && url.href !== window.location.href) {
     history.replaceState(history.state, '', url);
   } else if (modoHistorico === 'push' && atual !== secao) {
     history.pushState(history.state, '', url);
   }
 
   document
-    .querySelectorAll('.dash-section')
+    .querySelectorAll('.dash-section.active')
     .forEach(elemento => {
-      elemento.classList.remove('active');
+      if (elemento !== destino) elemento.classList.remove('active');
     });
 
-  destino.classList.add('active');
+  if (!destino.classList.contains('active')) destino.classList.add('active');
 
-  document.querySelectorAll('.nav-item').forEach(item => {
-    item.classList.remove('active');
+  const navDestino = document.getElementById(`nav-${secao}`);
+  document.querySelectorAll('.nav-item.active').forEach(item => {
+    if (item !== navDestino) item.classList.remove('active');
   });
-
-  document
-    .getElementById(`nav-${secao}`)
-    ?.classList.add('active');
+  if (navDestino && !navDestino.classList.contains('active')) {
+    navDestino.classList.add('active');
+  }
 
   document
     .getElementById('dash-sidebar')
@@ -966,7 +966,10 @@ function navigateTo(secao, modoHistorico = 'push') {
     configuracoes: 'Configurações'
   };
 
-  setText('page-title', titulos[secao] || secao);
+  const titulo = titulos[secao] || secao;
+  if (document.getElementById('page-title')?.textContent !== titulo) {
+    setText('page-title', titulo);
+  }
   delete document.documentElement.dataset.ei2RestoringSection;
 }
 
@@ -1036,26 +1039,28 @@ function initThemeControl() {
 
   const aplicar = tema => {
     const escuro = tema === 'dark';
-    document.documentElement.dataset.ei2InitialTheme = escuro ? 'dark' : 'light';
+    const destino = escuro ? 'dark' : 'light';
+    if (document.documentElement.dataset.ei2InitialTheme !== destino) {
+      document.documentElement.dataset.ei2InitialTheme = destino;
+    }
 
     if (escuro) {
-      document.body.dataset.theme = 'dark';
-    } else {
+      if (document.body.dataset.theme !== 'dark') document.body.dataset.theme = 'dark';
+    } else if (document.body.hasAttribute('data-theme')) {
       delete document.body.dataset.theme;
     }
 
     botoes.forEach(botao => {
-      botao.setAttribute(
-        'aria-pressed',
-        String(escuro)
-      );
+      const pressionado = String(escuro);
+      if (botao.getAttribute('aria-pressed') !== pressionado) {
+        botao.setAttribute('aria-pressed', pressionado);
+      }
 
       const texto = botao.querySelector('span');
 
       if (texto) {
-        texto.textContent = escuro
-          ? 'Ativar modo claro'
-          : 'Ativar modo escuro';
+        const rotulo = escuro ? 'Ativar modo claro' : 'Ativar modo escuro';
+        if (texto.textContent !== rotulo) texto.textContent = rotulo;
       }
 
       botao
@@ -4876,6 +4881,20 @@ function setupDashboardCarousel(
   const maximo = () =>
     Math.max(0, cards.length - 1);
 
+  // V48: create navigation controls once per carousel setup.
+  const marcadores = [];
+  if (pontos) {
+    pontos.replaceChildren();
+    cards.forEach((_, posicao) => {
+      const ponto = document.createElement('button');
+      ponto.type = 'button';
+      ponto.className = 'carousel-dot';
+      ponto.addEventListener('click', () => mostrar(posicao));
+      marcadores.push(ponto);
+      pontos.appendChild(ponto);
+    });
+  }
+
   const mostrar = novoIndice => {
     indice = Math.max(
       0,
@@ -4897,24 +4916,9 @@ function setupDashboardCarousel(
       proximo.disabled = indice === maximo();
     }
 
-    if (pontos) {
-      pontos.innerHTML = '';
-
-      cards.forEach((_, posicao) => {
-        const ponto = document.createElement('button');
-
-        ponto.type = 'button';
-        ponto.className =
-          'carousel-dot' +
-          (posicao === indice ? ' active' : '');
-
-        ponto.addEventListener('click', () => {
-          mostrar(posicao);
-        });
-
-        pontos.appendChild(ponto);
-      });
-    }
+    marcadores.forEach((ponto, posicao) => {
+      ponto.classList.toggle('active', posicao === indice);
+    });
   };
 
   if (anterior) {
@@ -4927,6 +4931,7 @@ function setupDashboardCarousel(
 
   if (autoplay && cards.length > 1) {
     _dashCarouselAutoplayTimer = setInterval(() => {
+      if (document.hidden || !wrapper.isConnected || !wrapper.getClientRects().length) return;
       mostrar(
         indice >= maximo()
           ? 0

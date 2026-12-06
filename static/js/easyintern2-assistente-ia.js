@@ -108,7 +108,6 @@ async function consultarStreamInterno(body, atualizar, url, signal) {
                 throw new Error('Resposta acima do limite permitido.');
             }
             texto += parte.texto;
-            atualizar(texto);
         }
 
         if (parte.fim) { terminou = true; metadados = parte; }
@@ -131,13 +130,19 @@ async function consultarStreamInterno(body, atualizar, url, signal) {
                 throw new Error('Resposta acima do limite permitido.');
             }
 
+            const anterior = texto;
             for (const linha of linhas) {
                 processar(linha);
             }
+            if (texto !== anterior) atualizar(texto);
         }
 
         buffer += decoder.decode();
-        if (buffer.trim()) processar(buffer);
+        if (buffer.trim()) {
+            const anterior = texto;
+            processar(buffer);
+            if (texto !== anterior) atualizar(texto);
+        }
 
         if (!terminou || !texto.trim()) {
             throw new Error('Resposta incompleta.');
@@ -177,7 +182,7 @@ document.getElementById('ei-ai-form').addEventListener('submit',async e=>{e.prev
                 balao.textContent=formatarRespostaSinho(texto);
                 const scroll=document.getElementById('ei-ai-scroll');
                 scroll.scrollTop=scroll.scrollHeight;
-                status.textContent='Sinho está respondendo...';
+                status.textContent='Sinho está entregando a resposta...';
             }
         );
     } catch (erro) {
@@ -262,7 +267,7 @@ document.addEventListener('click', async e => {
                 {},
                 texto => {
                     balao.textContent = formatarRespostaSinho(texto);
-                    status.textContent = 'Gerando feedback...';
+                    status.textContent = 'Entregando feedback validado...';
                     const scroll = document.getElementById('ei-ai-scroll');
                     scroll.scrollTop = scroll.scrollHeight;
                 },

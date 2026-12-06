@@ -130,9 +130,31 @@ async def tratar_erro_validacao(
 
 
 # Arquivos estáticos: CSS, JavaScript e imagens
+class StaticFilesV48(StaticFiles):
+    """Cache limitado aos recursos publicos JS/CSS do mount estatico."""
+
+    async def get_response(self, path, scope):
+        from starlette.datastructures import QueryParams
+
+        response = await super().get_response(path, scope)
+        if (
+            scope.get("method") in ("GET", "HEAD")
+            and response.status_code in (200, 304)
+            and Path(path).suffix.lower() in (".js", ".css")
+            and "cache-control" not in response.headers
+        ):
+            params = QueryParams(scope.get("query_string", b""))
+            version = params.get("v", "").strip()
+            response.headers["Cache-Control"] = (
+                "public, max-age=3600, must-revalidate"
+                if version else "no-cache"
+            )
+        return response
+
+
 app.mount(
     "/static",
-    StaticFiles(directory=str(BASE_DIR / "static")),
+    StaticFilesV48(directory=str(BASE_DIR / "static")),
     name="static"
 )
 

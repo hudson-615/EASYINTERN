@@ -2720,7 +2720,7 @@ def gerar_analise_ia_empresa(
             ollama.Client(timeout=120.0),
             usuario=token["sub"],
             model=MODELO_IA,
-            keep_alive="30m",
+            keep_alive=-1,
             messages=[
                 {
                     "role": "system",
@@ -2737,7 +2737,7 @@ def gerar_analise_ia_empresa(
             options={
                 "temperature": 0.1,
                 "num_predict": 300,
-                "num_thread": 6,
+                "num_thread": 4,
             }
         )
 
