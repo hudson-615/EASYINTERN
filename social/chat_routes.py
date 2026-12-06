@@ -220,7 +220,8 @@ def listar_conversas(
                         ORDER BY m.id_mensagem DESC
                         LIMIT 1
                     ) AS ultima_mensagem_em,
-                    atividade_chamada.criada_em AS ultima_chamada_em,
+                    COALESCE(atividade_chamada.encerrada_em, atividade_chamada.criada_em) AS ultima_chamada_em,
+                    atividade_chamada.id_chamada AS ultima_chamada_id,
                     atividade_chamada.tipo AS ultima_chamada_tipo,
                     atividade_chamada.status AS ultima_chamada_status,
                     (atividade_chamada.id_usuario_origem = proprio.id_usuario) AS ultima_chamada_minha,
@@ -253,7 +254,7 @@ def listar_conversas(
                       AND ach.status IN ('expirada', 'recusada', 'cancelada', 'encerrada')
                       AND ((ach.id_usuario_origem = proprio.id_usuario AND ach.id_usuario_destino = c.id_usuario)
                         OR (ach.id_usuario_destino = proprio.id_usuario AND ach.id_usuario_origem = c.id_usuario))
-                    ORDER BY ach.criada_em DESC, ach.id_chamada DESC LIMIT 1
+                    ORDER BY COALESCE(ach.encerrada_em, ach.criada_em) DESC, ach.id_chamada DESC LIMIT 1
                   )
                 WHERE (co.id_solicitante = %s
                     OR co.id_destinatario = %s)
@@ -266,7 +267,7 @@ def listar_conversas(
                         FROM mensagens_candidatos m
                         WHERE m.id_chat = ch.id_chat
                     ), ch.criado_em
-                ), COALESCE(atividade_chamada.criada_em, ch.criado_em)) DESC, ch.id_chat DESC
+                ), COALESCE(atividade_chamada.encerrada_em, atividade_chamada.criada_em, ch.criado_em)) DESC, ch.id_chat DESC
                 LIMIT %s OFFSET %s
             """, (
                 candidato, candidato,

@@ -54,7 +54,8 @@
 
         item.dataset.mcCallId = chamada.id_chamada;
         item.dataset.mcStatus = chamada.status;
-        item.dataset.mcTimestamp = chamada.criada_em;
+        item.dataset.mcTimestamp = chamada.encerrada_em || chamada.criada_em;
+        if (chamada.v52Pendente) item.setAttribute('aria-busy', 'true');
 
         const video = chamada.tipo === 'video';
         const perdida = chamada.status === 'expirada';
@@ -96,17 +97,17 @@
                 video ? 'Videochamada' : 'Chamada de voz'),
             criar('small', '',
                 (chamada.minha ? 'Realizada' : 'Recebida') +
-                ' - ' + (rotulos[chamada.status] || ''))
+                ' - ' + (rotulos[chamada.status] || '') + (chamada.v52Pendente ? ' (confirmando)' : ''))
         );
 
-        if (chamada.duracao_segundos !== null) {
+        if (chamada.duracao_segundos != null) {
             detalhes.append(
                 criar('small', '',
                     duracao(chamada.duracao_segundos))
             );
         }
 
-        const horario = data(chamada.criada_em);
+        const horario = data(chamada.encerrada_em || chamada.criada_em);
 
         botao.append(
             icone,
@@ -395,6 +396,33 @@
         }
     }
 
+    window.addEventListener('ei-atividade-chamada-v52', evento => {
+        const {fase,chamada} = evento.detail || {};
+        if (!token() || !chamada || !['empresa','social'].includes(chamada.modalidade)) return;
+        if (sessao !== token()) { estados.clear(); sessao = token(); }
+        const chave = chamada.modalidade + ':' + Number(chamada.id_chat);
+        if (!estados.has(chave)) {
+            if (estados.size >= LIMITE_ESTADOS) {
+                const descartavel = [...estados].find(([,e]) => !e.carregando);
+                if (!descartavel) return;
+                estados.delete(descartavel[0]);
+            }
+            estados.set(chave,{chave,items:new Map(),carregando:false,ultimaConsulta:0,inicializado:false});
+        }
+        const estado = estados.get(chave), id = Number(chamada.id_chamada);
+        const anterior = estado.items.get(id);
+        if (fase === 'falhou') {
+            if (anterior?.v52Pendente) estado.items.delete(id);
+        } else if (!anterior || anterior.v52Pendente) {
+            const inicio = data(chamada.atendida_em).getTime(), fim = data(chamada.encerrada_em).getTime();
+            estado.items.set(id,{...chamada,id_chamada:id,duracao_segundos:Number.isFinite(inicio)&&Number.isFinite(fim)?Math.min(7200,Math.max(0,Math.floor((fim-inicio)/1000))):null});
+        }
+        const ctx = contexto(chamada.modalidade);
+        if (ctx && ctx.id === Number(chamada.id_chat)) {
+            renderizar(ctx,estado);
+            if (fase !== 'pendente') { estado.ultimaConsulta=0; atualizar(); }
+        }
+    });
     setInterval(atualizar, 2000);
     window.addEventListener('focus', atualizar);
     document.addEventListener('visibilitychange', atualizar);

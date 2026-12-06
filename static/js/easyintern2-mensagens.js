@@ -1081,14 +1081,78 @@ function dataUtcV47(valor) {
     }
 
     // V51: preview follows the latest activity, without changing unread counts.
+    // V52: ephemeral previews are scoped to the authenticated session.
+    const confirmadasListaV52 = new Map();
+    const chamadasListaV52 = new Map();
+    let donoListaOtimistaV52 = null;
+    function validarOtimismoV52() {
+        const cred = credencialV47();
+        if (cred !== donoListaOtimistaV52) {
+            confirmadasListaV52.clear(); chamadasListaV52.clear();
+            donoListaOtimistaV52 = cred;
+        }
+        return cred;
+    }
+    function redesenharV52() {
+        if (!validarOtimismoV52()) return;
+        assinaturaLista = null; desenharLista();
+    }
+    function confirmarListaV52(item, resultado) {
+        if (!validarOtimismoV52() || donoFilaV47 !== donoListaOtimistaV52) return;
+        const data = resultado?.enviada_em;
+        if (!Number.isFinite(dataUtcV47(data).getTime())) return;
+        const chave = String(item.id);
+        confirmadasListaV52.delete(chave);
+        confirmadasListaV52.set(chave, {texto: item.conteudo.slice(0,160), data});
+        while (confirmadasListaV52.size > 100) confirmadasListaV52.delete(confirmadasListaV52.keys().next().value);
+    }
     function atividadeV51(item) {
+        const base = atividadeServidorV52(item);
+        const cred = validarOtimismoV52();
+        if (!cred) return base;
+        const chave = String(item.id_chat);
+        let melhor = base;
+        const tempo = x => { const t = dataUtcV47(x?.data).getTime(); return Number.isFinite(t) ? t : -Infinity; };
+        const chamada = chamadasListaV52.get(chave);
+        if (chamada && String(item.ultima_chamada_id) === String(chamada.id)) chamadasListaV52.delete(chave);
+        else if (chamada && tempo(chamada) > tempo(base)) melhor = chamada;
+        const confirmada = donoFilaV47 === cred ? confirmadasListaV52.get(chave) : null;
+        if (confirmada && tempo(confirmada) > tempo(melhor)) melhor = confirmada;
+        // Pending actions remain visibly provisional; failed sends roll back the preview.
+        for (const envio of donoFilaV47 === cred ? filaV47 : []) {
+            if (String(envio.id) !== chave || envio.falhou || envio.confirmada) continue;
+            const candidata = {texto: envio.conteudo.slice(0,160), data: new Date(envio.criado).toISOString(), pendente: true};
+            if (tempo(candidata) >= tempo(melhor)) melhor = candidata;
+        }
+        return melhor;
+    }
+    window.addEventListener('storage', validarOtimismoV52);
+    window.addEventListener('pagehide', () => { confirmadasListaV52.clear(); chamadasListaV52.clear(); });
+    window.addEventListener('ei-atividade-chamada-v52', evento => {
+        const {fase, chamada} = evento.detail || {};
+        if (!validarOtimismoV52() || chamada?.modalidade !== 'social' || !Number.isSafeInteger(Number(chamada.id_chat))) return;
+        const chave = String(chamada.id_chat);
+        if (fase === 'falhou') {
+            if (chamadasListaV52.get(chave)?.id === chamada.id_chamada) chamadasListaV52.delete(chave);
+        } else {
+            const tipo = chamada.tipo === 'video' ? 'Videochamada' : 'Chamada de voz';
+            const status = {encerrada:'encerrada', recusada:'recusada', cancelada:'cancelada', expirada:'não atendida'}[chamada.status];
+            if (!status) return;
+            chamadasListaV52.set(chave, {id:chamada.id_chamada, texto:tipo+' '+status+(fase==='pendente'?' (confirmando)':''), data:chamada.encerrada_em || chamada.criada_em});
+            while (chamadasListaV52.size > 100) chamadasListaV52.delete(chamadasListaV52.keys().next().value);
+        }
+        redesenharV52();
+        if (fase !== 'pendente') void carregarLista().catch(() => {});
+    });
+
+    function atividadeServidorV52(item) {
         const mensagem = dataUtcV47(item.ultima_mensagem_em).getTime();
         const chamada = dataUtcV47(item.ultima_chamada_em).getTime();
         if (Number.isFinite(chamada) && (!Number.isFinite(mensagem) || chamada > mensagem)) {
             const tipo = item.ultima_chamada_tipo === 'video' ? 'Videochamada' : 'Chamada de voz';
             const status = item.ultima_chamada_status;
             const sufixo = status === 'expirada' ? (item.ultima_chamada_minha ? 'não atendida' : 'perdida') :
-                status === 'recusada' ? 'recusada' : status === 'cancelada' ? 'cancelada' : '';
+                status === 'recusada' ? 'recusada' : status === 'cancelada' ? 'cancelada' : status === 'encerrada' ? 'encerrada' : '';
             return {texto: tipo + (sufixo ? ' ' + sufixo : ''), data: item.ultima_chamada_em};
         }
         return {texto: item.ultima_mensagem, data: item.ultima_mensagem_em};
@@ -1125,6 +1189,10 @@ function dataUtcV47(valor) {
         conversas.forEach(c => {
             registros.set(Number(c.id_candidato), c);
         });
+        if (atual?.id_chat && contatos.some(c => Number(c.id_candidato) === Number(atual.id_candidato))) {
+            const existente = registros.get(Number(atual.id_candidato));
+            if (!existente?.id_chat) registros.set(Number(atual.id_candidato), {...existente, ...atual});
+        }
 
         // V43.01A - CONVERSATION ORDER
 
@@ -1223,7 +1291,7 @@ function dataUtcV47(valor) {
             }
             atualizarCampo('strong', '', c.participante_nome || 'Contato');
             const atividade = atividadeV51(c);
-            atualizarCampo('small', 'mc-preview', atividade.texto || 'Iniciar conversa');
+            atualizarCampo('small', 'mc-preview', atividade.pendente ? 'Enviando: ' + atividade.texto : atividade.texto || 'Iniciar conversa');
             const hora = atualizarCampo('time', 'mc-list-time', mcHorario(atividade.data));
             if (hora.title !== (atividade.data || '')) hora.title = atividade.data || '';
 
@@ -1820,7 +1888,7 @@ function dataUtcV47(valor) {
     const confirmadasV47 = new Map();
     function limparFilaV47() {
         for (const item of [...filaV47, ...confirmadasV47.values()]) item.no?.remove();
-        filaV47 = []; donoFilaV47 = null; confirmadasV47.clear();
+        filaV47 = []; donoFilaV47 = null; confirmadasV47.clear(); confirmadasListaV52.clear();
     }
     function chaveConfirmadaV47(id, mid) { return String(id) + ':' + String(mid); }
     function recuperarBalaoV47(m) {
@@ -1868,7 +1936,7 @@ function dataUtcV47(valor) {
                 horario.append(document.createTextNode(new Date(item.criado).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) + ' '));
                 const estado = document.createElement('i'); estado.setAttribute('role','img'); horario.append(estado);
                 const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Tentar novamente';
-                retry.addEventListener('click', () => { if (donoFilaV47 !== credencialV47() || filaV47[0] !== item) return; item.falhou = false; mostrarFilaV47(); void processarFilaV47(); });
+                retry.addEventListener('click', () => { if (donoFilaV47 !== credencialV47() || filaV47[0] !== item) return; item.falhou = false; mostrarFilaV47(); redesenharV52(); void processarFilaV47(); });
                 horario.append(retry); no.append(texto,horario); item.no = no;
             }
             const no = item.no, estado = no.querySelector('i'), retry = no.querySelector('button');
@@ -1894,15 +1962,16 @@ function dataUtcV47(valor) {
                 let resultado;
                 try { resultado = await api(`/conversas/${item.id}/mensagens`, {method:'POST',body:JSON.stringify({conteudo:item.conteudo,uuid_cliente:item.uuid_cliente})}); }
                 catch (erro) {
-                    if (cred === credencialV47() && filaV47[0] === item) { item.falhou = true; mostrarFilaV47(); }
+                    if (cred === credencialV47() && filaV47[0] === item) { item.falhou = true; mostrarFilaV47(); redesenharV52(); }
                     break;
                 }
                 if (cred !== credencialV47() || filaV47[0] !== item) break;
+                confirmarListaV52(item, resultado);
                 item.confirmada = true;
                 item.mid = resultado?.id_mensagem;
                 if (Number.isSafeInteger(Number(item.mid)) && Number(item.mid) > 0)
                     confirmadasV47.set(chaveConfirmadaV47(item.id,item.mid),item);
-                mostrarFilaV47();
+                mostrarFilaV47(); redesenharV52();
                 try { if (String(atual?.id_chat) === String(item.id)) await carregarMensagens(); await carregarLista(); } catch (_) { /* confirmed await api(`/conversas/${item.id}/mensagens`, {method:'POST',body:JSON.stringify({conteudo:item.conteudo,uuid_cliente:item.uuid_cliente})}); must not be retried because refresh failed */ }
                 if (cred !== credencialV47() || filaV47[0] !== item) break;
                 filaV47.shift(); mostrarFilaV47();
@@ -1918,7 +1987,7 @@ function dataUtcV47(valor) {
         if (!donoFilaV47 || filaV47.length >= 20 || confirmadasV47.size >= 100) return false;
         filaV47.push({id,conteudo,uuid_cliente:crypto.randomUUID(),falhou:false,criado:Date.now()});
         campo.value = '';
-        mostrarFilaV47(true); void processarFilaV47(); return true;
+        mostrarFilaV47(true); redesenharV52(); void processarFilaV47(); return true;
     }
     window.addEventListener('storage', () => { if (donoFilaV47 !== credencialV47()) limparFilaV47(); });
     window.addEventListener('pagehide', limparFilaV47);
