@@ -399,6 +399,7 @@ async function abrirPerfil(id) {
 
 async function carregarPrivacidade() {
   const botao = $("profileVisibility");
+  if (!botao || botao.closest("[hidden]")) return;
 
   try {
     const resultado = await api(
@@ -418,6 +419,7 @@ async function carregarPrivacidade() {
 
 async function alterarPrivacidade() {
   const botao = $("profileVisibility");
+  if (!botao || botao.closest("[hidden]")) return;
   const publico = true;
 
   botao.disabled = true;
@@ -482,7 +484,8 @@ $("profileDialog").addEventListener("click", e => {
     $("profileDialog").close();
 });
 
-$("profileVisibility").onclick = alterarPrivacidade;
+if ($("profileVisibility") && !$("profileVisibility").closest("[hidden]"))
+  $("profileVisibility").onclick = alterarPrivacidade;
 
 carregarPrivacidade();
 pesquisar();

@@ -1490,7 +1490,7 @@
             sessao = token();
         }
 
-        if (painel.hidden) return;
+        if (painel.hidden || !painel.closest('#section-chat')?.classList.contains('active') || document.hidden) return;
 
         const contatos = painel.querySelectorAll(
             '.sc-contact[data-mc-social-id]'
@@ -2867,7 +2867,11 @@
                 }
             );
 
-            if (!resposta.ok) return;
+            if (!resposta.ok) {
+                // Negative cache: missing photos do not need repeated polling.
+                registro.expira = Date.now() + (resposta.status === 404 ? 600000 : 60000);
+                return;
+            }
 
             const blob = await resposta.blob();
 
@@ -2903,6 +2907,8 @@
             suspenso ||
             !sessao ||
             document.visibilityState !== 'visible' ||
+            !secao.classList.contains('active') ||
+            painel.hidden ||
             !painel.getClientRects().length
         ) return;
 

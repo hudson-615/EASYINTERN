@@ -40,6 +40,15 @@
 
             this.alterandoCamera = false;
 
+            // V44.01 - MEDIA STATE
+
+            this.canalMidia = null;
+            this.cameraRemotaInformada = null;
+
+            this.addEventListener('local', () => {
+                this.publicarEstadoMidia();
+            });
+
             this.timer = null;
 
             this.limiteConexao = null;
@@ -385,6 +394,60 @@
             );
         }
 
+        publicarEstadoMidia() {
+            if (this.canalMidia?.readyState !== 'open')
+                return;
+
+            try {
+                this.canalMidia.send(JSON.stringify({
+                    tipo: 'camera',
+                    ativa: this.cameraLocalAtiva()
+                }));
+            } catch (_) {}
+        }
+
+        configurarCanalMidia(canal, pc, geracao) {
+            if (
+                canal.label !== 'easyintern-media' ||
+                this.pc !== pc ||
+                this.geracao !== geracao
+            ) {
+                canal.close();
+                return;
+            }
+
+            this.canalMidia = canal;
+
+            canal.onopen = () => {
+                if (this.pc === pc &&
+                    this.geracao === geracao)
+                    this.publicarEstadoMidia();
+            };
+
+            canal.onmessage = evento => {
+                if (
+                    this.pc !== pc ||
+                    this.geracao !== geracao
+                ) return;
+
+                try {
+                    const dados = JSON.parse(evento.data);
+
+                    if (
+                        dados.tipo !== 'camera' ||
+                        typeof dados.ativa !== 'boolean'
+                    ) return;
+
+                    this.cameraRemotaInformada = dados.ativa;
+                    this.emitir('midia');
+
+                } catch (_) {}
+            };
+
+            if (canal.readyState === 'open')
+                this.publicarEstadoMidia();
+        }
+
         async prepararConexao() {
             if (
                 this.pc ||
@@ -413,6 +476,33 @@
             });
 
             this.pc = pc;
+            this.cameraRemotaInformada = null;
+
+            pc.ondatachannel = evento => {
+                this.configurarCanalMidia(
+                    evento.channel, pc, geracao
+                );
+            };
+
+            if (this.chamada.minha) {
+                this.configurarCanalMidia(
+                    pc.createDataChannel('easyintern-media'),
+                    pc,
+                    geracao
+                );
+            }
+
+            this.local.getVideoTracks().forEach(track => {
+                track.addEventListener('ended', () => {
+                    if (
+                        this.pc === pc &&
+                        this.geracao === geracao
+                    ) {
+                        this.publicarEstadoMidia();
+                        this.emitir('midia');
+                    }
+                });
+            });
 
             // V25.7 - CONNECTION HARDENING
 
@@ -636,6 +726,15 @@
                 if (canalVideo)
                     canalVideo.direction = 'sendrecv';
 
+                const canalAudio = pc.getTransceivers()
+                    .find(t =>
+                        t.receiver.track.kind === 'audio' &&
+                        !t.stopped
+                    );
+
+                if (canalAudio)
+                    canalAudio.direction = 'sendrecv';
+
                 const answer = await pc.createAnswer();
 
                 if (geracao !== this.geracao)
@@ -818,6 +917,9 @@
         }
 
         cameraRemotaAtiva() {
+            if (this.cameraRemotaInformada === false)
+                return false;
+
             return Boolean(
                 this.remoto?.getVideoTracks().some(t =>
                     t.readyState === 'live' && !t.muted
@@ -909,7 +1011,8 @@
                                         height: {
                                             ideal: 480
                                         },
-                                        facingMode: 'user'
+                                        facingMode:
+                                            this.ladoCamera || 'user'
                                     }
                                 });
 
@@ -944,8 +1047,10 @@
                         novaTrack.addEventListener(
                             'ended',
                             () => {
-                                if (contextoValido())
+                                if (contextoValido()) {
+                                    this.publicarEstadoMidia();
                                     this.emitir('midia');
+                                }
                             }
                         );
 
@@ -959,6 +1064,7 @@
                     stream: fluxoLocal
                 });
 
+                this.publicarEstadoMidia();
                 this.emitir('midia');
 
             } finally {
@@ -966,6 +1072,170 @@
 
                 if (geracao === this.geracao)
                     this.alterandoCamera = false;
+            }
+        }
+
+        // V44.07 - SWITCH CAMERA
+
+        async alternarCamera() {
+            const pc = this.pc;
+            const chamada = this.chamada;
+            const fluxo = this.local;
+            const geracao = this.geracao;
+
+            if (
+                this.alterandoCamera ||
+                chamada?.tipo !== 'video' ||
+                chamada.status !== 'aceita' ||
+                pc?.connectionState !== 'connected' ||
+                !this.cameraLocalAtiva()
+            ) return;
+
+            const anterior = fluxo.getVideoTracks()
+                .find(t => t.readyState === 'live' && t.enabled);
+
+            const canal = pc.getTransceivers().find(t =>
+                t.sender.track === anterior &&
+                !t.stopped
+            );
+
+            if (!anterior || !canal)
+                throw new Error('Camera indisponivel.');
+
+            const configuracao = anterior.getSettings();
+
+            const ladoAnterior = configuracao.facingMode ||
+                this.ladoCamera || 'user';
+
+            const destino = ladoAnterior === 'environment'
+                ? 'user' : 'environment';
+
+            const valido = () =>
+                this.pc === pc &&
+                this.geracao === geracao &&
+                this.local === fluxo &&
+                this.chamada?.id_chamada === chamada.id_chamada &&
+                this.chamada?.status === 'aceita' &&
+                pc.connectionState === 'connected' &&
+                this.credencial === token();
+
+            const capturar = async lado => {
+                const stream = await navigator.mediaDevices
+                    .getUserMedia({
+                        audio: false,
+                        video: {
+                            facingMode: { exact: lado },
+                            width: { ideal: 640 },
+                            height: { ideal: 480 }
+                        }
+                    });
+
+                const track = stream.getVideoTracks()[0];
+
+                stream.getTracks()
+                    .filter(t => t !== track)
+                    .forEach(t => t.stop());
+
+                if (!track)
+                    throw new Error('Camera indisponivel.');
+
+                return track;
+            };
+
+            this.alterandoCamera = true;
+
+            let nova = null;
+            let liberouAnterior = false;
+
+            try {
+                try {
+                    nova = await capturar(destino);
+                } catch (erro) {
+                    if (!valido()) return;
+
+                    if (![
+                        'NotReadableError',
+                        'AbortError'
+                    ].includes(erro.name)) throw erro;
+
+                    // Alguns celulares nao permitem
+                    // duas cameras abertas simultaneamente.
+
+                    anterior.stop();
+                    liberouAnterior = true;
+
+                    nova = await capturar(destino);
+                }
+
+                if (!valido()) return;
+
+                await canal.sender.replaceTrack(nova);
+
+                if (!valido()) return;
+
+                fluxo.removeTrack(anterior);
+                anterior.stop();
+
+                fluxo.addTrack(nova);
+
+                this.ladoCamera = destino;
+
+                nova.addEventListener('ended', () => {
+                    if (valido()) {
+                        this.publicarEstadoMidia();
+                        this.emitir('midia');
+                    }
+                });
+
+                nova = null;
+
+            } catch (erro) {
+                nova?.stop();
+                nova = null;
+
+                if (valido() && liberouAnterior) {
+                    try {
+                        nova = await capturar(ladoAnterior);
+
+                        if (!valido()) return;
+
+                        await canal.sender.replaceTrack(nova);
+
+                        if (!valido()) return;
+
+                        fluxo.removeTrack(anterior);
+                        fluxo.addTrack(nova);
+
+                        nova = null;
+
+                    } catch (_) {
+                        if (valido()) {
+                            await canal.sender
+                                .replaceTrack(null)
+                                .catch(() => {});
+
+                            fluxo.removeTrack(anterior);
+                        }
+                    }
+                }
+
+                throw new Error(
+                    'Nao foi possivel alternar a camera.'
+                );
+
+            } finally {
+                nova?.stop();
+
+                if (this.geracao === geracao) {
+                    this.alterandoCamera = false;
+
+                    this.emitir('local', {
+                        stream: fluxo
+                    });
+
+                    this.publicarEstadoMidia();
+                    this.emitir('midia');
+                }
             }
         }
 
@@ -979,6 +1249,16 @@
 
         limpar() {
             this.geracao++;
+            this.ladoCamera = 'user';
+
+            if (this.canalMidia) {
+                this.canalMidia.onopen = null;
+                this.canalMidia.onmessage = null;
+                this.canalMidia.close();
+            }
+
+            this.canalMidia = null;
+            this.cameraRemotaInformada = null;
             this.alterandoCamera = false;
 
             clearTimeout(this.limiteConexao);

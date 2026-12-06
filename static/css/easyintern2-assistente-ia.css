@@ -391,3 +391,228 @@ html body #ei-ai-launch.mc-sinho-dragging {
         flex-basis: 80px;
     }
 }
+
+
+/* V44.04 - SINHO COMPACT */
+
+html body #ei-ai-panel {
+    width: min(420px, calc(100vw - 24px));
+    height: min(560px, calc(100dvh - 125px));
+    border-radius: 20px;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+/* Cabecalho */
+
+html body #ei-ai-panel header {
+    padding: 6px 14px 0 8px !important;
+    gap: 10px;
+    min-height: 76px;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+html body #ei-ai-panel header .eazy-avatar {
+    width: 76px !important;
+    height: 76px !important;
+    flex: 0 0 76px;
+    object-fit: contain !important;
+    align-self: flex-end;
+}
+
+html body #ei-ai-panel header h2 {
+    font-size: 21px;
+    line-height: 1.2;
+    margin: 0 0 4px;
+}
+
+html body #ei-ai-panel header small {
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+html body #ei-ai-panel header > div {
+    flex: 1;
+    min-width: 0;
+}
+
+html body #ei-ai-panel #ei-ai-close {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+}
+
+/* Historico e mensagem inicial */
+
+html body #ei-ai-panel #ei-ai-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+}
+
+html body #ei-ai-panel #ei-ai-log {
+    flex: 0 0 auto;
+    min-height: 0;
+    padding: 14px 14px 8px;
+    gap: 10px;
+}
+
+html body #ei-ai-panel #ei-ai-log p {
+    font-size: .875rem;
+    line-height: 1.5;
+    padding: 10px 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+html body #ei-ai-panel
+#ei-ai-log p:not([data-role="user"]) {
+    margin-left: 36px;
+    max-width: calc(100% - 36px);
+    border-radius: 4px 14px 14px 14px;
+}
+
+html body #ei-ai-panel
+#ei-ai-log p:not([data-role="user"])::before {
+    left: -36px;
+    width: 30px;
+    height: 30px;
+    background-image:
+        url('/static/img/sinho-avatar-original.webp');
+    background-size: cover;
+    border-radius: 50%;
+}
+
+/* Sugestoes */
+
+html body #ei-ai-panel #ei-ai-suggestions {
+    flex: none;
+    padding: 4px 14px 12px;
+    gap: 6px;
+}
+
+html body #ei-ai-panel #ei-ai-suggestions::before {
+    font-size: .8rem;
+    margin-bottom: 2px;
+}
+
+html body #ei-ai-panel #ei-ai-suggestions button {
+    min-height: 44px;
+    padding: 7px 11px;
+    font-size: .8125rem;
+    gap: 9px;
+    border-radius: 11px;
+}
+
+html body #ei-ai-scroll:has(
+    #ei-ai-log p[data-role="user"]
+) #ei-ai-suggestions {
+    display: none;
+}
+
+/* Campo de digitacao */
+
+html body #ei-ai-panel #ei-ai-form {
+    flex: none;
+    padding: 10px 14px 0;
+    margin: 0;
+}
+
+html body #ei-ai-panel #ei-ai-form label {
+    margin-bottom: 5px;
+}
+
+html body #ei-ai-panel #ei-ai-form > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+html body #ei-ai-panel #ei-ai-input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 13px;
+    border-radius: 14px;
+    box-sizing: border-box;
+    font-size: 1rem;
+}
+
+html body #ei-ai-panel #ei-ai-send {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+}
+
+html body #ei-ai-panel #ei-ai-status {
+    flex: none;
+    padding: 7px 14px 10px;
+    line-height: 1.4;
+    font-size: .75rem;
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
+    html body #ei-ai-panel {
+        left: auto;
+        right: 12px;
+        bottom: calc(
+            78px + env(safe-area-inset-bottom, 0px)
+        ) !important;
+        width: calc(100vw - 24px);
+        height: min(
+            540px,
+            calc(
+                100dvh - 100px -
+                env(safe-area-inset-bottom, 0px)
+            )
+        );
+        border-radius: 18px;
+    }
+
+    html body #ei-ai-panel header {
+        min-height: 62px;
+        gap: 8px;
+    }
+
+    html body #ei-ai-panel header .eazy-avatar {
+        width: 62px !important;
+        height: 62px !important;
+        flex-basis: 62px;
+    }
+
+    html body #ei-ai-panel header h2 {
+        font-size: 19px;
+    }
+}
+
+@media (max-height: 580px) {
+    html body #ei-ai-panel header {
+        min-height: 52px;
+    }
+
+    html body #ei-ai-panel header .eazy-avatar {
+        width: 52px !important;
+        height: 52px !important;
+        flex-basis: 52px;
+    }
+
+    html body #ei-ai-panel #ei-ai-log {
+        padding-top: 8px;
+    }
+}
+
+#ei-ai-panel[hidden],
+#ei-ai-launch[hidden] {
+    display: none !important;
+}
+
+/* V44.04 - SINHO COMPACT FIM */

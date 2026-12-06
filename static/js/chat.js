@@ -423,6 +423,9 @@
             bloco.dataset.mcMessageId =
                 String(mensagem.id_mensagem);
 
+            bloco.dataset.mcTimestamp =
+                String(mensagem.enviada_em || '');
+
             texto.textContent = mensagem.conteudo || "";
 
             const data = new Date(mensagem.enviada_em);
