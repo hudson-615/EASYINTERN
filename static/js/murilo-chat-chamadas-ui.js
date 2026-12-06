@@ -1212,7 +1212,7 @@
         volume.gain.setValueAtTime(0, inicio);
 
         volume.gain.linearRampToValueAtTime(
-            0.08125, inicio + 0.025
+            0.13, inicio + 0.025
         );
 
         volume.gain.exponentialRampToValueAtTime(
@@ -1321,6 +1321,7 @@
     });
 
     function atualizar(chamada) {
+        if (motor.enviandoAcao) return;
         sincronizarToque(chamada);
 
         if (!chamada) return;
@@ -1738,6 +1739,10 @@
         evento.preventDefault();
     });
 
+    motor.addEventListener('atividade-v52', evento => {
+        if (evento.detail.fase === 'pendente') limpar();
+        if (evento.detail.fase === 'falhou') window.alert('Chamada desligada neste dispositivo, mas o servidor ainda não confirmou o encerramento. Confira o histórico.');
+    });
     motor.addEventListener(
         'estado',
         evento => atualizar(evento.detail)

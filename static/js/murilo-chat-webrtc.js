@@ -59,6 +59,9 @@
         }
 
         emitir(evento, detalhe = {}) {
+            if (evento === 'atividade-v52' && this.credencial && this.credencial === token()) {
+                window.dispatchEvent(new CustomEvent('ei-atividade-chamada-v52', {detail:detalhe}));
+            }
             this.dispatchEvent(
                 new CustomEvent(evento, {
                     detail: detalhe
@@ -329,7 +332,11 @@
 
             const id = this.chamada.id_chamada;
             const geracao = this.geracao;
-
+            const cred = this.credencial || token();
+            const anterior = {...this.chamada};
+            const final = {encerrar:'encerrada', cancelar:'cancelada', recusar:'recusada'}[acao];
+            const previa = {...anterior, status:final, encerrada_em:new Date().toISOString(), v52Pendente:true};
+            this.emitir('atividade-v52', {fase:'pendente', chamada:previa});
             try {
                 const resultado = await this.api(
                     '/' + id,
@@ -340,6 +347,7 @@
                 if (geracao !== this.geracao)
                     return;
 
+                this.emitir('atividade-v52', {fase:'confirmada', chamada:{...previa, status:resultado.status, v52Pendente:false}});
                 this.emitir('estado', {
                     ...this.chamada,
                     status: resultado.status
@@ -347,12 +355,18 @@
 
                 this.limpar();
 
+            } catch (erro) {
+                if (cred === token() && geracao === this.geracao) {
+                    this.emitir('atividade-v52', {fase:'falhou', chamada:previa});
+                }
+                throw erro;
             } finally {
                 this.enviandoAcao = false;
             }
         }
 
         async encerrar() {
+            if (this.enviandoAcao) return;
             if (!this.chamada) {
                 this.limpar();
                 return;
@@ -767,7 +781,7 @@
         }
 
         async sincronizar() {
-            if (this.processando || this.preparando)
+            if (this.processando || this.preparando || this.enviandoAcao)
                 return;
 
             if (
@@ -837,7 +851,7 @@
 
                 const atual = await this.api('/' + id);
 
-                if (geracao !== this.geracao)
+                if (geracao !== this.geracao || this.enviandoAcao)
                     return;
 
                 this.chamada = atual;
@@ -845,6 +859,7 @@
                 this.emitir('estado', atual);
 
                 if (ESTADOS_FINAIS.has(atual.status)) {
+                    this.emitir('atividade-v52', {fase:'confirmada', chamada:atual});
                     this.limpar();
                     return;
                 }
