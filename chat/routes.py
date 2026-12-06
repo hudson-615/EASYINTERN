@@ -103,6 +103,15 @@ def listar_conversas(
                 AND ue.ativo = 1
                 AND ue.deletado_em IS NULL
 
+            LEFT JOIN chat_chamadas atividade_chamada
+              ON atividade_chamada.id_chamada = (
+                SELECT ach.id_chamada FROM chat_chamadas ach
+                WHERE ach.modalidade = 'empresa' AND ach.id_chat = ch.id_chat
+                  AND ach.status IN ('expirada', 'recusada', 'cancelada', 'encerrada')
+                  AND ((ach.id_usuario_origem = p.id_usuario AND ach.id_usuario_destino = CASE WHEN p.id_usuario = c.id_usuario THEN e.id_usuario ELSE c.id_usuario END)
+                    OR (ach.id_usuario_destino = p.id_usuario AND ach.id_usuario_origem = CASE WHEN p.id_usuario = c.id_usuario THEN e.id_usuario ELSE c.id_usuario END))
+                ORDER BY ach.criada_em DESC, ach.id_chamada DESC LIMIT 1
+              )
             LEFT JOIN chat_presenca cp
                 ON cp.id_usuario = CASE
                     WHEN c.id_usuario = p.id_usuario
@@ -159,6 +168,10 @@ def listar_conversas(
                     ORDER BY m.id_mensagem DESC
                     LIMIT 1
                 ) AS ultima_mensagem_em,
+                atividade_chamada.criada_em AS ultima_chamada_em,
+                atividade_chamada.tipo AS ultima_chamada_tipo,
+                atividade_chamada.status AS ultima_chamada_status,
+                (atividade_chamada.id_usuario_origem = p.id_usuario) AS ultima_chamada_minha,
                 (
                     SELECT COUNT(*)
                     FROM mensagens m
@@ -190,14 +203,14 @@ def listar_conversas(
                     ELSE 'offline'
                 END AS presenca
         ''' + base_sql + '''
-            ORDER BY COALESCE(
+            ORDER BY GREATEST(COALESCE(
                 (
                     SELECT MAX(m.enviada_em)
                     FROM mensagens m
                     WHERE m.id_chat = ch.id_chat
                 ),
                 ch.criado_em
-            ) DESC, ch.id_chat DESC
+            ), COALESCE(atividade_chamada.criada_em, ch.criado_em)) DESC, ch.id_chat DESC
             LIMIT %s OFFSET %s
         ''', (
             *parametros,
