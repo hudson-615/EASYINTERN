@@ -22,23 +22,30 @@
     }
   </style>
 
-  <!-- EI2-TEMA-ANTES-DO-PAINT -->
+  <!-- EI2-TEMA-ANTES-DO-PAINT / V47 -->
   <script>
     (() => {
+      let tema = 'light';
       try {
+        const publico = localStorage.getItem('easyintern_auth_theme');
+        if (publico === 'dark' || publico === 'light') tema = publico;
         const token = localStorage.getItem('easyintern_token') || localStorage.getItem('ag_token');
-        if (!token) return;
-        // O JWT aqui serve somente como dica visual; a autenticacao continua no servidor.
-        const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-        const id = Number(JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='))).sub);
-        if (!Number.isSafeInteger(id) || id <= 0) return;
-        const tema = localStorage.getItem(`easyintern-dashboard-theme_usuario_${id}`);
-        if (tema === 'dark') document.documentElement.dataset.ei2InitialTheme = 'dark';
+        if (token) {
+          // JWT apenas como dica visual; autenticacao continua no servidor.
+          const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+          const id = Number(JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='))).sub);
+          if (Number.isSafeInteger(id) && id > 0) {
+            const salvo = localStorage.getItem(`easyintern-dashboard-theme_usuario_${id}`);
+            if (salvo === 'dark' || salvo === 'light') tema = salvo;
+          }
+        }
       } catch (_) {}
+      document.documentElement.dataset.ei2InitialTheme = tema;
     })();
   </script>
   <style>
     html[data-ei2-initial-theme="dark"] { background-color: #11111d; color-scheme: dark; }
+    html[data-ei2-initial-theme="light"] { background-color: #edeef2; color-scheme: light; }
   </style>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -158,12 +165,26 @@
 <link rel="stylesheet" href="/static/css/marco-refinamento-visual.css?v=20261205-profile-v26">
 <link rel="stylesheet" href="/static/css/gabriel-layout-final.css?v=20261205-logout-mobile">
 <link rel="stylesheet" href="/static/css/murilo-candidaturas.css?v=4">
-<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261205-v43-01f">
+<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261206-v47-fix10">
 <link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=20261206-v44-11a">
 <link rel="stylesheet" href="/static/css/sinho-final.css?v=3">
 <link rel="stylesheet" href="/static/css/sinho-experiencia.css?v=acabamento-02">
 <link rel="stylesheet" href="/static/css/murilo-v44-responsive.css?v=20261206-1">
 <link rel="stylesheet" href="/static/css/murilo-v45-acabamento.css?v=20261206-45">
+
+  <!-- V47.7: evitar transicoes do tema durante inicializacao. -->
+  <style>html[data-v47-starting] *, html[data-v47-starting] *::before, html[data-v47-starting] *::after { transition-duration: 0s !important; transition-delay: 0s !important; }</style>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      root.setAttribute('data-v47-starting', '');
+      const liberar = () => root.removeAttribute('data-v47-starting');
+      const pronto = () => requestAnimationFrame(() => requestAnimationFrame(liberar));
+      document.addEventListener('DOMContentLoaded', pronto, {once: true});
+      window.addEventListener('pageshow', pronto, {once: true});
+      setTimeout(liberar, 2000);
+    })();
+  </script>
 </head>
 
 <body class="dash-body" data-panel="candidato">
@@ -2050,10 +2071,10 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script type="module" src="https://esm.sh/number-flow"></script>
-  <script src="/static/js/dashboard.js?v=20261205-sinho2"></script>
+  <script src="/static/js/dashboard.js?v=20261206-v47-visual1"></script>
   <script src="/static/js/perfil-formacoes-habilidades.js?v=20261205-education-v22"></script>
   <script defer src="/static/js/curriculo-perfil.js?v=20261202-bug019"></script>
-  <script defer src="/static/js/chat.js?v=20261206-v46-03"></script>
+  <script defer src="/static/js/chat.js?v=20261206-v47-fix10"></script>
 
 
 
@@ -2106,7 +2127,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 <script defer src="/static/js/conexoes-integradas.js?v=20261206-v44-12"></script>
 <script defer src="/static/js/easyintern2-portfolio.js?v=20261205-final-v13"></script>
-<script defer src="/static/js/easyintern2-mensagens.js?v=20261206-v46-03"></script>
+<script defer src="/static/js/easyintern2-mensagens.js?v=20261206-v47-fix10"></script>
 
 <!-- EI2-FINAL-METRICS-SYNC -->
 <script>
@@ -2159,7 +2180,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script defer src="/static/js/easyintern2-configuracoes.js?v=20261202-gabriel-final5"></script>
 <script src="/static/js/easyintern2-alertas.js?v=1"></script>
-<script src="/static/js/perfil-imagens.js" defer></script>
+<script src="/static/js/perfil-imagens.js?v=20261206-v47-visual1" defer></script>
 <!-- EI2-ASSISTENTE-IA -->
 <aside id="ei-ai-panel" aria-labelledby="ei-ai-title" hidden>
   <header><img class="eazy-avatar" src="/static/img/sinho-avatar-original.webp" alt="" width="64" height="64"><div><h2 id="ei-ai-title">Sinho</h2><small>Mascote e IA do EasyIntern</small></div><button type="button" id="ei-ai-close" aria-label="Recolher assistente">−</button></header>
@@ -2170,10 +2191,10 @@ document.addEventListener('DOMContentLoaded', () => {
 </aside>
 <button type="button" id="ei-ai-launch" aria-label="Abrir Sinho, assistente de carreira" aria-controls="ei-ai-panel" aria-expanded="false"><img class="eazy-avatar" src="/static/img/sinho-avatar-original.webp" alt="" width="64" height="64"></button>
 <script src="/static/js/easyintern2-assistente-ia.js?v=404" defer></script>
-<script src="/static/js/murilo-chat-redesign.js?v=20261206-v46-02"></script>
+<script src="/static/js/murilo-chat-redesign.js?v=20261206-v47-fix10"></script>
 <script src="/static/js/murilo-chat-webrtc.js?v=20261206-v44-11a"></script>
-<script src="/static/js/murilo-chat-chamadas-ui.js?v=20261206-v44-11a"></script>
-<script defer src="/static/js/murilo-chat-historico.js?v=20261206-v46-01"></script>
+<script src="/static/js/murilo-chat-chamadas-ui.js?v=20261206-v47-lote4"></script>
+<script defer src="/static/js/murilo-chat-historico.js?v=20261206-v47-horarios"></script>
 <script src="/static/js/sinho-experiencia.js?v=20261205-1" defer></script>
 <script defer src="/static/js/murilo-v44-responsive.js?v=20261206-1"></script>
 </body>

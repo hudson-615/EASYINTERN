@@ -24,11 +24,15 @@
         return el;
     }
 
-    function data(valor) {
-        return new Date(
-            String(valor || '').replace(' ', 'T')
-        );
+    function dataUtcV47(valor) {
+        if (typeof valor !== "string") return new Date(NaN);
+        const texto = valor.trim().replace(" ", "T");
+        // MySQL returns UTC wall-clock values without an offset in production.
+        const semFuso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(texto);
+        return new Date(semFuso ? texto + "Z" : texto);
     }
+
+    function data(valor) { return dataUtcV47(valor); }
 
     function duracao(segundos) {
         const total = Math.max(0, Number(segundos) || 0);
