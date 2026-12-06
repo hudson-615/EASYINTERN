@@ -1,0 +1,107 @@
+/* V44.12 / V44.13 - responsive finish, scoped to production screens */
+/* Preserve privacy state; remove only the obsolete control. */
+#section-pessoas .privacy-toolbar, body .main > .privacy-toolbar {display:none!important;}
+/* Social conversation states must win over the shared business-list rules. */
+#section-chat#section-chat#section-chat#section-chat #em-network-panel .sc-list > button.sc-contact[aria-pressed="true"] {
+ background:var(--mc-selected)!important; box-shadow:inset 3px 0 0 var(--mc-primary),inset 0 0 0 1px var(--mc-primary)!important; color:var(--mc-text)!important;
+}
+@media(any-hover:hover) {
+ #section-chat#section-chat#section-chat#section-chat #em-network-panel .sc-list > button.sc-contact[aria-pressed="false"]:not(:disabled):hover {
+  background:color-mix(in srgb,var(--mc-primary) 12%,var(--mc-surface))!important; box-shadow:inset 0 0 0 1px var(--mc-primary)!important; cursor:pointer; filter:none!important;
+ }
+}
+#section-chat#section-chat #em-network-panel .sc-list > button.sc-contact:focus-visible {outline:2px solid var(--mc-primary)!important;outline-offset:-2px!important;}
+@media(max-width:760px){
+ /* Landing: compact header and sections; preserve all copy and links. */
+ html:has(.landing-header){scroll-padding-top:100px;}
+ .landing-header .landing-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-height:0;padding-block:6px;}
+ .landing-header .landing-brand{font-size:17px;gap:5px;}
+ .landing-header .landing-brand img{width:26px;height:26px;}
+ .landing-header .landing-actions{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);width:100%;gap:6px;}
+ .landing-header :is(#landing-theme,.landing-login,.ei-button){min-height:44px; padding:6px 8px; font-size:13px;}
+ html body .landing-hero.sx-landing{padding:20px 0!important;min-height:0!important;}
+ html body .sx-landing .hero-grid{width:calc(100% - 28px);gap:12px;}
+ html body .sx-landing .hero-eyebrow{font-size:13px;padding:6px 10px;}
+ html body .sx-landing .hero-content h1{font-size:clamp(28px,8vw,38px)!important;line-height:1.12;letter-spacing:-.035em;margin:16px 0 12px!important;overflow-wrap:anywhere;}
+ html body .sx-landing .hero-content>p{font-size:15px;line-height:1.45;margin:0 0 16px!important;}
+ html body .sx-landing .hero-actions{gap:8px;}
+ html body .sx-landing .hero-actions a{min-height:44px;padding:9px 12px;font-size:14px;flex:1 1 100%;}
+ html body .sx-landing .sx-benefits{gap:8px;margin-top:16px;}
+ .sx-landing .sx-benefit{gap:9px;min-height:0;}
+ .sx-landing .sx-benefit>i{width:36px;height:36px;flex-shrink:0;}
+ html body .sx-landing .sx-landing-visual{gap:8px;}
+ html body .sx-landing .sx-landing-visual .sx-mascot{height:auto!important;width:auto!important;max-width:100%!important;max-height:235px!important;object-fit:contain;}
+ .landing-resources,.landing-audiences,.landing-cta{padding:24px 0!important;}
+ .landing-resources .section-heading{margin-bottom:18px;}
+ .landing-resources .section-heading h2,.landing-cta h2{font-size:clamp(23px,6vw,30px);line-height:1.2;margin:10px 0;}
+ .landing-resources .section-heading p,.landing-cta p{line-height:1.45;font-size:15px;margin:10px 0 16px;}
+ .landing-resources .resource-grid,.landing-audiences .audience-grid{gap:10px;}
+ .landing-resources .resource-card{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;gap:5px 10px;padding:14px!important;height:auto;min-height:0;}
+ .landing-resources .resource-card>i{grid-row:1 / span 2;width:40px;height:40px;font-size:20px;}
+ .landing-resources .resource-card h3{margin:0!important;font-size:16px;}
+ .landing-resources .resource-card p{grid-column:2;margin:0!important;font-size:13px;line-height:1.45;}
+ .landing-audiences .audience-card{padding:16px!important;gap:8px;min-height:0;}
+ .landing-audiences .audience-card h2{margin:0;font-size:22px;}
+ .landing-audiences .audience-card p{margin:0 0 8px;line-height:1.45;font-size:15px;}
+ .landing-audiences .audience-card>i{width:44px;height:44px;}
+ .landing-audiences .ei-button,.landing-cta .ei-button{min-height:44px;max-width:100%;white-space:normal;}
+ .landing-footer{padding:18px 0!important;}
+ .landing-footer .footer-grid{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+ .landing-footer p{margin:0;line-height:1.5;}
+ /* Candidate overview */
+ html body #section-overview .ei2-home-heading.sx-dashboard{min-height:0!important;padding:14px!important;gap:10px!important;margin-bottom:8px!important;border-radius:16px;}
+ html body #section-overview .sx-dashboard #ei2-home-greeting{font-size:clamp(23px,6.2vw,32px)!important;margin-bottom:6px!important;overflow-wrap:anywhere;}
+ #section-overview .sx-dashboard #ei2-home-date{margin-bottom:7px;}
+ #section-overview .sx-dashboard #sx-dash-description{font-size:15px;line-height:1.4;margin:0 0 12px;}
+ #section-overview .sx-dash-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+ #section-overview .sx-dash-actions button{min-width:0;min-height:44px;padding:8px 6px;font-size:13px;white-space:normal;}
+ #section-overview .sx-dash-visual{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px;}
+ #section-overview .sx-dash-mascot-frame{height:124px;align-items:center;}
+ #section-overview .sx-dash-mascot-frame .sx-mascot{width:auto!important;height:124px!important;max-width:100%;object-fit:contain;}
+ #section-overview .sx-dash-visual .sx-bubble{padding:9px;font-size:12px;line-height:1.35;border-radius:12px;}
+ #section-overview .sx-dash-visual .sx-bubble-content{gap:5px;}
+ html body #section-overview .ei2-final-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0 0 10px!important;}
+ html body #section-overview .ei2-final-metric:first-child{grid-column:1/-1;}
+ html body #section-overview .ei2-final-metric{min-height:64px!important;padding:10px!important;gap:4px;}
+ #section-overview .ei2-final-metric strong{font-size:22px;}
+ #section-overview .ei2-final-metric span{font-size:12px;overflow-wrap:anywhere;}
+ html body #section-overview #top-vagas-list .ei2-recommended-job{display:grid!important;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px!important;align-items:center;}
+ #section-overview #top-vagas-list .ei2-job-company{width:40px!important;height:40px!important;grid-row:1;}
+ #section-overview #top-vagas-list .ei2-job-info{grid-column:2/-1;min-width:0;overflow-wrap:anywhere;}
+ #section-overview #top-vagas-list .ei2-job-match{grid-column:1/3;max-width:100%;white-space:normal!important;margin:0!important;font-size:12px;}
+ #section-overview #top-vagas-list .ei2-job-details-btn{grid-column:3;min-width:0;min-height:44px;white-space:normal;}
+ /* Connections, integrated and standalone. */
+ html body #section-pessoas{padding-inline:12px!important;min-width:0;}
+ html body #section-pessoas .ei2-people-heading{margin:0 0 8px!important;}
+ #section-pessoas .ei2-embedded .discover{padding-inline:0!important;}
+ #section-pessoas .ei2-embedded .ei2-social-navigation,.ei2-embedded .ei2-social-navigation{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;}
+ .ei2-social-navigation button{white-space:normal!important;min-width:0;min-height:44px;overflow-wrap:anywhere;}
+ #section-pessoas .ei2-people-filters,.main .ei2-people-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+ .ei2-people-filters strong{grid-column:1/-1;}
+ .ei2-people-filters :is(select,button){min-width:0!important;max-width:100%;width:100%;min-height:44px;}
+ #section-pessoas .ei2-embedded #peopleGrid{grid-template-columns:minmax(0,1fr)!important;gap:10px;}
+ #section-pessoas .ei2-embedded #peopleGrid .ei2-social-person{padding:0 12px 12px!important;gap:8px;}
+ #section-pessoas .ei2-social-cover{height:76px;margin-inline:-12px;}
+ #section-pessoas .ei2-social-person .person-head{margin-top:-36px!important;gap:6px;}
+ #section-pessoas .ei2-social-person .avatar{width:64px!important;height:64px!important;flex-basis:64px!important;font-size:20px!important;}
+ #section-pessoas .ei2-social-person .actions{padding-top:9px;gap:6px!important;}
+ #section-pessoas .ei2-social-person .actions button{min-height:44px;white-space:normal;}
+ /* Chat: remove inherited 500–650px panel floors and reserve widget space once. */
+ html body #section-chat#section-chat.active{gap:10px!important;padding:10px 10px calc(64px + env(safe-area-inset-bottom,0px))!important;}
+ #section-chat#section-chat :is(#em-network-panel,#em-recruiter-panel):not([hidden]){min-height:0!important;height:auto!important;grid-template-rows:auto!important;align-items:start!important;gap:0!important;}
+ #section-chat#section-chat [data-mc-mobile-screen="list"] :is(.ei-chat-sidebar,.em-sidebar){min-height:0!important;height:auto!important;max-height:none!important;padding-bottom:10px!important;}
+ #section-chat#section-chat [data-mc-mobile-screen="list"] :is(#chat-conversas,.sc-list){flex:0 1 auto!important;min-height:0!important;max-height:none!important;}
+ #section-chat#section-chat [data-mc-mobile-screen="chat"] :is(.ei-chat-principal,.em-conversation){min-height:280px!important;height:var(--ei-mobile-chat-height,calc(100dvh - 190px))!important;max-height:none!important;}
+ #section-chat#section-chat [data-mc-mobile-screen="details"] .mc-details{min-height:0!important;padding-bottom:12px!important;}
+ #section-chat#section-chat :is(#em-network-panel,#em-recruiter-panel)[hidden]{display:none!important;}
+ #section-chat#section-chat #em-network-panel .sc-list > button.sc-contact{min-height:68px!important;}
+ /* Clearance for floating launchers at the end of each scrollable page. */
+ body.dash-body #dash-main .dash-section.active:not(#section-chat){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:76px;}
+ html body #ei-ai-launch,html body:has(#section-chat.active) #ei-ai-launch{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;}
+ html body #ei-ai-panel:not([hidden]){max-height:calc(100dvh - 80px - env(safe-area-inset-bottom,0px))!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;}
+}
+@media(max-width:350px){
+ #section-overview .sx-dash-actions button{font-size:12px;}
+ #section-pessoas .ei2-social-navigation button{font-size:11px;}
+}
+@media(prefers-reduced-motion:reduce){#section-chat .sc-contact{transition:none!important;}}

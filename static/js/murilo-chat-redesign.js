@@ -1409,6 +1409,8 @@
     const fotos = new Map();
     let sessao = null;
     let agendado = false;
+    let ativos = 0;
+    let suspenso = false;
 
     function token() {
         return localStorage.getItem('easyintern_token') ||
@@ -1417,12 +1419,21 @@
 
     function limpar() {
         for (const registro of fotos.values()) {
+            registro.controller?.abort();
             if (registro.url)
                 URL.revokeObjectURL(registro.url);
         }
 
         fotos.clear();
     }
+
+    window.mcFotoSocialV47 = (idChat, credencial) => {
+        if (!credencial || credencial !== token() || credencial !== sessao) return null;
+        const contato = [...painel.querySelectorAll('.sc-contact[data-mc-social-id]')]
+            .find(el => Number(el.dataset.mcConversationId) === Number(idChat));
+        const registro = fotos.get(Number(contato?.dataset.mcSocialId));
+        return registro?.blob && registro.expira > Date.now() ? registro.blob : null;
+    };
 
     function aplicar(elemento, id) {
         if (!elemento) return;
@@ -1448,9 +1459,12 @@
     }
 
     async function carregar(id) {
-        if (!id || fotos.has(id) || !sessao) return;
-
-        const registro = {url: null};
+        if (!id || fotos.has(id) || !sessao || ativos >= 2 || suspenso) return;
+        // Bound concurrent downloads and retry temporary failures.
+        const controller = new AbortController();
+        const registro = {url: null, controller, expira: Date.now() + 60000};
+        ativos++;
+        const timeout = setTimeout(() => controller.abort(), 10000);
         fotos.set(id, registro);
 
         const autenticacao = sessao;
@@ -1463,24 +1477,33 @@
                     headers: {
                         Authorization: 'Bearer ' + autenticacao
                     },
-                    cache: 'no-store'
+                    cache: 'no-store',
+                    signal: controller.signal
                 }
             );
 
-            if (!resposta.ok) return;
+            if (!resposta.ok) {
+                registro.expira = Date.now() + (resposta.status === 404 ? 600000 : 60000);
+                return;
+            }
 
             const blob = await resposta.blob();
 
             if (autenticacao !== token() ||
                 fotos.get(id) !== registro) return;
 
-            if (!blob.type.startsWith('image/')) return;
+            if (!blob.type.startsWith('image/') || !blob.size || blob.size > 5242880) return;
 
+            registro.blob = blob;
             registro.url = URL.createObjectURL(blob);
-            atualizar();
-
+            registro.expira = Date.now() + 300000;
         } catch (_) {
             // Keep initials when the photo is unavailable.
+        } finally {
+            clearTimeout(timeout);
+            registro.controller = null;
+            ativos--;
+            agendar();
         }
     }
 
@@ -1490,7 +1513,13 @@
             sessao = token();
         }
 
-        if (painel.hidden) return;
+        if (suspenso || painel.hidden || !painel.closest('#section-chat')?.classList.contains('active') || document.hidden) return;
+        for (const [id, registro] of fotos) {
+            if (!registro.controller && Date.now() >= registro.expira) {
+                if (registro.url) URL.revokeObjectURL(registro.url);
+                fotos.delete(id);
+            }
+        }
 
         const contatos = painel.querySelectorAll(
             '.sc-contact[data-mc-social-id]'
@@ -1503,7 +1532,10 @@
                 return;
 
             aplicar(contato, id);
-            carregar(id);
+            const rect = contato.getBoundingClientRect();
+            const limite = contato.parentElement.getBoundingClientRect();
+            if (rect.height && rect.bottom > Math.max(0, limite.top) &&
+                rect.top < Math.min(window.innerHeight, limite.bottom)) carregar(id);
         });
 
         const selecionado = painel.querySelector(
@@ -1523,6 +1555,7 @@
         );
 
         aplicar(header, id);
+        carregar(id);
 
         painel.querySelectorAll(
             '.sc-message:not(.minha)'
@@ -1549,9 +1582,22 @@
 
     window.addEventListener('storage', agendar);
 
-    window.addEventListener('pagehide', limpar);
-
-    window.addEventListener('pageshow', agendar);
+    painel.addEventListener('scroll', agendar, {capture: true, passive: true});
+    document.addEventListener('visibilitychange', agendar);
+    let timer = setInterval(agendar, 30000);
+    window.addEventListener('pagehide', () => {
+        suspenso = true;
+        clearInterval(timer);
+        limpar();
+    });
+    window.addEventListener('pageshow', evento => {
+        if (evento.persisted) {
+            suspenso = false;
+            clearInterval(timer);
+            timer = setInterval(agendar, 30000);
+            agendar();
+        }
+    });
 
     atualizar();
 })();
@@ -1816,9 +1862,24 @@
         let uuidArquivo = null;
         let arquivoEnviando = false;
         let geracaoArquivo = 0;
+        let timerAvisoV47 = null;
         const campoObrigatorio = campo.required;
 
+        function limparAvisoV47() {
+            clearTimeout(timerAvisoV47);
+            aviso.hidden = true;
+            aviso.textContent = '';
+        }
+
+        function mostrarErroAnexoV47(texto) {
+            limparAvisoV47();
+            aviso.textContent = texto;
+            aviso.hidden = false;
+            timerAvisoV47 = setTimeout(limparAvisoV47, 6000);
+        }
+
         function limpar() {
+            limparAvisoV47();
             limparMiniatura();
             geracaoArquivo++;
             uuidArquivo = null;
@@ -1854,7 +1915,7 @@
         input.onchange = () => {
             const arquivo = input.files[0];
 
-            aviso.hidden = true;
+            limparAvisoV47();
 
             if (!arquivo) {
                 limpar();
@@ -1871,10 +1932,7 @@
             ) {
                 limpar();
 
-                aviso.textContent =
-                    'Selecione uma imagem ou PDF de ate 5 MiB.';
-
-                aviso.hidden = false;
+                mostrarErroAnexoV47('Selecione uma imagem ou PDF de ate 5 MiB.');
                 return;
             }
 
@@ -1910,6 +1968,7 @@
             campo.required = false;
         };
 
+        campo.addEventListener('input', limparAvisoV47);
         form.mcLimparAnexo = limpar;
 
         form.mcEnviarAnexo = async function(id, credencial) {
@@ -1932,8 +1991,8 @@
             remover.disabled = true;
             input.disabled = true;
 
-            aviso.textContent = 'Enviando arquivo...';
-            aviso.hidden = false;
+            limparAvisoV47();
+            tamanho.textContent = 'Enviando arquivo...';
 
             const dados = new FormData();
 
@@ -1978,11 +2037,11 @@
 
             } catch (erro) {
                 if (atual === geracaoArquivo) {
-                    aviso.textContent = erro.message;
-                    aviso.hidden = false;
+                    tamanho.textContent = 'Falha no envio - tente novamente';
+                    mostrarErroAnexoV47(erro.message || 'Nao foi possivel enviar o arquivo.');
                 }
-
-                throw erro;
+                // The attachment component owns this error; do not duplicate it in the chat banner.
+                return false;
 
             } finally {
                 arquivoEnviando = false;
@@ -2165,6 +2224,152 @@
         setTimeout(() => URL.revokeObjectURL(url), 30000);
     }
 
+    // V47: authenticated inline raster previews; documents keep download cards.
+    const previewsV47 = new Map();
+    let ativosV47 = 0;
+    const filaV47 = [];
+    const mimeV47 = /^(image\/(jpeg|png|webp|gif))$/i;
+    function limparPreviewsV47() {
+        for (const [botao, p] of previewsV47) {
+            if (!botao.isConnected || token() !== p.sessao || p.form.dataset.mcConversationId !== p.id) {
+                p.controller.abort();
+                if (p.url) URL.revokeObjectURL(p.url);
+                p.dialog?.close();
+                botao.querySelector('img')?.remove();
+                previewsV47.delete(botao);
+            }
+        }
+    }
+    function executarPreviewsV47() {
+        while (ativosV47 < 2 && filaV47.length) {
+            const tarefa = filaV47.shift();
+            if (!previewsV47.has(tarefa.botao)) continue;
+            ativosV47++;
+            tarefa.run().finally(() => { ativosV47--; executarPreviewsV47(); });
+        }
+    }
+    function fotoV47(botao, form, base, id, item) {
+        const sessao = token();
+        const p = {sessao, form, id, item, controller: new AbortController(), url: null, dialog: null};
+        previewsV47.set(botao, p);
+        const valido = () => botao.isConnected && previewsV47.get(botao) === p && token() === sessao && form.dataset.mcConversationId === id;
+        filaV47.push({botao, run: async () => {
+            const timeout = setTimeout(() => p.controller.abort(), 15000);
+            try {
+                if (!valido() || !sessao) return;
+                const r = await fetch(base + '/conversas/' + id + '/anexos/' + item.id_mensagem, {
+                    cache: 'no-store', signal: p.controller.signal,
+                    headers: {Authorization: 'Bearer ' + sessao}
+                });
+                if (!r.ok || !valido()) return;
+                const blob = await r.blob();
+                const mime = String(item.mime_type || '').toLowerCase();
+                if (!valido() || !mimeV47.test(mime) || blob.size > 5242880 || !blob.size) return;
+                // The authenticated download endpoint deliberately returns octet-stream.
+                if (blob.type !== 'application/octet-stream' && blob.type !== mime) return;
+                // Only allow validated raster metadata; decoding must also succeed.
+                p.url = URL.createObjectURL(blob.slice(0, blob.size, mime));
+                const img = new Image();
+                img.alt = 'Imagem enviada na conversa';
+                img.src = p.url;
+                await img.decode();
+                if (!valido()) return;
+                botao.classList.add('mc-photo-inline-v47');
+                botao.replaceChildren(img);
+                botao.title = 'Visualizar imagem';
+                botao.onclick = () => {
+                    if (!valido() || p.dialog?.open) return;
+                    const dialog = criar('dialog', 'mc-photo-dialog-v47');
+                    p.dialog = dialog;
+                    dialog.setAttribute('aria-label', 'Visualizar imagem');
+                    const barra = criar('div', 'mc-photo-toolbar-v47');
+                    const anterior = criar('button', '', 'Anterior');
+                    const proxima = criar('button', '', 'Próxima');
+                    const menos = criar('button', '', '−');
+                    const mais = criar('button', '', '+');
+                    const salvar = criar('button', '', 'Salvar imagem');
+                    const fechar = criar('button', '', 'Fechar');
+                    const status = criar('span', 'mc-photo-status-v47');
+                    status.setAttribute('aria-live','polite');
+                    menos.setAttribute('aria-label','Diminuir zoom');
+                    mais.setAttribute('aria-label','Aumentar zoom');
+                    for (const b of [anterior, proxima, menos, mais, salvar, fechar]) b.type='button';
+                    const area = criar('div', 'mc-photo-stage-v47');
+                    const ampliada = new Image();
+                    ampliada.alt = 'Imagem enviada na conversa';
+                    area.append(ampliada);
+                    let atual = botao, zoom = 1;
+                    const disponiveis = () => Array.from(document.querySelectorAll('.mc-photo-inline-v47')).filter(b => {
+                        const q = previewsV47.get(b);
+                        return q && q.url && b.isConnected && q.form === form && q.id === id && q.sessao === sessao;
+                    });
+                    function render() {
+                        if (!valido()) { dialog.close(); return; }
+                        const lista = disponiveis(), i = lista.indexOf(atual);
+                        if (i < 0) { dialog.close(); return; }
+                        ampliada.src = previewsV47.get(atual).url;
+                        ampliada.style.width = '';
+                        ampliada.style.maxWidth = zoom === 1 ? '100%' : 'none';
+                        ampliada.style.maxHeight = zoom === 1 ? '68dvh' : 'none';
+                        if (zoom !== 1) ampliada.style.width = Math.max(1, area.clientWidth * zoom) + 'px';
+                        anterior.disabled = i === 0; proxima.disabled = i === lista.length - 1;
+                        menos.disabled = zoom <= 1; mais.disabled = zoom >= 3;
+                        status.textContent = `${i+1} / ${lista.length} · ${Math.round(zoom*100)}%`;
+                    }
+                    function mover(delta) { const lista = disponiveis(), next = lista[lista.indexOf(atual)+delta]; if (next) { atual=next; zoom=1; render(); area.scrollTop=area.scrollLeft=0; } }
+                    anterior.onclick=()=>mover(-1); proxima.onclick=()=>mover(1);
+                    menos.onclick=()=>{zoom=Math.max(1,zoom-.5);render();};
+                    mais.onclick=()=>{zoom=Math.min(3,zoom+.5);render();};
+                    salvar.onclick = async () => {
+                        if (!valido() || !disponiveis().includes(atual)) return;
+                        const q = previewsV47.get(atual);
+                        salvar.disabled=true;
+                        try { await baixar(form, base, id, q.item); }
+                        catch (_) { status.textContent = 'Falha ao salvar. Tente novamente.'; }
+                        finally { salvar.disabled=false; }
+                    };
+                    fechar.onclick = () => dialog.close();
+                    dialog.addEventListener('keydown', e=>{ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();mover(e.key==='ArrowLeft'?-1:1);} });
+                    function iconeControle(b, classe, rotulo) {
+                        const i = criar('i', 'bi ' + classe);
+                        i.setAttribute('aria-hidden', 'true');
+                        b.replaceChildren(i);
+                        b.setAttribute('aria-label', rotulo);
+                        b.title = rotulo;
+                    }
+                    iconeControle(anterior, 'bi-chevron-left', 'Imagem anterior');
+                    iconeControle(proxima, 'bi-chevron-right', 'Próxima imagem');
+                    iconeControle(menos, 'bi-zoom-out', 'Diminuir zoom');
+                    iconeControle(mais, 'bi-zoom-in', 'Aumentar zoom');
+                    iconeControle(salvar, 'bi-download', 'Salvar imagem');
+                    iconeControle(fechar, 'bi-x-lg', 'Fechar');
+                    anterior.classList.add('mc-photo-prev-v47');
+                    proxima.classList.add('mc-photo-next-v47');
+                    const corpo = criar('div', 'mc-photo-body-v47');
+                    const rodape = criar('div', 'mc-photo-footer-v47');
+                    barra.append(salvar, fechar);
+                    corpo.append(anterior, area, proxima);
+                    rodape.append(menos, status, mais);
+                    dialog.append(barra, corpo, rodape);
+                    dialog.addEventListener('click', e => {
+                        if (e.target !== dialog) return;
+                        const rect = dialog.getBoundingClientRect();
+                        if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
+                    });
+                    dialog.addEventListener('close', () => { dialog.remove(); p.dialog = null; if(botao.isConnected && valido()) botao.focus(); }, {once:true});
+                    document.body.append(dialog);
+                    dialog.showModal(); render();
+                };
+            } catch (_) { /* Preserve authorized download fallback. */ }
+            finally { clearTimeout(timeout); if (!valido() && p.url) { URL.revokeObjectURL(p.url); p.url = null; } }
+        }});
+        executarPreviewsV47();
+    }
+    window.addEventListener('pagehide', () => {
+        for (const p of previewsV47.values()) { p.controller.abort(); if (p.url) URL.revokeObjectURL(p.url); p.dialog?.close(); }
+        previewsV47.clear(); filaV47.length = 0;
+    });
+
     function cartao(form, base, id, item) {
         const botao = criar(
             'button',
@@ -2237,10 +2442,9 @@
 
             texto.hidden = true;
 
-            bloco.insertBefore(
-                cartao(form, base, id, item),
-                bloco.firstChild
-            );
+            const card = cartao(form, base, id, item);
+            bloco.insertBefore(card, bloco.firstChild);
+            if (mimeV47.test(item.mime_type || "") && Number(item.tamanho_bytes) <= 10485760) fotoV47(card, form, base, id, item);
         });
 
         const detalhes = painel.querySelector('.mc-details');
@@ -2393,6 +2597,7 @@
         requestAnimationFrame(() => {
             agendado = false;
 
+            limparPreviewsV47();
             atualizar(
                 secao.querySelector('.ei-chat-layout'),
                 false
@@ -2760,6 +2965,12 @@
             || localStorage.getItem('ag_token');
     }
 
+    window.mcFotoEmpresaV47 = (idChat, credencial) => {
+        if (!credencial || credencial !== token() || credencial !== sessao) return null;
+        const registro = fotos.get(Number(idChat));
+        return registro?.blob && registro.expira > Date.now() ? registro.blob : null;
+    };
+
     function aplicar(el, id) {
         if (!el) return;
 
@@ -2867,7 +3078,11 @@
                 }
             );
 
-            if (!resposta.ok) return;
+            if (!resposta.ok) {
+                // Negative cache: missing photos do not need repeated polling.
+                registro.expira = Date.now() + (resposta.status === 404 ? 600000 : 60000);
+                return;
+            }
 
             const blob = await resposta.blob();
 
@@ -2879,6 +3094,7 @@
                 blob.size > 5242880
             ) return;
 
+            registro.blob = blob;
             registro.url = URL.createObjectURL(blob);
 
         } catch (_) {
@@ -2903,6 +3119,8 @@
             suspenso ||
             !sessao ||
             document.visibilityState !== 'visible' ||
+            !secao.classList.contains('active') ||
+            painel.hidden ||
             !painel.getClientRects().length
         ) return;
 
@@ -3173,4 +3391,36 @@
     });
 
     agendar();
+})();
+
+// V47: keep the active mobile conversation inside the keyboard-reduced viewport.
+(() => {
+    const secao = document.getElementById('section-chat');
+    const vv = window.visualViewport;
+    if (!secao || !vv) return;
+    let frame = 0;
+    let ativo = null;
+    function ajustar() {
+        frame = 0;
+        const campo = document.activeElement;
+        const painel = campo?.closest?.('.ei-chat-principal, .em-conversation');
+        const teclado = innerHeight - vv.height > 100;
+        const correto = matchMedia('(max-width: 760px)').matches && secao.classList.contains('active') && teclado && campo?.matches?.('#chat-conteudo, .em-composer input, .em-composer textarea') && painel;
+        if (ativo && ativo !== (correto ? painel : null)) {
+            ativo.classList.remove('mc-keyboard-v47');
+            ativo.style.removeProperty('--mc-vv-top');
+            ativo.style.removeProperty('--mc-vv-height');
+            ativo = null;
+        }
+        if (!correto) return;
+        ativo = painel;
+        painel.style.setProperty('--mc-vv-top', Math.round(vv.offsetTop) + 'px');
+        painel.style.setProperty('--mc-vv-height', Math.floor(vv.height) + 'px');
+        painel.classList.add('mc-keyboard-v47');
+    }
+    function agendar() { if (!frame) frame = requestAnimationFrame(ajustar); }
+    vv.addEventListener('resize', agendar); vv.addEventListener('scroll', agendar);
+    window.addEventListener('resize', agendar);
+    document.addEventListener('focusin', agendar); document.addEventListener('focusout', agendar);
+    document.addEventListener('visibilitychange', agendar);
 })();

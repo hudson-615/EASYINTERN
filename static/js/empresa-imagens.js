@@ -31,11 +31,13 @@
         if (!resposta.ok) {
             const dados = await resposta.json().catch(() => ({}));
 
-            throw new Error(
+            const erro = new Error(
                 typeof dados.detail === "string"
                     ? dados.detail
                     : "N\u00e3o foi poss\u00edvel concluir a opera\u00e7\u00e3o."
             );
+            erro.status = resposta.status;
+            throw erro;
         }
 
         return resposta;
@@ -58,60 +60,113 @@
         el("ei2-image-save").disabled = true;
     }
 
-    async function mostrarImagem(elemento, tipo) {
-        elemento.querySelector(".ei2-custom-image")?.remove();
+    // V47: manter imagem anterior ate a nova estar pronta; uma consulta por tipo.
+    let geracaoImagem = 0;
+    let sessaoImagem = token();
+    function limparImagensV47() {
+        document.querySelectorAll('.ei2-custom-image').forEach(img => img.remove());
+    }
+    function sessaoValidaV47(credencial, geracao) {
+        return Boolean(credencial) && credencial === token() && geracao === geracaoImagem;
+    }
+    window.addEventListener('storage', () => {
+        if (sessaoImagem !== token()) {
+            sessaoImagem = token();
+            geracaoImagem++;
+            perfil = null;
+            limparImagensV47();
+        }
+    });
 
-        const campo = tipo === "perfil" ? "foto_perfil" : "foto_capa";
-
-        if (!perfil?.[campo]) return;
-
-        const resposta = await requisicao(
-            `${API}/${tipo}`
-        );
-
-        const url = URL.createObjectURL(await resposta.blob());
-        const imagem = document.createElement("img");
-
-        imagem.className = "ei2-custom-image";
-        imagem.alt = "";
-
-        imagem.onload = imagem.onerror = () =>
+    async function mostrarImagem(elementos, tipo, dados, credencial, geracao) {
+        if (!elementos.length || !sessaoValidaV47(credencial, geracao)) return;
+        const campo = tipo === 'perfil' ? 'foto_perfil' : 'foto_capa';
+        if (!dados[campo]) {
+            elementos.forEach(elemento => elemento.querySelector('.ei2-custom-image')?.remove());
+            return;
+        }
+        let resposta;
+        try {
+            resposta = await requisicao(`${API}/${tipo}`);
+        } catch (erro) {
+            if (sessaoValidaV47(credencial, geracao) && [401,403,404].includes(erro.status)) {
+                elementos.forEach(elemento => elemento.querySelector('.ei2-custom-image')?.remove());
+            }
+            throw erro;
+        }
+        const blob = await resposta.blob();
+        if (!sessaoValidaV47(credencial, geracao)) return;
+        let hash = null;
+        if (globalThis.crypto?.subtle) {
+            try {
+                const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+                hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+            } catch (_) { /* A imagem continua funcionando sem deduplicacao. */ }
+        }
+        if (!sessaoValidaV47(credencial, geracao)) return;
+        const destinos = elementos.filter(elemento => {
+            const anterior = elemento.querySelector('.ei2-custom-image');
+            return !hash || anterior?.dataset.v47ImageHash !== hash;
+        });
+        if (!destinos.length) return;
+        const url = URL.createObjectURL(blob);
+        try {
+            const novas = await Promise.all(destinos.map(async elemento => {
+                const imagem = document.createElement('img');
+                imagem.className = 'ei2-custom-image';
+                imagem.alt = '';
+                if (hash) imagem.dataset.v47ImageHash = hash;
+                const carregada = new Promise((resolve, reject) => {
+                    imagem.onload = resolve;
+                    imagem.onerror = reject;
+                });
+                imagem.src = url;
+                await carregada;
+                if (typeof imagem.decode === 'function') await imagem.decode();
+                return {elemento, imagem};
+            }));
+            if (!sessaoValidaV47(credencial, geracao)) return;
+            novas.forEach(({elemento, imagem}) => {
+                if (!elemento.isConnected) return;
+                const anterior = elemento.querySelector('.ei2-custom-image');
+                if (anterior) anterior.replaceWith(imagem);
+                else elemento.prepend(imagem);
+            });
+        } finally {
             URL.revokeObjectURL(url);
-
-        imagem.src = url;
-        elemento.prepend(imagem);
+        }
     }
 
     async function carregar() {
-        perfil = await (await requisicao(API)).json();
-
-        const avatar = document.querySelector(
-            "#section-perfil .cep-avatar"
-        );
-
-        const capa = document.querySelector(
-            "#section-perfil .cep-banner"
-        );
-
-
-        // EI2-SYNC-AVATARS
-
-        const avatares = [
-            avatar,
-            document.querySelector(".ei2-sidebar-avatar"),
-            document.getElementById("user-avatar")
-        ].filter(Boolean);
-
-        const tarefas = avatares.map(elemento =>
-            mostrarImagem(elemento, "perfil")
-        );
-
-        if (capa) {
-            tarefas.push(mostrarImagem(capa, "capa"));
+        const credencial = token();
+        if (sessaoImagem !== credencial) {
+            sessaoImagem = credencial;
+            perfil = null;
+            limparImagensV47();
         }
-
+        const geracao = ++geracaoImagem;
+        let dados;
+        try {
+            dados = await (await requisicao(API)).json();
+        } catch (erro) {
+            if (sessaoValidaV47(credencial, geracao) && [401,403,404].includes(erro.status)) {
+                perfil = null;
+                limparImagensV47();
+            }
+            throw erro;
+        }
+        if (!sessaoValidaV47(credencial, geracao)) return;
+        perfil = dados;
+        const avatar = document.querySelector('#section-perfil .cep-avatar');
+        const capa = document.querySelector('#section-perfil .cep-banner');
+        const avatares = [...new Set([
+            avatar,
+            document.querySelector('.ei2-sidebar-avatar'),
+            document.getElementById('user-avatar')
+        ].filter(Boolean))];
+        const tarefas = [mostrarImagem(avatares, 'perfil', dados, credencial, geracao)];
+        if (capa) tarefas.push(mostrarImagem([capa], 'capa', dados, credencial, geracao));
         await Promise.allSettled(tarefas);
-
     }
 
     function bloqueio(valor) {

@@ -266,9 +266,13 @@ document.addEventListener('click', async e => {
 
         append([
             'RESULTADO OBJETIVO',
-            'Match: ' + (data.match_score ?? 'Indisponível'),
-            'Atendidos: ' + ((data.requisitos_atendidos || []).join(', ') || 'Nenhum'),
-            'Lacunas: ' + ((data.requisitos_nao_identificados || []).join(', ') || 'Nenhuma')
+            'Match: ' + (data.match_score == null
+                ? 'Indisponível (vaga sem requisitos estruturados)'
+                : data.match_score + '%'),
+            'Atendidos: ' + (data.match_score == null ? 'Não avaliável' :
+                ((data.requisitos_atendidos || []).join(', ') || 'Nenhum')),
+            'Lacunas: ' + (data.match_score == null ? 'Não avaliável' :
+                ((data.requisitos_nao_identificados || []).join(', ') || 'Nenhuma'))
         ].join('\n'), 'assistant');
 
         if (data.feedback_recrutador) {
@@ -282,8 +286,7 @@ document.addEventListener('click', async e => {
         status.textContent = data.aviso ||
             'Análise orientativa da IA. Não representa justificativa oficial do recrutador.';
     } catch (erro) {
-        status.textContent =
-            erro.message || 'Nao foi possivel gerar o feedback.';
+        status.textContent = mensagemFalhaSinho(erro);
     } finally {
         send.disabled = false;
         button.removeAttribute('aria-busy');

@@ -2,10 +2,35 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
+  <!-- V47: aplicar preferencia publica antes dos estilos e do primeiro paint. -->
+  <script>
+    (() => {
+      let tema = 'dark';
+      try {
+        const salvo = localStorage.getItem('easyintern_auth_theme');
+        if (salvo === 'light' || salvo === 'dark') tema = salvo;
+        const token = localStorage.getItem('easyintern_token') || localStorage.getItem('ag_token');
+        if (token) {
+          const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+          const id = Number(JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='))).sub);
+          const conta = Number.isSafeInteger(id) && id > 0 ? localStorage.getItem(`easyintern-dashboard-theme_usuario_${id}`) : null;
+          if (conta === 'dark' || conta === 'light') tema = conta;
+        }
+        if (new URLSearchParams(location.search).get('embedded') === '1' && window.parent !== window) {
+          tema = window.parent.document.body.dataset.theme === 'dark' ? 'dark' : 'light';
+        }
+      } catch (_) {}
+      document.documentElement.dataset.theme = tema;
+    })();
+  </script>
+  <style>
+    html[data-theme="light"] { background-color: #edeef2; color-scheme: light; }
+    html[data-theme="dark"] { background-color: #10101d; color-scheme: dark; }
+  </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Conexões | EasyIntern 2.0</title>
   <link rel="stylesheet" href="/static/css/conexoes.css" />
-  <script defer src="/static/js/conexoes.js?v=10"></script>
+  <script defer src="/static/js/conexoes.js?v=20261206-v47-visual1"></script>
   <link rel="stylesheet" href="/static/css/easyintern2-tokens.css?v=20261127-20" />
   <link rel="stylesheet" href="/static/css/easyintern2-conexoes.css?v=10" />
 
@@ -49,6 +74,21 @@ if (new URLSearchParams(location.search).get('embedded') === '1') {
 </style>
   <link rel="icon" type="image/svg+xml" href="/static/img/easyintern-logo.svg?v=2">
 <link rel="stylesheet" href="/static/css/marco-acessibilidade.css?v=1">
+<link rel="stylesheet" href="/static/css/murilo-v44-responsive.css?v=20261206-1">
+
+  <!-- V47.7: evitar transicoes do tema durante inicializacao. -->
+  <style>html[data-v47-starting] *, html[data-v47-starting] *::before, html[data-v47-starting] *::after { transition-duration: 0s !important; transition-delay: 0s !important; }</style>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      root.setAttribute('data-v47-starting', '');
+      const liberar = () => root.removeAttribute('data-v47-starting');
+      const pronto = () => requestAnimationFrame(() => requestAnimationFrame(liberar));
+      document.addEventListener('DOMContentLoaded', pronto, {once: true});
+      window.addEventListener('pageshow', pronto, {once: true});
+      setTimeout(liberar, 2000);
+    })();
+  </script>
 </head>
 <body>
   <div class="shell">
@@ -77,7 +117,7 @@ if (new URLSearchParams(location.search).get('embedded') === '1') {
       </section>
 
 
-    <div class="privacy-toolbar">
+    <div class="privacy-toolbar" hidden>
       <button id="profileVisibility"
               class="secondary"
               type="button">

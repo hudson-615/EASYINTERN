@@ -67,6 +67,40 @@
 
     const audio = criar('audio');
     audio.autoplay = true;
+    audio.muted = false;
+    audio.volume = 1;
+    audio.setAttribute('playsinline', '');
+
+    // V44.01 - INDEPENDENT MEDIA PLAYBACK
+
+    function vincularFaixas(elemento, faixas) {
+        const anteriores =
+            elemento.srcObject?.getTracks() || [];
+
+        if (
+            anteriores.length === faixas.length &&
+            faixas.every(t => anteriores.includes(t))
+        ) return;
+
+        elemento.srcObject = faixas.length
+            ? new MediaStream(faixas)
+            : null;
+    }
+
+    function reproduzirAudio() {
+        if (!audio.srcObject?.getAudioTracks().length)
+            return;
+
+        const fluxo = audio.srcObject;
+
+        audio.play().then(() => {
+            if (audio.srcObject === fluxo)
+                reproduzir.hidden = true;
+        }).catch(() => {
+            if (audio.srcObject === fluxo)
+                reproduzir.hidden = false;
+        });
+    }
 
     midia.append(remoto, local);
     midia.hidden = true;
@@ -126,6 +160,61 @@
         'Desativar camera'
     );
 
+    const alternarCamera = botao(
+        'bi-arrow-repeat',
+        'Alternar camera',
+        'mc-call-switch-camera'
+    );
+
+    alternarCamera.hidden = true;
+
+    // V44.11A - CAMERA AVAILABILITY
+
+    let quantidadeCameras = null;
+    let consultandoCameras = false;
+    let ultimaConsultaCameras = 0;
+
+    async function consultarCameras() {
+        if (
+            consultandoCameras ||
+            !navigator.mediaDevices?.enumerateDevices ||
+            Date.now() - ultimaConsultaCameras < 5000
+        ) return;
+
+        consultandoCameras = true;
+        ultimaConsultaCameras = Date.now();
+
+        const geracao = motor.geracao;
+
+        try {
+            const dispositivos = await navigator
+                .mediaDevices.enumerateDevices();
+
+            if (motor.geracao !== geracao) return;
+
+            quantidadeCameras = dispositivos.filter(
+                d => d.kind === 'videoinput'
+            ).length;
+
+            if (motor.chamada)
+                atualizar(motor.chamada);
+
+        } catch (_) {
+            quantidadeCameras = null;
+
+        } finally {
+            consultandoCameras = false;
+        }
+    }
+
+    navigator.mediaDevices?.addEventListener?.(
+        'devicechange',
+        () => {
+            ultimaConsultaCameras = 0;
+            consultarCameras();
+        }
+    );
+
     const reproduzir = criar(
         'button',
         'mc-call-play',
@@ -139,6 +228,7 @@
         aceitar,
         microfone,
         camera,
+        alternarCamera,
         encerrar
     );
 
@@ -169,8 +259,505 @@
     acoesJanela.append(minimizar, expandir);
     barra.append(tipoChamada, acoesJanela);
 
+    // V43.03 - GLOBAL CALL PREVIEW
+
+    let chamadaApresentada = null;
+    let previaAtiva = false;
+
+    const previa = criar(
+        'div', 'mc-global-call-preview'
+    );
+
+    previa.setAttribute('role', 'region');
+    previa.hidden = true;
+
+    previa.setAttribute(
+        'aria-label',
+        'Abrir chamada recebida'
+    );
+
+    const previaAvatar = criar(
+        'span', 'mc-global-call-avatar'
+    );
+
+    const previaTexto = criar(
+        'span', 'mc-global-call-text'
+    );
+
+    const previaTipo = criar(
+        'small', '', 'Chamada recebida'
+    );
+
+    const previaNome = criar('strong');
+
+    const previaInstrucao = criar(
+        'small', '', 'Chamada recebida'
+    );
+
+    previaTexto.append(
+        previaTipo,
+        previaNome,
+        previaInstrucao
+    );
+
+    // V44.10A - PREVIEW ACTIONS
+
+    const previaAbrir = criar(
+        'button', 'mc-preview-open'
+    );
+
+    previaAbrir.type = 'button';
+    previaAbrir.setAttribute(
+        'aria-label', 'Abrir chamada recebida'
+    );
+
+    previaAbrir.append(
+        previaAvatar,
+        previaTexto,
+        criar('i', 'bi bi-telephone-inbound-fill')
+    );
+
+    const previaAcoes = criar(
+        'div', 'mc-preview-actions'
+    );
+
+    function criarAcaoPrevia(icone, texto, classe) {
+        const b = criar('button', classe);
+        b.type = 'button';
+
+        const i = criar('i', 'bi ' + icone);
+        i.setAttribute('aria-hidden', 'true');
+
+        b.append(i, criar('span', '', texto));
+        return b;
+    }
+
+    const previaAtender = criarAcaoPrevia(
+        'bi-telephone-fill',
+        'Atender',
+        'mc-preview-accept'
+    );
+
+    const previaRecusar = criarAcaoPrevia(
+        'bi-telephone-x-fill',
+        'Recusar',
+        'mc-preview-decline'
+    );
+
+    // V44.10C - QUICK REPLIES
+
+    const previaResponder = criarAcaoPrevia(
+        'bi-chat-dots-fill',
+        'Responder',
+        'mc-preview-reply'
+    );
+
+    previaResponder.setAttribute(
+        'aria-expanded', 'false'
+    );
+
+    const menuRespostas = criar(
+        'div', 'mc-quick-replies'
+    );
+
+    menuRespostas.id = 'mc-quick-replies';
+    menuRespostas.hidden = true;
+
+    previaResponder.setAttribute(
+        'aria-controls', menuRespostas.id
+    );
+
+    const tituloRespostas = criar(
+        'strong', '', 'Responder com mensagem'
+    );
+
+    menuRespostas.append(tituloRespostas);
+
+    const respostasRapidas = [
+        'Estou ocupado no momento.',
+        'J\u00e1 te retorno!',
+        'N\u00e3o posso atender agora.',
+        'Pode me enviar uma mensagem?',
+        'Estou em uma reuni\u00e3o.'
+    ];
+
+    for (const texto of respostasRapidas) {
+        const opcao = criar(
+            'button', 'mc-quick-reply-option', texto
+        );
+
+        opcao.type = 'button';
+
+        opcao.onclick = () =>
+            responderChamada(texto);
+
+        menuRespostas.append(opcao);
+    }
+
+    const personalizar = criar(
+        'button',
+        'mc-quick-reply-option',
+        'Escrever mensagem personalizada'
+    );
+
+    personalizar.type = 'button';
+
+    const formularioResposta = criar(
+        'form', 'mc-quick-reply-form'
+    );
+
+    formularioResposta.hidden = true;
+
+    const campoResposta = criar('textarea');
+
+    campoResposta.maxLength = 2000;
+    campoResposta.rows = 3;
+    campoResposta.placeholder = 'Digite sua mensagem...';
+
+    campoResposta.setAttribute(
+        'aria-label', 'Mensagem personalizada'
+    );
+
+    const enviarResposta = criar(
+        'button',
+        'mc-quick-reply-send',
+        'Recusar e responder'
+    );
+
+    enviarResposta.type = 'submit';
+
+    formularioResposta.append(
+        campoResposta, enviarResposta
+    );
+
+    formularioResposta.onsubmit = evento => {
+        evento.preventDefault();
+
+        if (campoResposta.value.trim())
+            responderChamada(
+                campoResposta.value.trim()
+            );
+    };
+
+    personalizar.onclick = () => {
+        formularioResposta.hidden =
+            !formularioResposta.hidden;
+
+        if (!formularioResposta.hidden)
+            campoResposta.focus();
+    };
+
+    menuRespostas.append(
+        personalizar,
+        formularioResposta
+    );
+
+    function fecharRespostas() {
+        menuRespostas.hidden = true;
+        formularioResposta.hidden = true;
+        campoResposta.value = '';
+
+        previaResponder.setAttribute(
+            'aria-expanded', 'false'
+        );
+    }
+
+    previaResponder.onclick = () => {
+        if (previaOcupada) return;
+
+        menuRespostas.hidden =
+            !menuRespostas.hidden;
+
+        previaResponder.setAttribute(
+            'aria-expanded',
+            String(!menuRespostas.hidden)
+        );
+    };
+
+    async function responderChamada(texto) {
+        const atual = motor.chamada;
+
+        texto = String(texto || '').trim();
+
+        if (
+            previaOcupada ||
+            !atual ||
+            atual.minha ||
+            atual.status !== 'chamando' ||
+            !texto ||
+            texto.length > 2000
+        ) return;
+
+        const id = atual.id_chamada;
+        const sessao = tokenFoto();
+        const geracao = motor.geracao;
+
+        if (!sessao) return;
+
+        previaOcupada = true;
+        previaErro.hidden = true;
+
+        const botoes = [
+            previaAbrir,
+            previaAtender,
+            previaResponder,
+            previaRecusar,
+            ...menuRespostas.querySelectorAll('button')
+        ];
+
+        botoes.forEach(b => b.disabled = true);
+        campoResposta.disabled = true;
+
+        try {
+            const resposta = await fetch(
+                '/api/chat/chamadas/' +
+                id + '/responder',
+                {
+                    method: 'POST',
+                    cache: 'no-store',
+                    headers: {
+                        Authorization: 'Bearer ' + sessao,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        conteudo: texto,
+                        uuid_cliente: crypto.randomUUID()
+                    })
+                }
+            );
+
+            const dados = await resposta.json()
+                .catch(() => ({}));
+
+            if (!resposta.ok) {
+                throw new Error(
+                    typeof dados.detail === 'string'
+                        ? dados.detail
+                        : 'Nao foi possivel enviar a resposta.'
+                );
+            }
+
+            if (
+                motor.chamada?.id_chamada !== id ||
+                motor.geracao !== geracao ||
+                tokenFoto() !== sessao
+            ) return;
+
+            if (dados.mensagem_enviada !== true)
+                throw new Error('Resposta nao confirmada.');
+
+            fecharRespostas();
+            previa.hidden = true;
+            previaAtiva = false;
+
+            motor.limpar();
+
+            window.dispatchEvent(
+                new Event('ei2-message-read')
+            );
+
+        } catch (e) {
+            if (
+                motor.chamada?.id_chamada === id &&
+                tokenFoto() === sessao
+            ) {
+                previaErro.textContent =
+                    traduzirErroChamada(e.message);
+
+                previaErro.hidden = false;
+            }
+
+        } finally {
+            previaOcupada = false;
+            botoes.forEach(b => b.disabled = false);
+            campoResposta.disabled = false;
+        }
+    }
+
+    previaAcoes.append(
+        previaAtender,
+        previaResponder,
+        previaRecusar
+    );
+
+    const previaErro = criar(
+        'p', 'mc-preview-error'
+    );
+
+    previaErro.hidden = true;
+    previaErro.setAttribute('role', 'alert');
+
+    previa.append(
+        previaAbrir,
+        previaAcoes,
+        menuRespostas,
+        previaErro
+    );
+
+    document.body.append(previa);
+
+    previaAbrir.onclick = () => {
+        const atual = motor.chamada;
+
+        if (
+            !atual ||
+            atual.minha ||
+            atual.status !== 'chamando'
+        ) {
+            previa.hidden = true;
+            return;
+        }
+
+        desbloquearToque();
+
+        previaAtiva = false;
+        previa.hidden = true;
+        minimizada = false;
+
+        atualizar(atual);
+    };
+
+    let previaOcupada = false;
+
+    async function agirNaPrevia(acao) {
+        const atual = motor.chamada;
+
+        if (
+            previaOcupada ||
+            !atual ||
+            atual.minha ||
+            atual.status !== 'chamando'
+        ) return;
+
+        const id = atual.id_chamada;
+
+        previaOcupada = true;
+        previaAtender.disabled = true;
+        previaResponder.disabled = true;
+        previaRecusar.disabled = true;
+        previaAbrir.disabled = true;
+        previaErro.hidden = true;
+
+        desbloquearToque();
+
+        try {
+            if (acao === 'aceitar') {
+                await motor.aceitar();
+
+                if (
+                    motor.chamada?.id_chamada === id &&
+                    motor.chamada.status === 'aceita'
+                ) {
+                    previaAtiva = false;
+                    previa.hidden = true;
+                    minimizada = false;
+                    atualizar(motor.chamada);
+                }
+            } else {
+                await motor.encerrar();
+            }
+
+        } catch (e) {
+            if (motor.chamada?.id_chamada === id) {
+                previaErro.textContent =
+                    traduzirErroChamada(e.message);
+
+                previaErro.hidden = false;
+            }
+
+        } finally {
+            previaOcupada = false;
+            previaAtender.disabled = false;
+            previaResponder.disabled = false;
+            previaRecusar.disabled = false;
+            previaAbrir.disabled = false;
+        }
+    }
+
+    previaAtender.onclick = () =>
+        agirNaPrevia('aceitar');
+
+    previaRecusar.onclick = () =>
+        agirNaPrevia('recusar');
+
     let minimizada = false;
     let expandida = false;
+
+    // V44.02 - DRAGGABLE MINI WINDOW
+
+    let movimentoMini = null;
+
+    function posicionarMini(x, y) {
+        const largura = modal.offsetWidth;
+        const altura = modal.offsetHeight;
+
+        const esquerda = Math.max(
+            8,
+            Math.min(x, window.innerWidth - largura - 8)
+        );
+
+        const topo = Math.max(
+            8,
+            Math.min(y, window.innerHeight - altura - 8)
+        );
+
+        modal.style.setProperty(
+            '--mc-mini-right',
+            (window.innerWidth - esquerda - largura) + 'px'
+        );
+
+        modal.style.setProperty(
+            '--mc-mini-bottom',
+            (window.innerHeight - topo - altura) + 'px'
+        );
+    }
+
+    barra.addEventListener('pointerdown', evento => {
+        if (
+            !minimizada ||
+            evento.target.closest('button') ||
+            evento.button !== 0
+        ) return;
+
+        const rect = modal.getBoundingClientRect();
+
+        movimentoMini = {
+            id: evento.pointerId,
+            x: evento.clientX - rect.left,
+            y: evento.clientY - rect.top
+        };
+
+        barra.setPointerCapture(evento.pointerId);
+        evento.preventDefault();
+    });
+
+    barra.addEventListener('pointermove', evento => {
+        if (
+            !movimentoMini ||
+            movimentoMini.id !== evento.pointerId
+        ) return;
+
+        posicionarMini(
+            evento.clientX - movimentoMini.x,
+            evento.clientY - movimentoMini.y
+        );
+    });
+
+    function terminarMovimento() {
+        movimentoMini = null;
+    }
+
+    barra.addEventListener('pointerup', terminarMovimento);
+    barra.addEventListener('pointercancel', terminarMovimento);
+    barra.addEventListener('lostpointercapture', terminarMovimento);
+
+    window.addEventListener('resize', () => {
+        if (!minimizada || !modal.open) return;
+
+        const rect = modal.getBoundingClientRect();
+
+        posicionarMini(rect.left, rect.top);
+    });
 
     function atualizarJanela() {
         modal.classList.toggle(
@@ -241,6 +828,7 @@
         [aceitar, 'Aceitar'],
         [microfone, 'Microfone'],
         [camera, 'Camera'],
+        [alternarCamera, 'Alternar'],
         [encerrar, 'Encerrar']
     ].forEach(([elemento, rotulo]) => {
         elemento.append(
@@ -291,11 +879,19 @@
         if (fotoUrl) URL.revokeObjectURL(fotoUrl);
 
         fotoUrl = null;
+
+        previaAvatar.classList.remove(
+            'mc-has-real-photo'
+        );
+
         fotoChamada = null;
         fotoSessao = null;
 
         avatar.classList.remove('mc-call-real-photo');
         avatar.style.removeProperty('--mc-call-photo');
+        previaAvatar.style.removeProperty(
+            'background-image'
+        );
     }
 
     async function carregarFotoChamada(chamada) {
@@ -314,6 +910,23 @@
 
         fotoChamada = id;
         fotoSessao = sessao;
+
+        // V47: reuse a recent, authorized conversation photo when available.
+        // This URL belongs to the call and can outlive chat cache eviction.
+        const idChat = Number(chamada.id_chat);
+        const consulta = chamada.modalidade === 'empresa' ? window.mcFotoEmpresaV47 :
+            chamada.modalidade === 'social' ? window.mcFotoSocialV47 : null;
+        const emCache = Number.isSafeInteger(idChat) && idChat > 0 &&
+            ['chamando', 'aceita'].includes(chamada.status) && consulta?.(idChat, sessao);
+        if (emCache instanceof Blob) {
+            fotoUrl = URL.createObjectURL(emCache);
+            avatar.style.setProperty('--mc-call-photo', 'url("' + fotoUrl + '")');
+            avatar.classList.add('mc-call-real-photo');
+            previaAvatar.style.backgroundImage = 'url("' + fotoUrl + '")';
+            previaAvatar.textContent = '';
+            previaAvatar.classList.add('mc-has-real-photo');
+            return;
+        }
 
         const versao = fotoGeracao;
         const controle = new AbortController();
@@ -349,7 +962,30 @@
                 !blob.type.startsWith('image/')
             ) return;
 
-            fotoUrl = URL.createObjectURL(blob);
+            // V44.09 - PHOTO FALLBACK
+
+            const url = URL.createObjectURL(blob);
+            const imagem = new Image();
+
+            try {
+                imagem.src = url;
+                await imagem.decode();
+
+                if (
+                    versao !== fotoGeracao ||
+                    tokenFoto() !== sessao ||
+                    Number(motor.chamada?.id_chamada) !== id
+                ) {
+                    URL.revokeObjectURL(url);
+                    return;
+                }
+
+            } catch (_) {
+                URL.revokeObjectURL(url);
+                return;
+            }
+
+            fotoUrl = url;
 
             avatar.style.setProperty(
                 '--mc-call-photo',
@@ -357,6 +993,15 @@
             );
 
             avatar.classList.add('mc-call-real-photo');
+
+            previaAvatar.style.backgroundImage =
+                'url("' + fotoUrl + '")';
+
+            previaAvatar.textContent = '';
+
+            previaAvatar.classList.add(
+                'mc-has-real-photo'
+            );
 
         } catch (_) {
             // Keep fallback avatar.
@@ -378,12 +1023,48 @@
             limparFotoChamada();
     });
 
+    // V43.04 - MEDIA AVAILABILITY
+
+    const avisoMidia = criar(
+        'p', 'mc-call-media-warning'
+    );
+
+    avisoMidia.hidden = true;
+    avisoMidia.setAttribute('role', 'status');
+
+    erro.before(avisoMidia);
+
+    function traduzirErroChamada(mensagem) {
+        const texto = String(mensagem || '');
+
+        if (/requested device not found|notfounderror/i.test(texto))
+            return 'C\u00e2mera ou microfone n\u00e3o encontrado.';
+
+        if (/permission denied|notallowederror/i.test(texto))
+            return 'Acesso \u00e0 c\u00e2mera ou ao microfone negado.';
+
+        if (/notreadableerror|could not start|device in use/i.test(texto))
+            return 'Dispositivo indispon\u00edvel ou em uso.';
+
+        if (/overconstrainederror/i.test(texto))
+            return 'Dispositivo incompat\u00edvel com a configura\u00e7\u00e3o.';
+
+        return texto || 'N\u00e3o foi poss\u00edvel concluir a opera\u00e7\u00e3o.';
+    }
+
     function mostrarErro(mensagem) {
-        erro.textContent = mensagem;
+        erro.textContent = traduzirErroChamada(mensagem);
         erro.hidden = false;
     }
 
     function abrir() {
+        if (
+            previaAtiva &&
+            motor.chamada &&
+            !motor.chamada.minha &&
+            motor.chamada.status === 'chamando'
+        ) return;
+
         if (!modal.open) {
             atualizarJanela();
 
@@ -395,9 +1076,27 @@
     }
 
     function limpar() {
+        quantidadeCameras = null;
+        ultimaConsultaCameras = 0;
+        alternarCamera.hidden = true;
+        fecharRespostas();
+
+        avisoMidia.hidden = true;
+        avisoMidia.textContent = '';
+        microfone.disabled = false;
         pararToque();
+        previaAtiva = false;
+        chamadaApresentada = null;
+        previa.hidden = true;
+        previaAvatar.style.removeProperty(
+            'background-image'
+        );
         minimizada = false;
         expandida = false;
+        movimentoMini = null;
+
+        modal.style.removeProperty('--mc-mini-right');
+        modal.style.removeProperty('--mc-mini-bottom');
 
         atualizarJanela();
 
@@ -630,7 +1329,49 @@
             chamada.status
         )) return;
 
-        abrir();
+        const recebidaGlobal =
+            !chamada.minha &&
+            chamada.status === 'chamando';
+
+        const identificador =
+            String(chamada.id_chamada);
+
+        if (chamadaApresentada !== identificador) {
+            chamadaApresentada = identificador;
+            previaAtiva = recebidaGlobal;
+            previaErro.hidden = true;
+            fecharRespostas();
+        }
+
+        if (recebidaGlobal && previaAtiva) {
+            previaNome.textContent =
+                chamada.participante_nome ||
+                'Participante';
+
+            previaTipo.textContent =
+                chamada.tipo === 'video'
+                    ? 'Videochamada recebida'
+                    : 'Chamada de voz recebida';
+
+            previaAvatar.textContent =
+                previaAvatar.style.backgroundImage
+                    ? ''
+                    : previaNome.textContent.trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map(p => p.charAt(0))
+                    .join('')
+                    .toUpperCase();
+
+            previa.hidden = false;
+
+            if (modal.open)
+                modal.close();
+
+        } else {
+            previa.hidden = true;
+            abrir();
+        }
 
         // V31.3 - DYNAMIC VIDEO UI
 
@@ -709,9 +1450,86 @@
         camera.hidden =
             chamada.status !== 'aceita';
 
+        const possuiMicrofone = Boolean(
+            motor.local?.getAudioTracks().some(
+                t => t.readyState === 'live'
+            )
+        );
+
+        microfoneAtivo = Boolean(
+            motor.local?.getAudioTracks().some(
+                t => t.readyState === 'live' && t.enabled
+            )
+        );
+
+        microfone.disabled = !possuiMicrofone;
+
+        microfone.querySelector('i').className =
+            microfoneAtivo
+                ? 'bi bi-mic-fill'
+                : 'bi bi-mic-mute-fill';
+
+        microfone.setAttribute(
+            'aria-pressed',
+            String(!microfoneAtivo)
+        );
+
+        microfone.title = possuiMicrofone
+            ? (
+                microfoneAtivo
+                    ? 'Silenciar microfone'
+                    : 'Ativar microfone'
+            )
+            : 'Microfone indispon\u00edvel';
+
+        microfone.setAttribute(
+            'aria-label', microfone.title
+        );
+
+        const avisos = [];
+
+        if (chamada.status === 'aceita' && motor.local) {
+            if (!possuiMicrofone)
+                avisos.push('Microfone indispon\u00edvel');
+
+            if (
+                chamada.tipo === 'video' &&
+                !motor.cameraLocalAtiva()
+            ) {
+                avisos.push('C\u00e2mera desligada ou indispon\u00edvel');
+            }
+        }
+
+        avisoMidia.textContent = avisos.length
+            ? avisos.join(' \u2022 ') +
+                '. Voc\u00ea pode continuar na chamada.'
+            : '';
+
+        avisoMidia.hidden = avisos.length === 0;
+
+
         camera.disabled =
             motor.alterandoCamera ||
             !conectada;
+
+        if (
+            chamada.tipo === 'video' &&
+            chamada.status === 'aceita' &&
+            motor.cameraLocalAtiva()
+        ) consultarCameras();
+
+        alternarCamera.hidden =
+            chamada.tipo !== 'video' ||
+            chamada.status !== 'aceita' ||
+            quantidadeCameras === null ||
+            quantidadeCameras < 2;
+
+        alternarCamera.disabled =
+            motor.alterandoCamera ||
+            !conectada ||
+            !motor.cameraLocalAtiva() ||
+            quantidadeCameras === null ||
+            quantidadeCameras < 2;
 
         camera.querySelector('i').className =
             cameraAtiva
@@ -749,6 +1567,12 @@
         nomeLocal.hidden = local.hidden;
 
         remoto.hidden = !motor.cameraRemotaAtiva();
+
+        if (remoto.hidden) {
+            remoto.pause();
+        } else if (remoto.srcObject) {
+            remoto.play().catch(() => {});
+        }
 
         if (!video) {
             expandida = false;
@@ -836,6 +1660,7 @@
     };
 
     microfone.onclick = () => {
+        if (microfone.disabled) return;
         microfoneAtivo = !microfoneAtivo;
 
         motor.microfone(microfoneAtivo);
@@ -885,6 +1710,17 @@
         }
     };
 
+    alternarCamera.onclick = async () => {
+        if (alternarCamera.disabled) return;
+
+        alternarCamera.disabled = true;
+        camera.disabled = true;
+
+        await executar(
+            () => motor.alternarCamera()
+        );
+    };
+
     reproduzir.onclick = async () => {
         try {
             await audio.play();
@@ -920,20 +1756,21 @@
         evento => {
             const stream = evento.detail.stream;
 
-            if (remoto.srcObject !== stream)
-                remoto.srcObject = stream;
+            vincularFaixas(
+                audio,
+                stream.getAudioTracks()
+            );
 
-            remoto.play().catch(() => {});
+            vincularFaixas(
+                remoto,
+                stream.getVideoTracks()
+            );
 
-            if (audio.srcObject !== stream)
-                audio.srcObject = stream;
+            reproduzirAudio();
 
-            if (stream.getAudioTracks().length) {
-                audio.play().then(() => {
-                    reproduzir.hidden = true;
-                }).catch(() => {
-                    reproduzir.hidden = false;
-                });
+            if (remoto.srcObject &&
+                motor.cameraRemotaAtiva()) {
+                remoto.play().catch(() => {});
             }
 
             if (motor.chamada)
@@ -954,9 +1791,12 @@
             if (motor.chamada)
                 atualizar(motor.chamada);
 
-            if (estado === 'connected')
+            if (estado === 'connected') {
                 status.textContent =
                     'Chamada conectada';
+
+                reproduzirAudio();
+            }
 
             if (estado === 'disconnected')
                 status.textContent =

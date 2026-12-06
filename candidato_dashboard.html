@@ -22,23 +22,30 @@
     }
   </style>
 
-  <!-- EI2-TEMA-ANTES-DO-PAINT -->
+  <!-- EI2-TEMA-ANTES-DO-PAINT / V47 -->
   <script>
     (() => {
+      let tema = 'light';
       try {
+        const publico = localStorage.getItem('easyintern_auth_theme');
+        if (publico === 'dark' || publico === 'light') tema = publico;
         const token = localStorage.getItem('easyintern_token') || localStorage.getItem('ag_token');
-        if (!token) return;
-        // O JWT aqui serve somente como dica visual; a autenticacao continua no servidor.
-        const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-        const id = Number(JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='))).sub);
-        if (!Number.isSafeInteger(id) || id <= 0) return;
-        const tema = localStorage.getItem(`easyintern-dashboard-theme_usuario_${id}`);
-        if (tema === 'dark') document.documentElement.dataset.ei2InitialTheme = 'dark';
+        if (token) {
+          // JWT apenas como dica visual; autenticacao continua no servidor.
+          const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+          const id = Number(JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='))).sub);
+          if (Number.isSafeInteger(id) && id > 0) {
+            const salvo = localStorage.getItem(`easyintern-dashboard-theme_usuario_${id}`);
+            if (salvo === 'dark' || salvo === 'light') tema = salvo;
+          }
+        }
       } catch (_) {}
+      document.documentElement.dataset.ei2InitialTheme = tema;
     })();
   </script>
   <style>
     html[data-ei2-initial-theme="dark"] { background-color: #11111d; color-scheme: dark; }
+    html[data-ei2-initial-theme="light"] { background-color: #edeef2; color-scheme: light; }
   </style>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -150,18 +157,34 @@
 <link rel="stylesheet" href="/static/css/easyintern2-alertas.css?v=1">
 <link rel="stylesheet" href="/static/css/easyintern2-candidatura.css?v=2">
 <link rel="stylesheet" href="/static/css/easyintern2-navigation-fixes.css?v=20261202-modal-saida">
-<link rel="stylesheet" href="/static/css/easyintern2-acessibilidade.css?v=20261205-vlibras-original-v10">
-<script src="/static/js/easyintern2-acessibilidade.js?v=20261205-final-v17"></script>
-<link rel="stylesheet" href="/static/css/easyintern2-assistente-ia.css?v=20261205-headerfix2">
+<link rel="stylesheet" href="/static/css/easyintern2-acessibilidade.css?v=20261206-v44-09">
+<script src="/static/js/easyintern2-acessibilidade.js?v=20261205-v43-05b"></script>
+<link rel="stylesheet" href="/static/css/easyintern2-assistente-ia.css?v=20261205-v44-04">
 <link rel="stylesheet" href="/static/css/marco-municipios.css?v=3">
 <link rel="stylesheet" href="/static/css/marco-acessibilidade.css?v=1">
 <link rel="stylesheet" href="/static/css/marco-refinamento-visual.css?v=20261205-profile-v26">
 <link rel="stylesheet" href="/static/css/gabriel-layout-final.css?v=20261205-logout-mobile">
 <link rel="stylesheet" href="/static/css/murilo-candidaturas.css?v=4">
-<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261205-v42-integracao">
-<link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=20261205-v42-integracao">
+<link rel="stylesheet" href="/static/css/murilo-chat-redesign.css?v=20261206-v47-fix10">
+<link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=20261206-v44-11a">
 <link rel="stylesheet" href="/static/css/sinho-final.css?v=3">
 <link rel="stylesheet" href="/static/css/sinho-experiencia.css?v=acabamento-02">
+<link rel="stylesheet" href="/static/css/murilo-v44-responsive.css?v=20261206-1">
+<link rel="stylesheet" href="/static/css/murilo-v45-acabamento.css?v=20261206-45">
+
+  <!-- V47.7: evitar transicoes do tema durante inicializacao. -->
+  <style>html[data-v47-starting] *, html[data-v47-starting] *::before, html[data-v47-starting] *::after { transition-duration: 0s !important; transition-delay: 0s !important; }</style>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      root.setAttribute('data-v47-starting', '');
+      const liberar = () => root.removeAttribute('data-v47-starting');
+      const pronto = () => requestAnimationFrame(() => requestAnimationFrame(liberar));
+      document.addEventListener('DOMContentLoaded', pronto, {once: true});
+      window.addEventListener('pageshow', pronto, {once: true});
+      setTimeout(liberar, 2000);
+    })();
+  </script>
 </head>
 
 <body class="dash-body" data-panel="candidato">
@@ -704,7 +727,7 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="ei2-embedded">
     <div class="main">
       <button id="themeToggle" type="button" hidden></button>
-<div class="privacy-toolbar">
+<div class="privacy-toolbar" hidden>
       <button id="profileVisibility"
               class="secondary"
               type="button">
@@ -1032,27 +1055,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <i class="bi bi-pencil-square"></i>
               Editar perfil
             </button>
-<div class="ei-profile-visibility">
 
-<div class="ei-privacy-heading">
-    <i class="bi bi-shield-check" aria-hidden="true"></i>
-    <label for="ei-perfil-visibilidade">
-        Privacidade
-    </label>
-</div>
-<p class="ei-privacy-description">
-    Escolha quem pode encontrar seu perfil
-    na rede profissional.
-</p>
-
-    <select id="ei-perfil-visibilidade"
-        class="btn btn-ghost" disabled>
-<option value="true">P&uacute;blico</option>
-<option value="false" disabled>Privado (perfil anterior)</option>
-</select>
-    <small id="ei-perfil-visibilidade-status"
-        role="status" aria-live="polite"></small>
-</div>
 
           </div>
 <div class="ei2-profile-about">
@@ -1335,7 +1338,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <div class="es-heading">
     <h1>Configura&ccedil;&otilde;es</h1>
-    <p>Ajuste sua conta, privacidade e prefer&ecirc;ncias.</p>
+    <p>Ajuste sua conta e prefer&ecirc;ncias.</p>
 </div>
 
 <div class="es-layout">
@@ -1352,10 +1355,7 @@ document.addEventListener('DOMContentLoaded', () => {
             Notifica&ccedil;&otilde;es
         </button>
 
-        <button type="button" data-es-tab="privacidade">
-            <i class="bi bi-shield-check"></i>
-            Privacidade
-        </button>
+
 
         <button type="button" data-es-tab="acessibilidade">
           <i class="bi bi-universal-access" aria-hidden="true"></i>
@@ -1433,30 +1433,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <p id="notif-feedback" role="status"></p>
 </article>
 
-        <article class="es-panel" data-es-panel="privacidade" hidden>
-    <h2>Privacidade</h2>
-    <p>Seu perfil profissional pode ser encontrado por outros candidatos.</p>
 
-    <div class="es-row">
-        <div>
-            <strong>Perfil p&uacute;blico</strong>
-            <p>Permita que outros candidatos encontrem seu perfil.</p>
-        </div>
-
-        <select id="privacidade-publico"
-    aria-label="Visibilidade do perfil" disabled>
-<option value="true">P&uacute;blico</option>
-<option value="false" disabled>Privado (perfil anterior)</option>
-</select>
-    </div>
-
-    <button type="button" class="es-button"
-            id="privacidade-salvar" disabled>
-        Publicar perfil
-    </button>
-
-    <p id="privacidade-feedback" role="status"></p>
-</article>
 
         <article class="es-panel ei-a11y-panel" data-es-panel="acessibilidade" hidden>
         <header class="a11y-heading"><span class="a11y-icon"><i class="bi bi-universal-access" aria-hidden="true"></i></span><div><h2>Acessibilidade</h2><p>Uma experiência profissional do seu jeito.</p></div></header>
@@ -2094,10 +2071,10 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script type="module" src="https://esm.sh/number-flow"></script>
-  <script src="/static/js/dashboard.js?v=20261205-ia-acabamento"></script>
+  <script src="/static/js/dashboard.js?v=20261206-final-ia-v6"></script>
   <script src="/static/js/perfil-formacoes-habilidades.js?v=20261205-education-v22"></script>
   <script defer src="/static/js/curriculo-perfil.js?v=20261202-bug019"></script>
-  <script defer src="/static/js/chat.js?v=434"></script>
+  <script defer src="/static/js/chat.js?v=20261206-v47-fix10"></script>
 
 
 
@@ -2148,9 +2125,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
-<script defer src="/static/js/conexoes-integradas.js?v=20261205-v42-integracao"></script>
+<script defer src="/static/js/conexoes-integradas.js?v=20261206-v44-12"></script>
 <script defer src="/static/js/easyintern2-portfolio.js?v=20261205-final-v13"></script>
-<script defer src="/static/js/easyintern2-mensagens.js?v=20261205-v42-integracao"></script>
+<script defer src="/static/js/easyintern2-mensagens.js?v=20261206-v47-fix10"></script>
 
 <!-- EI2-FINAL-METRICS-SYNC -->
 <script>
@@ -2203,7 +2180,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script defer src="/static/js/easyintern2-configuracoes.js?v=20261202-gabriel-final5"></script>
 <script src="/static/js/easyintern2-alertas.js?v=1"></script>
-<script src="/static/js/perfil-imagens.js" defer></script>
+<script src="/static/js/perfil-imagens.js?v=20261206-v47-visual1" defer></script>
 <!-- EI2-ASSISTENTE-IA -->
 <aside id="ei-ai-panel" aria-labelledby="ei-ai-title" hidden>
   <header><img class="eazy-avatar" src="/static/img/sinho-avatar-original.webp" alt="" width="64" height="64"><div><h2 id="ei-ai-title">Sinho</h2><small>Mascote e IA do EasyIntern</small></div><button type="button" id="ei-ai-close" aria-label="Recolher assistente">−</button></header>
@@ -2213,12 +2190,12 @@ document.addEventListener('DOMContentLoaded', () => {
   <small id="ei-ai-status" role="status">Respostas de IA podem conter erros.</small>
 </aside>
 <button type="button" id="ei-ai-launch" aria-label="Abrir Sinho, assistente de carreira" aria-controls="ei-ai-panel" aria-expanded="false"><img class="eazy-avatar" src="/static/img/sinho-avatar-original.webp" alt="" width="64" height="64"></button>
-<script src="/static/js/easyintern2-assistente-ia.js?v=405" defer></script>
-<script src="/static/js/murilo-chat-redesign.js?v=20261205-v42-integracao"></script>
-<script src="/static/js/murilo-chat-webrtc.js?v=314"></script>
-<script src="/static/js/murilo-chat-chamadas-ui.js?v=20261205-v42-integracao"></script>
-
-
+<script src="/static/js/easyintern2-assistente-ia.js?v=20261206-final-ia-v6" defer></script>
+<script src="/static/js/murilo-chat-redesign.js?v=20261206-v47-fix10"></script>
+<script src="/static/js/murilo-chat-webrtc.js?v=20261206-v44-11a"></script>
+<script src="/static/js/murilo-chat-chamadas-ui.js?v=20261206-v47-lote4"></script>
+<script defer src="/static/js/murilo-chat-historico.js?v=20261206-v47-horarios"></script>
 <script src="/static/js/sinho-experiencia.js?v=20261205-1" defer></script>
+<script defer src="/static/js/murilo-v44-responsive.js?v=20261206-1"></script>
 </body>
 </html>

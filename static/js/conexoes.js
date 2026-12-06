@@ -399,6 +399,7 @@ async function abrirPerfil(id) {
 
 async function carregarPrivacidade() {
   const botao = $("profileVisibility");
+  if (!botao || botao.closest("[hidden]")) return;
 
   try {
     const resultado = await api(
@@ -418,6 +419,7 @@ async function carregarPrivacidade() {
 
 async function alterarPrivacidade() {
   const botao = $("profileVisibility");
+  if (!botao || botao.closest("[hidden]")) return;
   const publico = true;
 
   botao.disabled = true;
@@ -466,12 +468,15 @@ document.querySelectorAll("[data-tab]").forEach(botao => {
   });
 });
 
+function atualizarRotuloTemaV47() {
+  $("themeToggle").textContent = document.documentElement.dataset.theme === "light"
+    ? "🌙 Modo escuro" : "☀️ Modo claro";
+}
+atualizarRotuloTemaV47();
 $("themeToggle").addEventListener("click", () => {
   const claro = document.documentElement.dataset.theme !== "light";
   document.documentElement.dataset.theme = claro ? "light" : "dark";
-  $("themeToggle").textContent = claro
-    ? "🌙 Modo escuro"
-    : "☀️ Modo claro";
+  atualizarRotuloTemaV47();
 });
 
 $("closeDialog").onclick = () =>
@@ -482,7 +487,8 @@ $("profileDialog").addEventListener("click", e => {
     $("profileDialog").close();
 });
 
-$("profileVisibility").onclick = alterarPrivacidade;
+if ($("profileVisibility") && !$("profileVisibility").closest("[hidden]"))
+  $("profileVisibility").onclick = alterarPrivacidade;
 
 carregarPrivacidade();
 pesquisar();
@@ -496,6 +502,7 @@ if (new URLSearchParams(location.search).get('embedded') === '1'
         const tema = window.parent.document.body.dataset.theme;
         document.documentElement.dataset.theme =
             tema === 'dark' ? 'dark' : 'light';
+        atualizarRotuloTemaV47();
     }
 
     sincronizar();

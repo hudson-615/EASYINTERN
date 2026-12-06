@@ -365,6 +365,119 @@ def criar_chamada(
         return resultado
 
 
+
+
+# V44.05 - HISTORICO DE CHAMADAS
+
+@router.get("/conversas/{modalidade}/{id_chat}/historico")
+def consultar_historico_chamadas(
+    modalidade: Literal["empresa", "social"],
+    response: Response,
+    id_chat: int = Path(gt=0, le=2147483647),
+    antes_de: int = Query(default=0, ge=0),
+    limite: int = Query(default=50, ge=1, le=100),
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    response.headers["Cache-Control"] = "private, no-store"
+
+    with banco_chat() as (conn, cursor):
+        origem, destino = autorizar_conversa(
+            cursor, modalidade, id_chat, token
+        )
+
+        expirar_chamadas(cursor, origem)
+        limpar_chamadas_invalidas(cursor, origem)
+
+        consulta = """
+            SELECT
+                id_chamada,
+                tipo,
+                status,
+                id_usuario_origem,
+                criada_em,
+                atendida_em,
+                encerrada_em
+            FROM chat_chamadas
+            WHERE modalidade = %s
+              AND id_chat = %s
+              AND (
+                  (
+                      id_usuario_origem = %s
+                      AND id_usuario_destino = %s
+                  )
+                  OR (
+                      id_usuario_origem = %s
+                      AND id_usuario_destino = %s
+                  )
+              )
+              AND status IN (
+                  'expirada',
+                  'recusada',
+                  'cancelada',
+                  'encerrada'
+              )
+        """
+
+        parametros = [
+            modalidade, id_chat,
+            origem, destino,
+            destino, origem
+        ]
+
+        if antes_de:
+            consulta += " AND id_chamada < %s"
+            parametros.append(antes_de)
+
+        consulta += " ORDER BY id_chamada DESC LIMIT %s"
+        parametros.append(limite + 1)
+
+        cursor.execute(consulta, tuple(parametros))
+        registros = cursor.fetchall()
+
+        tem_mais = len(registros) > limite
+        registros = registros[:limite]
+        items = []
+
+        for registro in registros:
+            atendida = registro["atendida_em"]
+            encerrada = registro["encerrada_em"]
+
+            duracao = (
+                min(7200, max(0, int(
+                    (encerrada - atendida).total_seconds()
+                )))
+                if atendida and encerrada else None
+            )
+
+            items.append({
+                "id_chamada": registro["id_chamada"],
+                "modalidade": modalidade,
+                "id_chat": id_chat,
+                "tipo": registro["tipo"],
+                "status": registro["status"],
+                "minha": (
+                    registro["id_usuario_origem"] == origem
+                ),
+                "criada_em": registro["criada_em"],
+                "atendida_em": atendida,
+                "encerrada_em": encerrada,
+                "duracao_segundos": duracao
+            })
+
+        proximo = (
+            registros[-1]["id_chamada"]
+            if tem_mais and registros else None
+        )
+
+        conn.commit()
+
+        return {
+            "items": list(reversed(items)),
+            "tem_mais": tem_mais,
+            "proximo_antes_de": proximo
+        }
+
+
 @router.get("/ativas")
 def consultar_chamadas_ativas(
     response: Response,
@@ -546,6 +659,162 @@ def consultar_foto_participante(
             "X-Content-Type-Options": "nosniff"
         }
     )
+
+
+
+
+# V44.10B - QUICK REPLY API
+
+from chat.schemas import EnviarMensagem
+from social.chat_routes import NovaMensagem
+
+
+@router.post("/{id_chamada}/responder")
+def responder_chamada(
+    dados: NovaMensagem,
+    id_chamada: int = Path(gt=0),
+    token: dict = Depends(obter_usuario_autenticado)
+):
+    with banco_chat() as (conn, cursor):
+
+        usuario, chamada = autorizar_chamada(
+            cursor, id_chamada, token
+        )
+
+        if usuario != chamada["id_usuario_destino"]:
+            raise HTTPException(
+                403, "Acao nao autorizada."
+            )
+
+        if chamada["status"] != "chamando":
+            raise HTTPException(
+                409, "Chamada nao esta pendente."
+            )
+
+        modalidade = chamada["modalidade"]
+        id_chat = chamada["id_chat"]
+        destinatario = chamada["id_usuario_origem"]
+
+        uuid = str(dados.uuid_cliente)
+        conteudo = dados.conteudo
+
+        # A recusa e a mensagem pertencem
+        # a mesma transacao do banco.
+
+        alterar_chamada(
+            cursor,
+            id_chamada,
+            usuario,
+            "recusar"
+        )
+
+        if modalidade == "empresa":
+
+            mensagem = EnviarMensagem(
+                conteudo=conteudo,
+                uuid_cliente=dados.uuid_cliente
+            )
+
+            cursor.execute("""
+                INSERT INTO mensagens (
+                    id_chat,
+                    id_remetente,
+                    conteudo,
+                    tipo,
+                    uuid_cliente
+                )
+                VALUES (%s, %s, %s, 'texto', %s)
+            """, (
+                id_chat,
+                usuario,
+                mensagem.conteudo,
+                uuid
+            ))
+
+            id_mensagem = cursor.lastrowid
+
+            cursor.execute("""
+                INSERT INTO notificacoes_ws (
+                    id_usuario,
+                    tipo_evento,
+                    referencia_id,
+                    mensagem
+                )
+                VALUES (
+                    %s,
+                    'NOVA_MENSAGEM',
+                    %s,
+                    'Voce recebeu uma nova mensagem.'
+                )
+            """, (
+                destinatario,
+                id_mensagem
+            ))
+
+        elif modalidade == "social":
+
+            candidato = candidato_conexao(
+                cursor, token
+            )
+
+            autorizar_chat(
+                cursor, id_chat, candidato
+            )
+
+            cursor.execute("""
+                INSERT INTO mensagens_candidatos (
+                    id_chat,
+                    id_remetente,
+                    conteudo,
+                    uuid_cliente
+                )
+                VALUES (%s, %s, %s, %s)
+            """, (
+                id_chat,
+                candidato,
+                conteudo,
+                uuid
+            ))
+
+            id_mensagem = cursor.lastrowid
+
+            cursor.execute("""
+                INSERT INTO notificacoes_ws (
+                    id_usuario,
+                    tipo_evento,
+                    referencia_id,
+                    mensagem
+                )
+                SELECT
+                    u.id_usuario,
+                    'NOVA_MENSAGEM_SOCIAL',
+                    %s,
+                    'Voce recebeu uma nova mensagem de uma conexao.'
+                FROM usuarios u
+                LEFT JOIN preferencias_notificacoes p
+                    ON p.id_usuario = u.id_usuario
+                WHERE u.id_usuario = %s
+                  AND u.ativo = 1
+                  AND u.deletado_em IS NULL
+                  AND COALESCE(p.mensagens, 1) = 1
+            """, (
+                id_mensagem,
+                destinatario
+            ))
+
+        else:
+            raise HTTPException(
+                400, "Modalidade invalida."
+            )
+
+        conn.commit()
+
+        return {
+            "id_chamada": id_chamada,
+            "id_mensagem": id_mensagem,
+            "status": "recusada",
+            "mensagem_enviada": True
+        }
 
 
 @router.patch("/{id_chamada}")

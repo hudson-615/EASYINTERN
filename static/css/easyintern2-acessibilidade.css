@@ -219,3 +219,36 @@ html[data-ei-libras-disabled] iframe[src*="vlibras.gov.br"] {
     opacity: 0 !important;
     pointer-events: none !important;
 }
+
+
+/* V44.08 - VLIBRAS ACCESSIBILITY PRIORITY */
+
+html:not([data-ei-libras-disabled]) body [vw] {
+    z-index: 2147483001 !important;
+}
+
+html:not([data-ei-libras-disabled])
+body [vw-access-button] {
+    z-index: 2147483002 !important;
+}
+
+html:not([data-ei-libras-disabled])
+body [vw-plugin-wrapper].active {
+    z-index: 2147483003 !important;
+}
+
+/* Keep mobile access outside the Sinho launcher. */
+
+@media (max-width: 760px) {
+    html:not([data-ei-libras-disabled])
+    body [vw]:not(:has([vw-plugin-wrapper].active)) {
+        position: fixed !important;
+        left: 12px !important;
+        right: auto !important;
+        top: auto !important;
+        bottom: calc(
+            10px + env(safe-area-inset-bottom, 0px)
+        ) !important;
+        transform: none !important;
+    }
+}
