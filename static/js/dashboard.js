@@ -1757,8 +1757,8 @@ function recSetupLocalizacao(form) {
   const botao = document.getElementById('rec-usar-localizacao');
 
   botao.addEventListener('click', () => {
-    if (!navigator.geolocation) {
-      status.textContent = 'Geolocalização indisponível.';
+    if (!window.isSecureContext || !navigator.geolocation) {
+      status.textContent = 'A localização exige HTTPS ou localhost e permissão do navegador.';
       return;
     }
 
@@ -1776,21 +1776,23 @@ function recSetupLocalizacao(form) {
           longitude: Number(posicao.coords.longitude.toFixed(3))
         };
 
-        status.textContent = 'Busca por proximidade ativada.';
+        status.textContent = 'Buscando vagas com localização cadastrada...';
         botao.disabled = false;
 
         recSearchState.pagina = 1;
         loadVagasRecomendadas();
       },
 
-      () => {
+      erro => {
         if (pedido !== recPedidoGeo) return;
 
         botao.disabled = false;
-
-        status.textContent = recLocalizacao
-          ? 'Não foi possível atualizar. Localização anterior mantida.'
-          : 'Localização indisponível ou permissão negada.';
+        const motivo = {
+          1: 'Permissão negada. Autorize a localização nas configurações do navegador.',
+          2: 'Localização indisponível. Verifique os serviços de localização do dispositivo.',
+          3: 'Tempo de localização esgotado. Tente novamente.'
+        }[erro.code] || 'Não foi possível obter a localização.';
+        status.textContent = motivo + (recLocalizacao ? ' Localização anterior mantida.' : '');
       },
 
       {
@@ -1937,6 +1939,13 @@ async function loadVagasRecomendadas() {
     allVagasRec = dados.items;
     recSearchState.total = Number(dados.total) || 0;
     recSearchState.proxima = Boolean(dados.tem_proxima);
+    if (recLocalizacao) {
+      const geoStatus = document.getElementById('rec-geo-status');
+      const raio = recValor('rec-raio') || '20';
+      if (geoStatus) geoStatus.textContent = recSearchState.total
+        ? `${recSearchState.total} vaga(s) com coordenadas em até ${raio} km.`
+        : `Nenhuma vaga presencial ou híbrida com coordenadas em até ${raio} km para os filtros atuais. Amplie o raio ou revise os filtros.`;
+    }
     renderVagasRec('todos');
     setText('rec-count', `${recSearchState.total} ${recSearchState.total === 1 ? 'vaga' : 'vagas'}`);
 
@@ -1952,6 +1961,10 @@ async function loadVagasRecomendadas() {
   } catch (erro) {
     if (idPedido !== recSearchState.requestId) return;
     console.warn('Erro ao carregar vagas:', erro.message);
+    if (recLocalizacao) {
+      const geoStatus = document.getElementById('rec-geo-status');
+      if (geoStatus) geoStatus.textContent = 'Localização obtida, mas a consulta falhou. Tente novamente.';
+    }
     allVagasRec = [];
     recSearchState.proxima = false;
     setText('rec-count', '— vagas');
@@ -2006,7 +2019,7 @@ function renderVagasRec(filtro = 'todos') {
         <h4>Nenhuma vaga encontrada.</h4>
 
         <p>
-          Tente mudar o filtro ou aguarde novas vagas.
+          ${recLocalizacao ? 'A busca por distância inclui somente vagas presenciais ou híbridas com coordenadas cadastradas. Vagas remotas ou sem coordenadas não entram no cálculo.' : 'Tente mudar o filtro ou aguarde novas vagas.'}
         </p>
         <button type="button"
                 class="btn btn-secondary btn-sm"
@@ -4664,6 +4677,12 @@ function setupDashboardCarousel(
       wrapper
         .querySelectorAll('.stat-card')
         .forEach(card => {
+          if (card.dataset.eiCarouselLink === '1') {
+            card.removeAttribute('role');
+            card.removeAttribute('tabindex');
+            card.removeAttribute('aria-label');
+            delete card.dataset.eiCarouselLink;
+          }
           grid.appendChild(card);
         });
 
@@ -4738,6 +4757,64 @@ function setupDashboardCarousel(
   const cards = Array.from(
     track.querySelectorAll('.stat-card')
   );
+
+  // EI-GAB-V7: clique sem movimento navega; arraste preserva o comportamento existente.
+  if (grid.closest('#section-overview') && document.body.dataset.panel !== 'empresa') {
+    const destinos = {
+      'stat-candidaturas': ['candidaturas', 'todos', 'Abrir todas as candidaturas'],
+      'stat-aprovadas': ['candidaturas', 'aprovado', 'Abrir candidaturas aprovadas'],
+      'stat-em-analise': ['candidaturas', 'em_analise', 'Abrir candidaturas em análise'],
+      'stat-match': ['candidaturas', 'todos', 'Abrir candidaturas e seus Matches']
+    };
+    const abrirCard = card => {
+      const destino = destinos[card.id];
+      if (!destino) return;
+      navigateTo(destino[0]);
+      const filtro = document.querySelector(`#section-candidaturas [data-filter="${destino[1]}"]`);
+      if (filtro) filtro.click();
+    };
+    cards.forEach(card => {
+      const destino = destinos[card.id];
+      if (!destino) return;
+      card.setAttribute('role', 'link');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', destino[2]);
+      card.dataset.eiCarouselLink = '1';
+    });
+    // O wrapper pode ser reutilizado quando o modelo muda. Substituir o handler evita duplicatas.
+    if (!track.dataset.eiCarouselEvents) {
+      track.dataset.eiCarouselEvents = '1';
+      let inicio = null;
+      let arrastou = false;
+      track.addEventListener('pointerdown', e => {
+        if (!e.isPrimary || e.button !== 0) return;
+        inicio = {x:e.clientX, y:e.clientY, id:e.pointerId};
+        arrastou = false;
+      });
+      track.addEventListener('pointermove', e => {
+        if (inicio && inicio.id === e.pointerId && Math.hypot(e.clientX-inicio.x, e.clientY-inicio.y) > 8) arrastou = true;
+      });
+      track.addEventListener('pointercancel', () => { arrastou = true; inicio = null; });
+      track.addEventListener('pointerup', e => {
+        if (inicio && inicio.id === e.pointerId && Math.hypot(e.clientX-inicio.x, e.clientY-inicio.y) > 8) arrastou = true;
+        inicio = null;
+      });
+      track.addEventListener('dragstart', () => { arrastou = true; });
+      track.addEventListener('click', e => {
+        const card = e.target.closest('.stat-card[data-ei-carousel-link]');
+        if (!card || e.target.closest('.drag-handle, button, a, input, select, textarea')) return;
+        if (arrastou && e.detail !== 0) { arrastou = false; return; }
+        abrirCard(card);
+      });
+      track.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const card = e.target.closest('.stat-card[data-ei-carousel-link]');
+        if (!card || e.target !== card) return;
+        e.preventDefault();
+        abrirCard(card);
+      });
+    }
+  }
 
   const anterior = wrapper.querySelector(
     '#carousel-btn-prev'
