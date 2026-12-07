@@ -2789,8 +2789,7 @@
             },
             async prepararImagens(items) {
                 if (!cache) await consulta;
-                if (!ctx.valido() || s.aberturaV54!==ticket || !s.cacheV54) return;
-                limparPreviewsV47();
+                if (!ctx.valido() || !s.cacheV54) return;
                 const ids=new Set((items||[]).map(m=>String(m.id_mensagem)));
                 const fotos=s.arquivos.filter(a=>ids.has(String(a.id_mensagem)) && mimeV47.test(a.mime_type||'') && Number(a.tamanho_bytes)<=5242880)
                     .sort((a,b)=>Number(b.id_mensagem)-Number(a.id_mensagem)).slice(0,2);

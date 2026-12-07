@@ -897,6 +897,7 @@ function dataUtcV47(valor) {
     let ultimo = 0;
     let ultimaLeituraConfirmada = 0;
     let sessaoLeituraConfirmada = null;
+    const leiturasPendentesV56 = new Map();
     let carregando = false;
     let enviando = false;
     let geracao = 0;
@@ -1413,6 +1414,7 @@ function dataUtcV47(valor) {
 
     // V47.01: short-lived, session-scoped message previews (memory only).
     const cacheV47 = new Map();
+    const consultasMensagensSocialV56 = new Map();
     // V53: bounded render cache, only for the same authenticated session.
     const nosV53 = new Map();
     function guardarNosV53(id, painel) {
@@ -1453,6 +1455,10 @@ function dataUtcV47(valor) {
         const credencial = credencialV47();
         if (credencial !== donoCacheV47) {
             cacheV47.clear();
+            consultasMensagensSocialV56.clear();
+            leiturasPendentesV56.clear();
+            prefetchV47Ativo = false;
+            prefetchV47Ultimo = 0;
             nosV53.clear();
             estadoConversaV47.clear();
             donoCacheV47 = credencial;
@@ -1476,36 +1482,49 @@ function dataUtcV47(valor) {
         }});
         while (cacheV47.size > 8) cacheV47.delete(cacheV47.keys().next().value);
     }
-    // V47.02: intent-based prefetch, never creates chats or marks read.
+    // V56: share speculative and selected-conversation requests by session and chat id.
+    function consultarMensagensSocialV56(id, credencial = credencialV47()) {
+        if (!id || !credencial || credencial !== credencialV47())
+            return Promise.reject(new Error('Sessao alterada.'));
+        const chave = String(credencial) + ':' + String(id);
+        const existente = consultasMensagensSocialV56.get(chave);
+        if (existente) return existente;
+        const tarefa = api(`/conversas/${id}/mensagens?limite=50`)
+            .then(dados => {
+                if (credencial === credencialV47()) gravarCacheV47(id, dados, credencial);
+                return dados;
+            })
+            .finally(() => {
+                if (consultasMensagensSocialV56.get(chave) === tarefa)
+                    consultasMensagensSocialV56.delete(chave);
+            });
+        consultasMensagensSocialV56.set(chave, tarefa);
+        return tarefa;
+    }
+    // V47.02/V56: one speculative request at a time; the click reuses it.
     let prefetchV47Ativo = false;
     let prefetchV47Ultimo = 0;
     function prepararV47(botao, id) {
         if (!id) return;
         let timer = null;
         const cancelar = () => { clearTimeout(timer); timer = null; };
+        const iniciar = () => {
+            cancelar();
+            if (!botao.isConnected || document.visibilityState !== 'visible' ||
+                !(painel.getClientRects().length > 0 && !painel.hidden) || prefetchV47Ativo ||
+                String(atual?.id_chat) === String(id) ||
+                Date.now() - prefetchV47Ultimo < 750 || lerCacheV47(id)) return;
+            const credencial = validarCacheV47();
+            if (!credencial) return;
+            prefetchV47Ativo = true;
+            prefetchV47Ultimo = Date.now();
+            void consultarMensagensSocialV56(id, credencial)
+                .catch(() => {})
+                .finally(() => { prefetchV47Ativo = false; });
+        };
         const agendar = () => {
             cancelar();
-            timer = setTimeout(async () => {
-                timer = null;
-                if (!botao.isConnected || document.visibilityState !== 'visible' ||
-                    !(painel.getClientRects().length > 0 && !painel.hidden) || prefetchV47Ativo ||
-                    String(atual?.id_chat) === String(id) ||
-                    Date.now() - prefetchV47Ultimo < 2000 || lerCacheV47(id)) return;
-                const credencial = validarCacheV47();
-                if (!credencial) return;
-                const epoca = geracao;
-                prefetchV47Ativo = true;
-                prefetchV47Ultimo = Date.now();
-                try {
-                    const dados = await api(`/conversas/${id}/mensagens?limite=50`);
-                    if (epoca === geracao && credencial === validarCacheV47() &&
-                        botao.isConnected && document.visibilityState === 'visible') {
-                        gravarCacheV47(id, dados, credencial);
-                    }
-                } catch (_) {
-                    // Speculative request: errors must not affect the open conversation.
-                } finally { prefetchV47Ativo = false; }
-            }, 180);
+            timer = setTimeout(iniciar, 90);
         };
         botao.addEventListener('pointerenter', agendar);
         botao.addEventListener('pointerleave', cancelar);
@@ -1515,7 +1534,11 @@ function dataUtcV47(valor) {
     }
 
     window.addEventListener('storage', validarCacheV47);
-    window.addEventListener('pagehide', () => { cacheV47.clear(); nosV53.clear(); estadoConversaV47.clear(); });
+    window.addEventListener('pagehide', () => {
+        cacheV47.clear(); consultasMensagensSocialV56.clear();
+        leiturasPendentesV56.clear();
+        nosV53.clear(); estadoConversaV47.clear();
+    });
 
     let aberturaV47 = null;
     let aberturaCoordenadaV54 = null;
@@ -1585,7 +1608,7 @@ function dataUtcV47(valor) {
         window.EasyInternDetalhesV54?.('social');
         const historicoV54 = window.EasyInternPrepararHistoricoV54?.('social');
         const anexosV54 = window.EasyInternPrepararAnexosV54?.('social');
-        const exibirPreviaV54 = Boolean(previa && (!historicoV54 || historicoV54.cache) && (!anexosV54 || (anexosV54.cache && (anexosV54.imagensProntas?.(previa.items) ?? true))));
+        const exibirPreviaV54 = Boolean(previa);
         const coordenadaV54 = {versao, historico: historicoV54, anexos: anexosV54, exibirPrevia: exibirPreviaV54};
         aberturaCoordenadaV54 = coordenadaV54;
         previaExibidaV47 = exibirPreviaV54 ? {versao, items: previa.items || []} : null;
@@ -1794,18 +1817,14 @@ function dataUtcV47(valor) {
         const rota = `/conversas/${id}/mensagens`;
         const credencial = credencialV47();
 
-        const dados = await api(
-            rota + (inicial ? '' : `?depois_de=${ultimo}`)
-        );
+        const dados = inicial
+            ? await consultarMensagensSocialV56(id, credencial)
+            : await api(rota + `?depois_de=${ultimo}`);
 
         if (versao !== geracao || atual?.id_chat !== id || credencial !== credencialV47())
             return;
 
         const coordenadaV54 = inicial && aberturaCoordenadaV54?.versao === versao ? aberturaCoordenadaV54 : null;
-        if (coordenadaV54 && !coordenadaV54.exibirPrevia) {
-            await window.EasyInternAguardarV54?.(coordenadaV54.historico?.pronta, coordenadaV54.anexos?.pronta, coordenadaV54.anexos?.prepararImagens?.(dados.items));
-            if (versao !== geracao || atual?.id_chat !== id || credencial !== credencialV47()) return;
-        }
         const pertoDoFim = mensagens.scrollHeight - mensagens.scrollTop - mensagens.clientHeight < 100;
 
         const preservarPrevia = inicial && previaExibidaV47?.versao === versao;
@@ -1861,6 +1880,12 @@ function dataUtcV47(valor) {
             coordenadaV54.historico?.concluir();
             coordenadaV54.anexos?.concluir();
             window.EasyInternFinalizarVisualV54?.('social');
+            if (!coordenadaV54.exibirPrevia) {
+                try {
+                    const preparo = coordenadaV54.anexos?.prepararImagens?.(dados.items);
+                    if (preparo && typeof preparo.catch === 'function') void preparo.catch(() => {});
+                } catch (_) {}
+            }
         } else if (inicial) window.EasyInternHistoricoV53?.('social');
         mostrarFilaV47();
 
@@ -1883,26 +1908,32 @@ function dataUtcV47(valor) {
 
             const ateId = ultimo;
 
-            await api(
-                `/conversas/${id}/leitura?ate_id=${ateId}`,
-                {method: 'PATCH'}
-            );
+            // Read receipt is secondary to painting the conversation; serialize per session/chat.
+            const chaveLeituraV56 = String(sessaoLeitura) + ':' + String(id);
+            if (!leiturasPendentesV56.has(chaveLeituraV56)) {
+                const tarefaLeituraV56 = api(
+                    `/conversas/${id}/leitura?ate_id=${ateId}`,
+                    {method: 'PATCH'}
+                ).then(() => {
+                    const sessaoAtual =
+                        localStorage.getItem('easyintern_token') ||
+                        localStorage.getItem('ag_token');
 
-            const sessaoAtual =
-                localStorage.getItem('easyintern_token') ||
-                localStorage.getItem('ag_token');
-
-            if (versao === geracao &&
-                atual?.id_chat === id &&
-                sessaoAtual === sessaoLeitura) {
-
-                ultimaLeituraConfirmada = Math.max(
-                    ultimaLeituraConfirmada, ateId
-                );
-                sessaoLeituraConfirmada = sessaoLeitura;
+                    if (versao === geracao &&
+                        atual?.id_chat === id &&
+                        sessaoAtual === sessaoLeitura) {
+                        ultimaLeituraConfirmada = Math.max(
+                            ultimaLeituraConfirmada, ateId
+                        );
+                        sessaoLeituraConfirmada = sessaoLeitura;
+                    }
+                    window.dispatchEvent(new Event('ei2-message-read'));
+                }).catch(() => {}).finally(() => {
+                    if (leiturasPendentesV56.get(chaveLeituraV56) === tarefaLeituraV56)
+                        leiturasPendentesV56.delete(chaveLeituraV56);
+                });
+                leiturasPendentesV56.set(chaveLeituraV56, tarefaLeituraV56);
             }
-
-            window.dispatchEvent(new Event('ei2-message-read'));
         }
     }
 
