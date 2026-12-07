@@ -21,6 +21,7 @@ function dataUtcV47(valor) {
         !painelRecrutadores || !painelRede) return;
 
     function alternar(social) {
+        const mudouV53 = painelRecrutadores.hidden !== social || painelRede.hidden !== !social;
         for (const [botao, ativo] of [[recrutadores, !social], [rede, social]]) {
             if (botao.classList.contains('active') !== ativo) {
                 botao.classList.toggle('active', ativo);
@@ -31,6 +32,7 @@ function dataUtcV47(valor) {
         }
         if (painelRecrutadores.hidden !== social) painelRecrutadores.hidden = social;
         if (painelRede.hidden !== !social) painelRede.hidden = !social;
+        if (mudouV53) window.dispatchEvent(new CustomEvent('ei-chat-aba-v53', {detail:{social}}));
     }
 
     recrutadores.onclick = () => alternar(false);
@@ -153,11 +155,11 @@ function dataUtcV47(valor) {
                 .join('')
                 .toUpperCase();
 
-            botao.dataset.ecInitials = iniciais || '?';
+            if (botao.dataset.ecInitials !== (iniciais || '?')) botao.dataset.ecInitials = iniciais || '?';
 
             const visivel = normalizar(botao.textContent).includes(termo);
 
-            botao.hidden = !visivel;
+            if (botao.hidden !== !visivel) botao.hidden = !visivel;
 
             if (visivel) encontrados++;
         });
@@ -227,7 +229,12 @@ function dataUtcV47(valor) {
         }
     }
 
-    new MutationObserver(atualizarLista).observe(lista, {
+    let listaAgendadaV53 = false;
+    new MutationObserver(() => {
+        if (listaAgendadaV53) return;
+        listaAgendadaV53 = true;
+        requestAnimationFrame(() => { listaAgendadaV53 = false; atualizarLista(); });
+    }).observe(lista, {
         childList: true,
         subtree: true,
         characterData: true
@@ -1406,6 +1413,25 @@ function dataUtcV47(valor) {
 
     // V47.01: short-lived, session-scoped message previews (memory only).
     const cacheV47 = new Map();
+    // V53: bounded render cache, only for the same authenticated session.
+    const nosV53 = new Map();
+    function guardarNosV53(id, painel) {
+        if (!id || !validarCacheV47()) return;
+        const chave = String(id);
+        const nos = [...painel.children].filter(no => no.matches('.sc-message[data-id]') && !no.querySelector('img, .mc-file-card, [data-v47-pending]')).slice(-50);
+        nosV53.delete(chave);
+        nosV53.set(chave, {hora:Date.now(), nos});
+        while (nosV53.size > 8) nosV53.delete(nosV53.keys().next().value);
+    }
+    function recuperarNosV53(id, painel) {
+        if (!validarCacheV47()) return false;
+        const chave = String(id), entrada = nosV53.get(chave);
+        nosV53.delete(chave);
+        if (!entrada || Date.now()-entrada.hora > 60000) return false;
+        painel.replaceChildren(...entrada.nos);
+        return true;
+    }
+
     const estadoConversaV47 = new Map();
     function salvarEstadoV47(id, campo, painel) {
         if (!id || !credencialV47() || credencialV47() !== donoCacheV47) return;
@@ -1427,6 +1453,7 @@ function dataUtcV47(valor) {
         const credencial = credencialV47();
         if (credencial !== donoCacheV47) {
             cacheV47.clear();
+            nosV53.clear();
             estadoConversaV47.clear();
             donoCacheV47 = credencial;
         }
@@ -1488,14 +1515,17 @@ function dataUtcV47(valor) {
     }
 
     window.addEventListener('storage', validarCacheV47);
-    window.addEventListener('pagehide', () => { cacheV47.clear(); estadoConversaV47.clear(); });
+    window.addEventListener('pagehide', () => { cacheV47.clear(); nosV53.clear(); estadoConversaV47.clear(); });
 
     let aberturaV47 = null;
     let previaExibidaV47 = null;
     let recentesV51 = [];
     let maisV51 = false;
     async function abrirContato(c) {
-        if (atual && aberturaV47 !== geracao) salvarEstadoV47(atual.id_chat, campo, mensagens);
+        if (atual && aberturaV47 !== geracao) {
+            salvarEstadoV47(atual.id_chat, campo, mensagens);
+            guardarNosV53(atual.id_chat, mensagens);
+        }
         const credencial = validarCacheV47();
         const versao = ++geracao;
         bloquearCampo(true);
@@ -1556,7 +1586,18 @@ function dataUtcV47(valor) {
         maisV51 = Boolean(previa?.tem_mais);
         mensagens.replaceChildren();
         if (previa) {
-            (previa.items || []).forEach(m => mensagens.append(balao(m)));
+            recuperarNosV53(id, mensagens);
+            const existentesV53 = new Map([...mensagens.children].map(no => [no.dataset.id,no]));
+            // Reuse only nodes whose content still matches the cached snapshot.
+            const desejadosV53 = (previa.items || []).map(m => {
+                const no = existentesV53.get(String(m.id_mensagem));
+                return no && no.dataset.mcTimestamp === String(m.enviada_em || '') &&
+                    no.firstElementChild?.textContent === String(m.conteudo || '') &&
+                    no.classList.contains('minha') === Boolean(m.minha) ? no : balao(m);
+            });
+            if (window.EasyInternLinhaTempoV51) window.EasyInternLinhaTempoV51(mensagens,desejadosV53);
+            else mensagens.replaceChildren(...desejadosV53);
+            window.EasyInternHistoricoV53?.('social');
             atualizarSeparadoresSocial();
             sincronizarLeituraSocial(previa);
             mensagens.scrollTop = mensagens.scrollHeight;
@@ -1566,10 +1607,12 @@ function dataUtcV47(valor) {
         }
         mostrarFilaV47();
         aberturaV47 = versao;
+        window.EasyInternHistoricoV53?.('social', !previa);
         try {
             await carregarMensagens(true);
         } catch (erro) {
             cacheV47.delete(String(id));
+            nosV53.delete(String(id));
             estadoConversaV47.delete(String(id));
             if (versao === geracao) fecharConversa();
             throw erro;
@@ -1798,6 +1841,7 @@ function dataUtcV47(valor) {
         }
 
         sincronizarLeituraSocial(dados);
+        if (inicial) window.EasyInternHistoricoV53?.('social');
         mostrarFilaV47();
 
         if (inicial && !preservarPrevia) {
@@ -2066,7 +2110,7 @@ function dataUtcV47(valor) {
         }
     });
 
-    aba.addEventListener('click', () => atualizar(true));
+    window.addEventListener('ei-chat-aba-v53', e => { if (e.detail?.social === true) void atualizar(true); });
 
     // V48.22: warm only the contact list after dashboard load.
     // Never creates a conversation, fetches messages or marks them as read.

@@ -88,9 +88,8 @@
                 ? '.sc-contact' : '.ei-chat-conversa';
 
             lista?.querySelectorAll(seletor).forEach(botao => {
-                botao.dataset.ecInitials = iniciais(
-                    botao.querySelector('strong')?.textContent
-                );
+                const valor = iniciais(botao.querySelector('strong')?.textContent);
+                if (botao.dataset.ecInitials !== valor) botao.dataset.ecInitials = valor;
             });
 
             const selecionada = lista?.querySelector(
@@ -625,7 +624,12 @@
             }
         }
 
-        new MutationObserver(atualizar).observe(mensagens, {
+        let agendadoV53 = false;
+        new MutationObserver(() => {
+            if (agendadoV53) return;
+            agendadoV53 = true;
+            requestAnimationFrame(() => { agendadoV53 = false; atualizar(); });
+        }).observe(mensagens, {
             childList: true,
             subtree: true,
             characterData: true
@@ -967,6 +971,8 @@
     modal.querySelector('.mc-modal-footer button')
         .addEventListener('click', () => modal.close());
 
+    const perfisV53 = new Map();
+    let donoPerfisV53 = null;
     let atual = null;
     let imagem = null;
     let carregado = null;
@@ -1058,6 +1064,8 @@
 
         const id = Number(selecionada?.dataset.mcChatId || 0);
 
+        const cred = token();
+        if (cred !== donoPerfisV53) { perfisV53.clear(); donoPerfisV53 = cred; atual = null; }
         if (id === atual) {
             if (imagem) pintarFotos();
             return;
@@ -1080,8 +1088,17 @@
         if (!Number.isSafeInteger(id) || id <= 0 || !token())
             return;
 
+        const exibirV53 = dados => {
+            carregado = dados;
+            escreverV53(descricao, dados.descricao || 'Nenhuma descrição cadastrada.');
+            escreverV53(setor, [dados.setor, dados.cidade, dados.uf].filter(Boolean).join(' · '));
+            bloco.hidden = false; verCabecalho.hidden = false;
+        };
+        const escreverV53 = (el, valor) => { if (el.textContent !== valor) el.textContent = valor; };
+        const cache = perfisV53.get(id);
+        if (cache && Date.now() - cache.hora < 60000) exibirV53(cache.dados);
         const opcoes = {
-            headers: {Authorization: 'Bearer ' + token()},
+            headers: {Authorization: 'Bearer ' + cred},
             cache: 'no-store',
             signal: controle.signal
         };
@@ -1093,24 +1110,17 @@
                 base + '/perfil-empresa', opcoes
             );
 
-            if (!resposta.ok) return;
-
+            if (!resposta.ok) {
+                if (versao === geracao && cred === token() && [401,403,404,409].includes(resposta.status)) {
+                    perfisV53.delete(id); carregado = null; bloco.hidden = true; verCabecalho.hidden = true;
+                }
+                return;
+            }
             const dados = await resposta.json();
-
-            if (versao !== geracao) return;
-
-            carregado = dados;
-
-            descricao.textContent =
-                dados.descricao ||
-                'Nenhuma descri\u00e7\u00e3o cadastrada.';
-
-            setor.textContent =
-                [dados.setor, dados.cidade, dados.uf]
-                    .filter(Boolean).join(' \u00b7 ');
-
-            bloco.hidden = false;
-            verCabecalho.hidden = false;
+            if (versao !== geracao || cred !== token()) return;
+            perfisV53.delete(id); perfisV53.set(id, {hora: Date.now(), dados});
+            while (perfisV53.size > 8) perfisV53.delete(perfisV53.keys().next().value);
+            exibirV53(dados);
 
             if (dados.tem_foto) {
                 const foto = await fetch(
@@ -1120,7 +1130,7 @@
                 if (foto.ok) {
                     const blob = await foto.blob();
 
-                    if (versao !== geracao) return;
+                    if (versao !== geracao || cred !== token()) return;
 
                     imagem = URL.createObjectURL(blob);
                     pintarFotos();
@@ -1149,8 +1159,10 @@
         attributeFilter: ['aria-pressed']
     });
 
+    window.addEventListener('storage', atualizar);
     window.addEventListener('pagehide', () => {
         controle?.abort();
+        geracao++; perfisV53.clear(); atual = null; carregado = null;
         limparFoto();
     });
 
@@ -1285,11 +1297,11 @@
             painel.dataset.mcMobileScreen = 'list';
         });
 
-        secao.querySelectorAll('.em-tab').forEach(aba => {
-            aba.addEventListener('click', () => {
-                painel.dataset.mcMobileScreen = 'list';
-                secao.classList.remove('mc-mobile-conversation');
-            });
+        // Only a real tab transition resets mobile navigation; repeated clicks do not.
+        window.addEventListener('ei-chat-aba-v53', () => {
+            if (!media.matches) return;
+            painel.dataset.mcMobileScreen = 'list';
+            secao.classList.remove('mc-mobile-conversation');
         });
     }
 
@@ -1362,8 +1374,10 @@
             if (evento.target.closest(
                 '.ei-chat-conversa, .sc-contact'
             )) {
-                acompanhar = true;
-                irAoFinal();
+                acompanhar = false;
+                requestAnimationFrame(() => {
+                    acompanhar = mensagens.scrollHeight - mensagens.scrollTop - mensagens.clientHeight < 100;
+                });
             }
         });
 
@@ -1425,6 +1439,9 @@
         }
 
         fotos.clear();
+        painel.querySelectorAll('.mc-social-photo').forEach(el => {
+            el.classList.remove('mc-social-photo'); el.style.removeProperty('--mc-social-photo'); delete el.dataset.mcPhotoUrl;
+        });
     }
 
     window.mcFotoSocialV47 = (idChat, credencial) => {
@@ -1459,10 +1476,18 @@
     }
 
     async function carregar(id) {
-        if (!id || fotos.has(id) || !sessao || ativos >= 2 || suspenso) return;
+        if (!id || !sessao || ativos >= 2 || suspenso) return;
+        const anterior = fotos.get(id);
+        if (anterior?.controller || anterior?.expira > Date.now()) return;
+        if (!anterior && fotos.size >= 40) {
+            const descartavel = [...fotos].find(([, r]) => !r.controller);
+            if (!descartavel) return;
+            if (descartavel[1].url) URL.revokeObjectURL(descartavel[1].url);
+            fotos.delete(descartavel[0]);
+        }
         // Bound concurrent downloads and retry temporary failures.
         const controller = new AbortController();
-        const registro = {url: null, controller, expira: Date.now() + 60000};
+        const registro = {url: anterior?.url || null, blob: anterior?.blob || null, controller, expira: Date.now() + 60000};
         ativos++;
         const timeout = setTimeout(() => controller.abort(), 10000);
         fotos.set(id, registro);
@@ -1494,13 +1519,22 @@
 
             if (!blob.type.startsWith('image/') || !blob.size || blob.size > 5242880) return;
 
+            const url = URL.createObjectURL(blob);
+            const foto = new Image(); foto.src = url;
+            try { await foto.decode(); } catch (_) { URL.revokeObjectURL(url); return; }
+            if (autenticacao !== token() || fotos.get(id) !== registro) { URL.revokeObjectURL(url); return; }
+            const antiga = registro.url;
             registro.blob = blob;
-            registro.url = URL.createObjectURL(blob);
+            registro.url = url;
+            if (antiga) URL.revokeObjectURL(antiga);
             registro.expira = Date.now() + 300000;
         } catch (_) {
             // Keep initials when the photo is unavailable.
         } finally {
             clearTimeout(timeout);
+            if (registro.url && registro.url === anterior?.url) {
+                URL.revokeObjectURL(registro.url); registro.url = null; registro.blob = null;
+            }
             registro.controller = null;
             ativos--;
             agendar();
@@ -1515,7 +1549,7 @@
 
         if (suspenso || painel.hidden || !painel.closest('#section-chat')?.classList.contains('active') || document.hidden) return;
         for (const [id, registro] of fotos) {
-            if (!registro.controller && Date.now() >= registro.expira) {
+            if (!registro.controller && Date.now() >= registro.expira + 10000) {
                 if (registro.url) URL.revokeObjectURL(registro.url);
                 fotos.delete(id);
             }
@@ -1525,6 +1559,8 @@
             '.sc-contact[data-mc-social-id]'
         );
 
+        const selecionadoV53 = painel.querySelector('.sc-contact[data-mc-social-id][aria-pressed="true"]');
+        carregar(Number(selecionadoV53?.dataset.mcSocialId || 0));
         contatos.forEach(contato => {
             const id = Number(contato.dataset.mcSocialId);
 
@@ -2227,6 +2263,37 @@
 
     // V47: authenticated inline raster previews; documents keep download cards.
     const previewsV47 = new Map();
+    // V53: short-lived authenticated memory cache; object URLs remain owned by previews.
+    const blobsV53 = new Map(), metadadosV53 = new Map();
+    let sessaoV53 = null;
+    function validarV53() {
+        const cred = token();
+        if (cred !== sessaoV53) { blobsV53.clear(); metadadosV53.clear(); sessaoV53 = cred; }
+        return cred;
+    }
+    function lerV53(mapa, chave) {
+        if (!validarV53()) return null;
+        const entrada = mapa.get(chave);
+        mapa.delete(chave);
+        if (!entrada || entrada.expira <= Date.now()) return null;
+        mapa.set(chave, entrada);
+        return entrada.valor;
+    }
+    function guardarV53(mapa, chave, valor, cred) {
+        if (!cred || validarV53() !== cred) return;
+        mapa.delete(chave);
+        mapa.set(chave, {valor, expira: Date.now() + 60000});
+        while (mapa.size > (mapa === blobsV53 ? 12 : 8) ||
+            (mapa === blobsV53 && [...mapa.values()].reduce((n,e)=>n+e.valor.size,0) > 24*1024*1024))
+            mapa.delete(mapa.keys().next().value);
+    }
+    function invalidarV53(prefixo) {
+        metadadosV53.delete(prefixo);
+        for (const k of blobsV53.keys()) if (k.startsWith(prefixo + '/')) blobsV53.delete(k);
+    }
+    window.addEventListener('storage', validarV53);
+    window.addEventListener('pagehide', () => { blobsV53.clear(); metadadosV53.clear(); sessaoV53 = null; });
+
     let ativosV47 = 0;
     const filaV47 = [];
     const mimeV47 = /^(image\/(jpeg|png|webp|gif))$/i;
@@ -2253,22 +2320,35 @@
             tarefa.run().finally(() => { ativosV47--; executarPreviewsV47(); });
         }
     }
+    const dimensoesV53 = new Map();
+    window.addEventListener('storage', () => dimensoesV53.clear());
+    window.addEventListener('pagehide', () => dimensoesV53.clear());
     function fotoV47(botao, form, base, id, item) {
         const sessao = token();
         const p = {sessao, form, id, item, controller: new AbortController(), url: null, dialog: null};
         previewsV47.set(botao, p);
+        const chaveDim = base + '/' + id + '/' + item.id_mensagem;
+        const dim = dimensoesV53.get(chaveDim);
+        if (dim && dim.sessao === sessao && dim.expira > Date.now()) {
+            botao.style.minHeight = Math.min(dim.altura, matchMedia('(max-width:760px)').matches ? 240 : 320) + 'px';
+        }
         const valido = () => botao.isConnected && previewsV47.get(botao) === p && token() === sessao && form.dataset.mcConversationId === id;
         filaV47.push({botao, preview: p, run: async () => {
             const timeout = setTimeout(() => p.controller.abort(), 15000);
             let previewProntoV48 = false;
             try {
                 if (!valido() || !sessao) return;
-                const r = await fetch(base + '/conversas/' + id + '/anexos/' + item.id_mensagem, {
-                    cache: 'no-store', signal: p.controller.signal,
-                    headers: {Authorization: 'Bearer ' + sessao}
-                });
-                if (!r.ok || !valido()) return;
-                const blob = await r.blob();
+                const chave = base + '/' + id + '/' + item.id_mensagem;
+                let blob = lerV53(blobsV53, chave);
+                const baixadoV53 = !blob;
+                if (!blob) {
+                    const r = await fetch(base + '/conversas/' + id + '/anexos/' + item.id_mensagem, {
+                        cache: 'no-store', signal: p.controller.signal,
+                        headers: {Authorization: 'Bearer ' + sessao}
+                    });
+                    if (!r.ok || !valido()) return;
+                    blob = await r.blob();
+                }
                 const mime = String(item.mime_type || '').toLowerCase();
                 if (!valido() || !mimeV47.test(mime) || blob.size > 5242880 || !blob.size) return;
                 // The authenticated download endpoint deliberately returns octet-stream.
@@ -2280,9 +2360,16 @@
                 img.src = p.url;
                 await img.decode();
                 if (!valido()) return;
+                if (baixadoV53) guardarV53(blobsV53, chave, blob, sessao);
                 botao.classList.add('mc-photo-inline-v47');
                 botao.replaceChildren(img);
                 botao.title = 'Visualizar imagem';
+                botao.style.removeProperty('min-height');
+                const altura = img.getBoundingClientRect().height;
+                if (altura > 0) {
+                    dimensoesV53.set(chaveDim, {sessao, altura, expira: Date.now()+60000});
+                    while (dimensoesV53.size > 24) dimensoesV53.delete(dimensoesV53.keys().next().value);
+                }
                 previewProntoV48 = true;
                 botao.onclick = () => {
                     if (!valido() || p.dialog?.open) return;
@@ -2370,6 +2457,7 @@
             } catch (_) { /* Preserve authorized download fallback. */ }
             finally {
                 clearTimeout(timeout);
+                botao.style.removeProperty('min-height');
                 if ((!valido() || !previewProntoV48) && p.url) {
                     URL.revokeObjectURL(p.url);
                     p.url = null;
@@ -2540,7 +2628,7 @@
 
             s.chave = chave;
             s.assinatura = '';
-            s.arquivos = [];
+            s.arquivos = lerV53(metadadosV53, base + '/' + id) || [];
             s.versao++;
             s.renderV48 = null;
 
@@ -2575,6 +2663,8 @@
         }
 
         s.assinatura = assinatura;
+        // Paint known attachment metadata immediately, then revalidate normally.
+        if (s.arquivos.length) renderizar(painel, form, base, id, blocos, s.arquivos);
         s.controller?.abort();
 
         const controller = new AbortController();
@@ -2594,8 +2684,19 @@
             }
         )
         .then(async resposta => {
-            if (!resposta.ok)
+            if (!resposta.ok) {
+                if ([401,403,404,409].includes(resposta.status) && token() === credencial && s.versao === versao && form.dataset.mcConversationId === id) {
+                    invalidarV53(base + '/' + id);
+                    s.arquivos = []; s.renderV48 = null;
+                    for (const bloco of blocos) {
+                        const card = bloco.querySelector('.mc-file-card');
+                        if (card) { card.remove(); const texto = bloco.querySelector('div'); if (texto) texto.hidden = false; }
+                    }
+                    limparPreviewsV47();
+                    painel.querySelector('.mc-shared-files')?.remove();
+                }
                 throw new Error('Anexos indisponiveis.');
+            }
 
             return resposta.json();
         })
@@ -2608,7 +2709,14 @@
             s.arquivos = Array.isArray(dados.items)
                 ? dados.items
                 : [];
-
+            guardarV53(metadadosV53, base + '/' + id, s.arquivos, credencial);
+            // Remove stale cards when the authoritative list no longer contains them.
+            const ids = new Set(s.arquivos.map(a => String(a.id_mensagem)));
+            for (const bloco of blocos) {
+                if (ids.has(bloco.dataset.mcMessageId || bloco.dataset.id)) continue;
+                const card = bloco.querySelector('.mc-file-card');
+                if (card) { card.remove(); const texto = bloco.querySelector('div'); if (texto) texto.hidden = false; }
+            }
             agendar();
         })
         .catch(() => {
@@ -3063,11 +3171,13 @@
     async function carregar(id) {
         if (
             !sessao ||
-            fotos.has(id) ||
+            suspenso ||
             ativos >= 2
         ) return;
 
-        while (fotos.size >= LIMITE) {
+        const anterior = fotos.get(id);
+        if (anterior?.controller || anterior?.expira > Date.now()) return;
+        while (!anterior && fotos.size >= LIMITE) {
             const descartavel = [...fotos.entries()]
                 .find(([, item]) => !item.controller);
 
@@ -3080,7 +3190,8 @@
         const controller = new AbortController();
 
         const registro = {
-            url: null,
+            url: anterior?.url || null,
+            blob: anterior?.blob || null,
             controller,
             expira: Date.now() + VALIDADE
         };
@@ -3123,14 +3234,23 @@
                 blob.size > 5242880
             ) return;
 
+            const url = URL.createObjectURL(blob);
+            const foto = new Image(); foto.src = url;
+            try { await foto.decode(); } catch (_) { URL.revokeObjectURL(url); return; }
+            if (credencial !== token() || fotos.get(id) !== registro) { URL.revokeObjectURL(url); return; }
+            const antiga = registro.url;
             registro.blob = blob;
-            registro.url = URL.createObjectURL(blob);
+            registro.url = url;
+            if (antiga) URL.revokeObjectURL(antiga);
 
         } catch (_) {
             // Keep initials as fallback.
         } finally {
             clearTimeout(timeout);
 
+            if (registro.url && registro.url === anterior?.url) {
+                URL.revokeObjectURL(registro.url); registro.url = null; registro.blob = null;
+            }
             registro.controller = null;
             ativos--;
 
@@ -3156,7 +3276,7 @@
         for (const [id, item] of fotos) {
             if (
                 !item.controller &&
-                Date.now() >= item.expira
+                Date.now() >= item.expira + 10000
             ) {
                 remover(id);
             }
