@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="/static/css/conexoes.css" />
   <script defer src="/static/js/conexoes.js?v=20261206-v48-05"></script>
   <link rel="stylesheet" href="/static/css/easyintern2-tokens.css?v=20261127-20" />
-  <link rel="stylesheet" href="/static/css/easyintern2-conexoes.css?v=10" />
+  <link rel="stylesheet" href="/static/css/easyintern2-conexoes.css?v=20261206-vis29d" />
 
 <!-- EI2-PEOPLE-EMBEDDED -->
 <script>
@@ -133,22 +133,31 @@ if (new URLSearchParams(location.search).get('embedded') === '1') {
 
   <strong>Filtros:</strong>
 
-  <select id="filterCourse" aria-label="Filtrar por curso">
-    <option value="">Curso</option>
-  </select>
+  <label class="ei2-people-filter-field" for="filterCourse">
+    <span>Curso</span>
+    <select id="filterCourse" aria-label="Filtrar por curso">
+        <option value="">Todos os cursos</option>
+    </select>
+</label>
 
-  <select id="filterSkill" aria-label="Filtrar por habilidade">
-    <option value="">Habilidades</option>
-  </select>
+  <label class="ei2-people-filter-field" for="filterSkill">
+    <span>Habilidades</span>
+    <select id="filterSkill" aria-label="Filtrar por habilidade">
+        <option value="">Todas as habilidades</option>
+    </select>
+</label>
 
   <select aria-label="Instituicao" disabled
           title="Funcionalidade em desenvolvimento">
     <option>Institui&ccedil;&atilde;o</option>
   </select>
 
-  <select id="filterLocation" aria-label="Filtrar por local">
-    <option value="">Localiza&ccedil;&atilde;o</option>
-  </select>
+  <label class="ei2-people-filter-field" for="filterLocation">
+    <span>Localiza&ccedil;&atilde;o</span>
+    <select id="filterLocation" aria-label="Filtrar por local">
+        <option value="">Todas as localidades</option>
+    </select>
+</label>
 
   <button type="button" id="clearPeopleFilters">
     Limpar filtros

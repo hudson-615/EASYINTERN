@@ -833,3 +833,233 @@
         font-size: calc(24px * var(--ei-text-scale, 1));
     }
 }
+
+/* MARCO - VIS-29 PEOPLE FILTERS */
+
+html body .ei2-people-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+html body .ei2-people-filters > strong {
+    display: none;
+}
+
+html body .ei2-people-filters .ei2-people-filter-field {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 160px;
+    max-width: 260px;
+    min-width: 0;
+    gap: 6px;
+}
+
+html body .ei2-people-filter-field > span {
+    color: var(--ei-muted, inherit);
+    font-size: calc(12px * var(--ei-text-scale, 1));
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+html body .ei2-people-filter-field > select {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 42px;
+    margin: 0 !important;
+}
+
+html body .ei2-people-filters #clearPeopleFilters {
+    min-height: 42px;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+
+    html body .ei2-people-filters {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    html body .ei2-people-filters .ei2-people-filter-field {
+        width: 100%;
+        max-width: none;
+    }
+
+    html body .ei2-people-filter-field > select,
+    html body .ei2-people-filters #clearPeopleFilters {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    html body .ei2-people-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* MARCO - VIS-29 SEARCHABLE FILTERS */
+
+.ei2-people-filters {
+    display: grid !important;
+    grid-template-columns: repeat(3,minmax(0,1fr)) auto !important;
+    align-items: end !important;
+    gap: 16px !important;
+    margin-bottom: 18px !important;
+}
+
+.ei2-people-filters > strong {
+    display: none !important;
+}
+
+.ei2-people-filters .ei2-people-filter-field {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+}
+
+.ei2-people-filter-field > span {
+    display: block;
+    font-size: calc(13px * var(--ei-text-scale, 1));
+    font-weight: 600;
+    color: var(--ei-text);
+}
+
+.ei2-people-filter-field > select[hidden] {
+    display: none !important;
+}
+
+.ei2-people-filter-search {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.ei2-people-filter-search input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 14px;
+    border: 1px solid var(--ei-border);
+    border-radius: 10px;
+    background: var(--ei-card);
+    color: var(--ei-text);
+    font: inherit;
+    font-size: calc(14px * var(--ei-text-scale, 1));
+}
+
+.ei2-people-filter-search input:focus {
+    border-color: #9564fa;
+    outline: 2px solid #9564fa;
+    outline-offset: 2px;
+}
+
+.ei2-people-filter-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 100;
+    max-height: 220px;
+    overflow: auto;
+    padding: 6px;
+    border: 1px solid var(--ei-border);
+    border-radius: 12px;
+    background: var(--ei-card);
+    color: var(--ei-text);
+    box-shadow: 0 12px 32px #00000033;
+    scrollbar-width: thin;
+    scrollbar-color: #8654dc transparent;
+}
+
+.ei2-people-filter-list[hidden] {
+    display: none !important;
+}
+
+.ei2-people-filter-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: calc(13px * var(--ei-text-scale, 1));
+    overflow-wrap: anywhere;
+}
+
+.ei2-people-filter-option i {
+    color: #9564fa;
+    flex-shrink: 0;
+}
+
+.ei2-people-filter-option:hover,
+.ei2-people-filter-option.ativo {
+    background: rgba(124,58,237,.16);
+}
+
+.ei2-people-filter-option.ativo {
+    outline: 1px solid #9564fa;
+    outline-offset: -1px;
+}
+
+.ei2-people-filters #clearPeopleFilters {
+    min-height: 46px;
+    padding-inline: 16px;
+}
+
+@media (max-width: 768px) {
+    .ei2-people-filters {
+        grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+        gap: 12px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .ei2-people-filters {
+        grid-template-columns: minmax(0,1fr) !important;
+    }
+
+    .ei2-people-filters #clearPeopleFilters {
+        max-width: none;
+        width: 100%;
+    }
+}
+
+
+/* MARCO - VIS-29 READONLY FILTERS */
+
+.ei2-people-filter-search input[readonly] {
+    cursor: pointer;
+    caret-color: transparent;
+    padding-right: 36px;
+    user-select: none;
+}
+
+.ei2-people-filter-search input[readonly]::placeholder {
+    color: var(--ei-text);
+    opacity: 1;
+}
+
+.ei2-people-filter-search::after {
+    content: "";
+    position: absolute;
+    top: 18px;
+    right: 16px;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--ei-muted);
+    border-bottom: 2px solid var(--ei-muted);
+    transform: rotate(45deg);
+    pointer-events: none;
+}

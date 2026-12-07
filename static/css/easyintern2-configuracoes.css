@@ -521,3 +521,87 @@ body[data-theme="dark"] #section-configuracoes {
         font-size: calc(17px * var(--ei-text-scale, 1));
     }
 }
+
+/* MARCO - VIS-31 NOTIFICATION FEEDBACK */
+
+#notif-feedback:empty,
+#notif-feedback[hidden] {
+    display: none !important;
+}
+
+html body #notif-feedback[data-status] {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 14px 0 0 !important;
+    padding: 12px 16px !important;
+    border: 1px solid var(--ei-border);
+    border-radius: 10px;
+    font-size: calc(13px * var(--ei-text-scale, 1));
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+#notif-feedback i {
+    font-size: calc(18px * var(--ei-text-scale, 1));
+    flex-shrink: 0;
+}
+
+html body #notif-feedback[data-status="success"] {
+    color: #15803d !important;
+    background: #22c55e12 !important;
+    border-color: #22c55e40 !important;
+}
+
+html body #notif-feedback[data-status="loading"] {
+    color: var(--ei-highlight) !important;
+    background: #8b5cf612 !important;
+    border-color: #8b5cf650 !important;
+}
+
+html body #notif-feedback[data-status="error"] {
+    color: #b91c1c !important;
+    background: #ef444412 !important;
+    border-color: #ef444450 !important;
+}
+
+html[data-theme="dark"] body #notif-feedback[data-status="success"],
+html body[data-theme="dark"] #notif-feedback[data-status="success"] {
+    color: #86efac !important;
+}
+
+html[data-theme="dark"] body #notif-feedback[data-status="error"],
+html body[data-theme="dark"] #notif-feedback[data-status="error"] {
+    color: #fca5a5 !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-ei-motion]) #notif-feedback[data-status="loading"] i {
+        animation: marco-notif-spin 1.2s linear infinite;
+    }
+}
+
+@keyframes marco-notif-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 768px) {
+    html body #notif-feedback[data-status] {
+        padding: 12px !important;
+        margin-top: 12px !important;
+    }
+}
+
+@media (forced-colors: active) {
+    html body #notif-feedback[data-status] {
+        color: CanvasText !important;
+        background: Canvas !important;
+        border-color: CanvasText !important;
+    }
+}

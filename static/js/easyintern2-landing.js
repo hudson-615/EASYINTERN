@@ -42,3 +42,41 @@
     } catch {}
   });
 })();
+
+
+/* MARCO - VIS-27 TEMPORARY HIGHLIGHT */
+
+(() => {
+    const links = document.querySelectorAll(
+        '.landing-links a[href="#estudantes"], ' +
+        '.landing-links a[href="#empresas"]'
+    );
+
+    let timer;
+
+    function limparDestaque() {
+        document.querySelectorAll('.ei-audience-highlight')
+            .forEach(card => card.classList.remove('ei-audience-highlight'));
+
+        document.querySelectorAll('.ei-audience-active')
+            .forEach(link => link.classList.remove('ei-audience-active'));
+    }
+
+    links.forEach(link => {
+        link.addEventListener('click', () => {
+            clearTimeout(timer);
+            limparDestaque();
+
+            const card = document.querySelector(
+                link.getAttribute('href')
+            );
+
+            if (!card) return;
+
+            card.classList.add('ei-audience-highlight');
+            link.classList.add('ei-audience-active');
+
+            timer = setTimeout(limparDestaque, 2000);
+        });
+    });
+})();

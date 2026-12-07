@@ -153,7 +153,7 @@
 <link rel="stylesheet" href="/static/css/easyintern2-gabriel-theme.css?v=20261127-20">
 <link rel="stylesheet" href="/static/css/easyintern2-dashboard-final.css?v=20261206-gab-a11y-v17">
 
-<link rel="stylesheet" href="/static/css/easyintern2-configuracoes.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/easyintern2-configuracoes.css?v=20261206-vis31">
 <link rel="stylesheet" href="/static/css/easyintern2-alertas.css?v=20261206-gab-a11y-v17">
 <link rel="stylesheet" href="/static/css/easyintern2-candidatura.css?v=20261206-gab-a11y-v17">
 <link rel="stylesheet" href="/static/css/easyintern2-navigation-fixes.css?v=20261206-gab-a11y-v17">
@@ -169,7 +169,7 @@
 <link rel="stylesheet" href="/static/css/murilo-chat-chamadas.css?v=20261206-gab-a11y-v17">
 <link rel="stylesheet" href="/static/css/sinho-final.css?v=20261206-gab-a11y-v17">
 <link rel="stylesheet" href="/static/css/sinho-experiencia.css?v=20261206-gab-a11y-v17">
-<link rel="stylesheet" href="/static/css/murilo-v44-responsive.css?v=20261206-gab-a11y-v17">
+<link rel="stylesheet" href="/static/css/murilo-v44-responsive.css?v=20261206-vis28b">
 <link rel="stylesheet" href="/static/css/murilo-v45-acabamento.css?v=20261206-gab-a11y-v17">
 
   <!-- V47.7: evitar transicoes do tema durante inicializacao. -->
@@ -722,7 +722,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <template id="ei2-social-template">
   <link rel="stylesheet" href="/static/css/conexoes.css?v=20261206-gab-a11y-v17">
-  <link rel="stylesheet" href="/static/css/easyintern2-conexoes.css?v=20261206-gab-a11y-v17">
+  <link rel="stylesheet" href="/static/css/easyintern2-conexoes.css?v=20261206-vis29d">
   <link rel="stylesheet" href="/static/css/easyintern2-social-integrado.css?v=20261206-gab-a11y-v17">
 
   <div class="ei2-embedded">
@@ -744,22 +744,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   <strong>Filtros:</strong>
 
-  <select id="filterCourse" aria-label="Filtrar por curso">
-    <option value="">Curso</option>
-  </select>
+  <label class="ei2-people-filter-field" for="filterCourse">
+    <span>Curso</span>
+    <select id="filterCourse" aria-label="Filtrar por curso">
+        <option value="">Todos os cursos</option>
+    </select>
+</label>
 
-  <select id="filterSkill" aria-label="Filtrar por habilidade">
-    <option value="">Habilidades</option>
-  </select>
+  <label class="ei2-people-filter-field" for="filterSkill">
+    <span>Habilidades</span>
+    <select id="filterSkill" aria-label="Filtrar por habilidade">
+        <option value="">Todas as habilidades</option>
+    </select>
+</label>
 
   <select aria-label="Instituicao" disabled
           title="Funcionalidade em desenvolvimento">
     <option>Institui&ccedil;&atilde;o</option>
   </select>
 
-  <select id="filterLocation" aria-label="Filtrar por local">
-    <option value="">Localiza&ccedil;&atilde;o</option>
-  </select>
+  <label class="ei2-people-filter-field" for="filterLocation">
+    <span>Localiza&ccedil;&atilde;o</span>
+    <select id="filterLocation" aria-label="Filtrar por local">
+        <option value="">Todas as localidades</option>
+    </select>
+</label>
 
   <button type="button" id="clearPeopleFilters">
     Limpar filtros
@@ -2110,7 +2119,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
-<script defer src="/static/js/conexoes-integradas.js?v=20261206-v44-12"></script>
+<script defer src="/static/js/conexoes-integradas.js?v=20261206-vis30b"></script>
 <script defer src="/static/js/easyintern2-portfolio.js?v=20261205-final-v13"></script>
 <script defer src="/static/js/easyintern2-mensagens.js?v=20261206-v53"></script>
 
@@ -2163,7 +2172,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
-<script defer src="/static/js/easyintern2-configuracoes.js?v=20261206-gab-v16-a11y"></script>
+<script defer src="/static/js/easyintern2-configuracoes.js?v=20261206-vis31"></script>
 <script src="/static/js/easyintern2-alertas.js?v=1"></script>
 <script src="/static/js/perfil-imagens.js?v=20261206-gab-v19" defer></script>
 <!-- EI2-ASSISTENTE-IA -->

@@ -271,6 +271,43 @@
         return dados;
     }
 
+
+    // MARCO - VIS-31 NOTIFICATION FEEDBACK
+
+    function feedbackPreferencias(texto = '', estado = '') {
+        const feedback = $('notif-feedback');
+
+        if (!feedback) return;
+
+        feedback.replaceChildren();
+        feedback.hidden = !texto;
+
+        if (!texto) {
+            delete feedback.dataset.status;
+            return;
+        }
+
+        feedback.dataset.status = estado;
+
+        feedback.setAttribute('role', 'status');
+        feedback.setAttribute('aria-live', 'polite');
+
+        const icones = {
+            success: 'bi-check-circle-fill',
+            loading: 'bi-arrow-repeat',
+            error: 'bi-exclamation-circle-fill'
+        };
+
+        const icone = document.createElement('i');
+        icone.className = 'bi ' + (icones[estado] || 'bi-info-circle');
+        icone.setAttribute('aria-hidden', 'true');
+
+        const mensagem = document.createElement('span');
+        mensagem.textContent = texto;
+
+        feedback.append(icone, mensagem);
+    }
+
     function bloquearPreferencias(bloquear) {
         Object.values(campos).forEach(
             campo => campo.disabled = bloquear
@@ -283,7 +320,7 @@
         if (!temNotificacoes || carregandoNotificacoes) return;
         carregandoNotificacoes = true;
         bloquearPreferencias(true);
-        $('notif-feedback').textContent = 'Carregando preferências...';
+        feedbackPreferencias('Carregando prefer\u00eancias...', 'loading');
 
         try {
             const dados = await api(
@@ -297,11 +334,11 @@
                 campo.checked = dados[chave];
             });
 
-            $('notif-feedback').textContent = '';
+            feedbackPreferencias();
             bloquearPreferencias(false);
 
         } catch (erro) {
-            $('notif-feedback').textContent = 'Não foi possível carregar. Volte e abra Notificações novamente.';
+            feedbackPreferencias('N\u00e3o foi poss\u00edvel carregar. Volte e abra Notifica\u00e7\u00f5es novamente.', 'error');
         } finally {
             carregandoNotificacoes = false;
         }
@@ -318,17 +355,18 @@
 
         bloquearPreferencias(true);
 
+        feedbackPreferencias('Salvando prefer\u00eancias...', 'loading');
+
         try {
             await api('/api/notificacoes/preferencias', {
                 method: 'PUT',
                 body: JSON.stringify(dados)
             });
 
-            $('notif-feedback').textContent =
-                'Preferências salvas com sucesso.';
+            feedbackPreferencias('Prefer\u00eancias salvas com sucesso.', 'success');
 
         } catch (erro) {
-            $('notif-feedback').textContent = erro.message;
+            feedbackPreferencias(erro.message, 'error');
         } finally {
             carregandoNotificacoes = false;
             bloquearPreferencias(false);

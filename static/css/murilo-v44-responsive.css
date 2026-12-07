@@ -105,3 +105,95 @@
  #section-pessoas .ei2-social-navigation button{font-size:calc(11px * var(--ei-text-scale, 1));}
 }
 @media(prefers-reduced-motion:reduce){#section-chat .sc-contact{transition:none!important;}}
+/* MARCO - VIS-28 SINHO MOBILE */
+
+@media (max-width: 768px) {
+
+    html body #section-overview .sx-dashboard .sx-dash-visual {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        gap: 10px;
+    }
+
+    html body #section-overview .sx-dash-mascot-frame {
+        height: 180px !important;
+        min-width: 0;
+        align-items: center;
+        justify-content: center;
+    }
+
+    html body #section-overview .sx-dash-mascot-frame .sx-mascot {
+        width: auto !important;
+        height: 180px !important;
+        max-width: 100% !important;
+        max-height: 180px !important;
+        object-fit: contain !important;
+        margin: 0 !important;
+    }
+
+    html body #section-overview .sx-dash-visual .sx-bubble {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 360px) {
+
+    html body #section-overview .sx-dash-mascot-frame {
+        height: 155px !important;
+    }
+
+    html body #section-overview .sx-dash-mascot-frame .sx-mascot {
+        height: 155px !important;
+        max-height: 155px !important;
+    }
+}
+
+/* MARCO - VIS-28 SINHO MOBILE V2 */
+
+@media (max-width: 768px) {
+
+    html body #section-overview .sx-dashboard .sx-dash-visual {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+
+    html body #section-overview .sx-dashboard .sx-dash-mascot-frame {
+        width: 100% !important;
+        height: 245px !important;
+        max-height: none !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: visible !important;
+    }
+
+    html body #section-overview .sx-dashboard .sx-dash-mascot-frame img.sx-mascot {
+        width: 100% !important;
+        height: 245px !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        object-fit: contain !important;
+        object-position: center !important;
+        align-self: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    html body #section-overview .sx-dashboard .sx-dash-visual .sx-bubble {
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        align-self: center !important;
+    }
+}
+
+@media (max-width: 360px) {
+
+    html body #section-overview .sx-dashboard .sx-dash-mascot-frame,
+    html body #section-overview .sx-dashboard .sx-dash-mascot-frame img.sx-mascot {
+        height: 200px !important;
+    }
+}

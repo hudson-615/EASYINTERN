@@ -32,7 +32,38 @@ let salvosCarregados = false;
 let versaoConsultaSalvos = 0;
 let alterandoSalvos = false;
 
-async function carregarPerfisSalvos() {
+
+// MARCO - VIS-30 PRESERVE PROFILE CARDS
+
+function atualizarBotoesSalvos() {
+    root.querySelectorAll('[data-salvar-candidato]')
+        .forEach(botao => {
+            const id = Number(botao.dataset.salvarCandidato);
+            const salvo = salvos.has(id);
+
+            botao.textContent = salvo
+                ? "\u2605 Salvo"
+                : "\u2606 Salvar";
+
+            botao.setAttribute(
+                "aria-pressed",
+                String(salvo)
+            );
+
+            botao.disabled =
+                alterandoSalvos || !salvosCarregados;
+        });
+
+    const contador = $("savedCount");
+
+    if (contador) {
+        contador.textContent = salvos.size;
+    }
+
+    atualizarContadoresSocial();
+}
+
+async function carregarPerfisSalvos(renderizar = true) {
     const versao = ++versaoConsultaSalvos;
 
     try {
@@ -41,6 +72,7 @@ async function carregarPerfisSalvos() {
         if (versao !== versaoConsultaSalvos) return;
 
         perfisSalvos = dados.items || [];
+
         salvos.clear();
 
         perfisSalvos.forEach(p =>
@@ -48,17 +80,25 @@ async function carregarPerfisSalvos() {
         );
 
         salvosCarregados = true;
-        filtrar();
+
+        if (renderizar) {
+            filtrar();
+        } else {
+            atualizarBotoesSalvos();
+        }
 
     } catch (erro) {
         if (versao !== versaoConsultaSalvos) return;
 
         salvosCarregados = false;
-        perfisSalvos = [];
-        salvos.clear();
 
         aviso(erro.message, "erro");
-        filtrar();
+
+        if (renderizar) {
+            filtrar();
+        } else {
+            atualizarBotoesSalvos();
+        }
     }
 }
 
@@ -68,9 +108,12 @@ async function alternarPerfilSalvo(id) {
     alterandoSalvos = true;
     id = Number(id);
 
+    atualizarBotoesSalvos();
+
     try {
-        if (!salvosCarregados)
-            await carregarPerfisSalvos();
+        if (!salvosCarregados) {
+            await carregarPerfisSalvos(false);
+        }
 
         if (!salvosCarregados) return;
 
@@ -80,7 +123,54 @@ async function alternarPerfilSalvo(id) {
             method: remover ? "DELETE" : "PUT"
         });
 
-        await carregarPerfisSalvos();
+        ++versaoConsultaSalvos;
+
+        if (remover) {
+            salvos.delete(id);
+
+            perfisSalvos = perfisSalvos.filter(
+                p => Number(p.id_candidato) !== id
+            );
+        } else {
+            salvos.add(id);
+
+            const perfil = pessoas.find(
+                p => Number(p.id_candidato) === id
+            );
+
+            if (perfil && !perfisSalvos.some(
+                p => Number(p.id_candidato) === id
+            )) {
+                perfisSalvos.push(perfil);
+            }
+        }
+
+        atualizarBotoesSalvos();
+
+        await carregarPerfisSalvos(false);
+
+        if (aba === "saved") {
+            const grid = $("peopleGrid");
+
+            if (grid && remover) {
+                grid.querySelectorAll('[data-salvar-candidato]')
+                    .forEach(botao => {
+                        if (Number(botao.dataset.salvarCandidato) === id) {
+                            botao.closest('article.person')?.remove();
+                        }
+                    });
+
+                const quantidade =
+                    grid.querySelectorAll('article.person').length;
+
+                $("resultCount").textContent =
+                    `${quantidade} perfis`;
+
+                if (quantidade === 0) {
+                    filtrar();
+                }
+            }
+        }
 
         if (salvosCarregados) {
             aviso(
@@ -96,10 +186,9 @@ async function alternarPerfilSalvo(id) {
 
     } finally {
         alterandoSalvos = false;
-        filtrar();
+        atualizarBotoesSalvos();
     }
 }
-
 
 const token = () =>
   localStorage.getItem("easyintern_token") ||
@@ -500,6 +589,7 @@ const lista = origemPessoas.filter(p => {
     );
 
     salvar.type = "button";
+    salvar.dataset.salvarCandidato = String(p.id_candidato);
 
     salvar.disabled = alterandoSalvos || !salvosCarregados;
 
@@ -1646,6 +1736,221 @@ carregarPerfisSalvos();
 
 
 
+
+// MARCO - VIS-29 SEARCHABLE FILTERS
+
+function iniciarFiltrosPesquisaveis() {
+    const configuracoes = [
+        ['filterCourse', 'Todos os cursos', 'bi-mortarboard'],
+        ['filterSkill', 'Todas as habilidades', 'bi-code-slash'],
+        ['filterLocation', 'Todas as localidades', 'bi-geo-alt']
+    ];
+
+    const controles = [];
+
+    const normalizar = valor => String(valor || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+
+    configuracoes.forEach(([id, placeholder, icone]) => {
+        const select = $(id);
+        if (!select) return;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'ei2-people-filter-search';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = id + '-search';
+        input.placeholder = placeholder;
+        input.autocomplete = 'off';
+        input.readOnly = true;
+        input.inputMode = 'none';
+
+        const lista = document.createElement('div');
+        lista.className = 'ei2-people-filter-list';
+        lista.id = id + '-options';
+        lista.hidden = true;
+
+        input.setAttribute('role', 'combobox');
+        input.setAttribute('aria-autocomplete', 'none');
+        input.setAttribute('aria-expanded', 'false');
+        input.setAttribute('aria-controls', lista.id);
+
+        lista.setAttribute('role', 'listbox');
+        lista.setAttribute(
+            'aria-label',
+            select.getAttribute('aria-label') || placeholder
+        );
+
+        const label = select.closest('label');
+        if (label) label.htmlFor = input.id;
+
+        select.hidden = true;
+        select.tabIndex = -1;
+
+        select.after(wrapper);
+        wrapper.append(input, lista);
+
+        let ativo = -1;
+        let opcoes = [];
+
+        function sincronizar() {
+            input.value = select.value
+                ? select.selectedOptions[0]?.textContent || ''
+                : '';
+        }
+
+        function fechar() {
+            lista.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+            input.removeAttribute('aria-activedescendant');
+            sincronizar();
+        }
+
+        function escolher(valor) {
+            select.value = valor;
+            sincronizar();
+            fechar();
+
+            select.dispatchEvent(
+                new Event('change', {bubbles: true})
+            );
+        }
+
+        function desenhar(termo = '') {
+            lista.replaceChildren();
+            ativo = -1;
+            input.removeAttribute('aria-activedescendant');
+
+            opcoes = Array.from(select.options).filter(opcao =>
+                normalizar(opcao.textContent)
+                    .includes(normalizar(termo))
+            );
+
+            opcoes.forEach((opcao, indice) => {
+                const item = document.createElement('div');
+                item.className = 'ei2-people-filter-option';
+                item.id = lista.id + '-' + indice;
+
+                item.setAttribute('role', 'option');
+                item.setAttribute(
+                    'aria-selected',
+                    String(select.value === opcao.value)
+                );
+
+                const icon = document.createElement('i');
+                icon.className = 'bi ' + icone;
+                icon.setAttribute('aria-hidden', 'true');
+
+                const texto = document.createElement('span');
+                texto.textContent = opcao.textContent;
+
+                item.append(icon, texto);
+
+                item.addEventListener('mousedown', evento => {
+                    evento.preventDefault();
+                });
+
+                item.addEventListener('click', evento => {
+                    evento.preventDefault();
+                    evento.stopPropagation();
+
+                    escolher(opcao.value);
+
+                    fechar();
+                });
+
+                lista.append(item);
+            });
+
+            if (!opcoes.length) {
+                const vazio = document.createElement('div');
+                vazio.className = 'ei2-people-filter-option';
+                vazio.textContent = 'Nenhuma op\u00e7\u00e3o encontrada.';
+                lista.append(vazio);
+            }
+
+            lista.hidden = false;
+            input.setAttribute('aria-expanded', 'true');
+        }
+
+        input.addEventListener('focus', () => {
+            controles.forEach(c => {
+                if (c.input !== input) c.fechar();
+            });
+
+            desenhar();
+        });
+
+        input.addEventListener('click', evento => {
+            evento.stopPropagation();
+            if (lista.hidden) desenhar();
+        });
+
+        input.addEventListener('input', () => {
+            desenhar(input.value);
+        });
+
+        input.addEventListener('blur', fechar);
+
+        input.addEventListener('keydown', evento => {
+            if (evento.key === 'Escape') {
+                fechar();
+                return;
+            }
+
+            if (evento.key === 'ArrowDown' ||
+                evento.key === 'ArrowUp') {
+
+                evento.preventDefault();
+
+                if (lista.hidden) desenhar();
+                if (!opcoes.length) return;
+
+                ativo = evento.key === 'ArrowDown'
+                    ? Math.min(ativo + 1, opcoes.length - 1)
+                    : Math.max(ativo - 1, 0);
+
+                Array.from(lista.children).forEach((item, i) => {
+                    item.classList.toggle('ativo', i === ativo);
+                });
+
+                const item = lista.children[ativo];
+
+                input.setAttribute(
+                    'aria-activedescendant', item.id
+                );
+
+                item.scrollIntoView({block: 'nearest'});
+            }
+
+            if (evento.key === 'Enter' &&
+                !lista.hidden && ativo >= 0) {
+
+                evento.preventDefault();
+                escolher(opcoes[ativo].value);
+            }
+        });
+
+        select.addEventListener('change', sincronizar);
+
+        new MutationObserver(() => {
+            if (lista.hidden) sincronizar();
+            else desenhar(input.value);
+        }).observe(select, {childList: true});
+
+        controles.push({input, fechar, sincronizar});
+        sincronizar();
+    });
+
+    $('clearPeopleFilters')?.addEventListener('click', () => {
+        controles.forEach(c => c.fechar());
+    });
+}
+
+
 // EI2-PEOPLE-DYNAMIC-FILTERS
 
 function atualizarFiltrosPessoas() {
@@ -1712,6 +2017,9 @@ $('clearPeopleFilters')?.addEventListener('click', () => {
 
   filtrar();
 });
+
+iniciarFiltrosPesquisaveis();
+
 
 
 
