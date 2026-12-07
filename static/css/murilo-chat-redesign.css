@@ -5486,3 +5486,85 @@ button.mc-emoji-toggle:not(:disabled):not([disabled]):not([aria-disabled="true"]
     box-shadow: none !important;
     border-radius: 50% !important;
 }
+
+
+/* V55: proportional image bubbles, shared by both messaging panels. */
+#section-chat#section-chat#section-chat :is(.ei-chat-mensagem,.sc-message):has(> .mc-photo-inline-v47) {
+    width: max-content !important;
+    max-width: min(88%, 280px) !important;
+    min-width: 0 !important;
+    padding: 4px !important;
+    gap: 3px !important;
+    box-sizing: border-box !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+}
+#section-chat#section-chat#section-chat :is(.ei-chat-mensagem,.sc-message):has(> .mc-photo-inline-v47) > div[hidden] {
+    display: none !important;
+}
+#section-chat#section-chat#section-chat .mc-file-card.mc-photo-inline-v47 {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: min(var(--mc-v55-w, 160px), 65vw) !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    aspect-ratio: var(--mc-v55-ratio, 4 / 3);
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: hidden;
+    flex: none !important;
+}
+#section-chat#section-chat#section-chat .mc-file-card.mc-photo-inline-v47 img {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    aspect-ratio: auto;
+    object-fit: contain !important;
+    border-radius: 8px !important;
+    margin: 0 !important;
+}
+#section-chat#section-chat#section-chat :is(.ei-chat-mensagem,.sc-message):has(> .mc-photo-inline-v47) > :is(time,small) {
+    align-self: flex-end !important;
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    text-align: right !important;
+    margin: 0 2px 0 0 !important;
+}
+#section-chat#section-chat#section-chat :is(.ei-chat-mensagem,.sc-message):has(> .mc-photo-pending-v55) {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+#section-chat#section-chat#section-chat .mc-file-card.mc-photo-pending-v55 {
+    display: grid !important;
+    place-items: center;
+    background: color-mix(in srgb, currentColor 9%, transparent) !important;
+}
+#section-chat#section-chat#section-chat .mc-photo-pending-v55 > * { display: none !important; }
+#section-chat#section-chat#section-chat .mc-photo-pending-v55::after {
+    content: 'Carregando imagem';
+    font-size: calc(11px * var(--ei-text-scale, 1));
+    color: inherit;
+    text-align: center;
+    padding: 4px;
+}
+#section-chat#section-chat#section-chat :is(.ei-chat-mensagem,.sc-message):has(> .mc-photo-pending-v55) > :is(time,small) {
+    color: inherit !important;
+}
+#section-chat#section-chat#section-chat .mc-file-card.mc-photo-pending-v55 {
+    color: var(--mc-muted, #696078) !important;
+    background: var(--mc-selected, #eee4fc) !important;
+}
+#section-chat#section-chat#section-chat :is(.ei-chat-mensagem,.sc-message):has(> .mc-photo-pending-v55) > :is(time,small),
+#section-chat#section-chat#section-chat :is(.ei-chat-mensagem,.sc-message):has(> .mc-photo-pending-v55) .mc-read-receipt {
+    color: var(--mc-muted, #696078) !important;
+}

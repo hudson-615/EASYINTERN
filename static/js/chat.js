@@ -771,7 +771,7 @@
         window.EasyInternDetalhesV54?.('empresa');
         const historicoV54 = window.EasyInternPrepararHistoricoV54?.('empresa');
         const anexosV54 = window.EasyInternPrepararAnexosV54?.('empresa');
-        const exibirPreviaV54 = Boolean(previa && (!historicoV54 || historicoV54.cache) && (!anexosV54 || anexosV54.cache));
+        const exibirPreviaV54 = Boolean(previa && (!historicoV54 || historicoV54.cache) && (!anexosV54 || (anexosV54.cache && (anexosV54.imagensProntas?.(previa.items) ?? true))));
         if (!exibirPreviaV54) {
             el("chat-mensagens").textContent = "Carregando conversa...";
             atualizarControles();
@@ -793,7 +793,7 @@
             );
 
             if (atual !== versao || credencial !== token()) return;
-            if (!exibirPreviaV54) await window.EasyInternAguardarV54?.(historicoV54?.pronta, anexosV54?.pronta);
+            if (!exibirPreviaV54) await window.EasyInternAguardarV54?.(historicoV54?.pronta, anexosV54?.pronta, anexosV54?.prepararImagens?.(dados.items));
             if (atual !== versao || credencial !== token()) return;
 
             const novas = unirMensagens([], dados.items);
