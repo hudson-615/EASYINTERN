@@ -2997,8 +2997,10 @@ async function carregarPaginaVagasEmpresa(pagina = 1, filtro = filtroVagasEmpres
     paginaVagasEmpresa = dados.pagina;
     renderVagasEmpresaGrid(filtro, dados.vagas);
     if (!painel) return;
-    painel.hidden = false;
     painel.replaceChildren();
+    painel.hidden = dados.total_paginas === 0;
+
+    if (painel.hidden) return;
 
     const info = document.createElement('span');
     info.textContent = `Página ${dados.total_paginas ? dados.pagina : 0} de ${dados.total_paginas} · ${dados.total} vaga(s)`;
@@ -3062,11 +3064,40 @@ function renderVagasEmpresaGrid(filtro = 'todas', vagasDaApi = null) {
       ));
 
   if (!vagas.length) {
+    const semVagas = filtro === 'todas';
+
     grid.innerHTML = `
-      <div class="empty-state">
-        <h4>Nenhuma vaga encontrada.</h4>
+      <div class="marco-vagas-empty" role="status">
+        <div class="marco-vagas-empty-icon">
+          <i class="bi bi-briefcase" aria-hidden="true"></i>
+        </div>
+
+        <h3>${semVagas
+          ? 'Nenhuma vaga publicada'
+          : 'Nenhuma vaga encontrada'}</h3>
+
+        <p>${semVagas
+          ? 'Publique sua primeira oportunidade e encontre novos talentos para sua empresa.'
+          : 'Nenhuma vaga corresponde ao filtro selecionado.'}</p>
+
+        <button type="button"
+                class="btn btn-primary marco-vagas-empty-action">
+          <i class="bi ${semVagas ? 'bi-plus-lg' : 'bi-arrow-counterclockwise'}"
+             aria-hidden="true"></i>
+          ${semVagas ? 'Publicar primeira vaga' : 'Ver todas as vagas'}
+        </button>
       </div>
     `;
+
+    grid.querySelector('.marco-vagas-empty-action')
+      ?.addEventListener('click', () => {
+        if (semVagas) {
+          document.getElementById('btn-nova-vaga-section')?.click();
+        } else {
+          document.querySelector('[data-vaga-filter="todas"]')?.click();
+        }
+      });
+
     return;
   }
 
