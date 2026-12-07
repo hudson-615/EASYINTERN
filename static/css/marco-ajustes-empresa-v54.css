@@ -1,0 +1,302 @@
+/* MARCO - VIS-33 RECOVERY FEEDBACK */
+
+html body #modal-recovery #rec-feedback:not([hidden]):not(:empty) {
+    margin-top: 16px !important;
+    margin-bottom: 0 !important;
+    padding: 12px 16px !important;
+    line-height: 1.5 !important;
+    border-radius: 10px !important;
+}
+
+html body #modal-recovery .modal-auth-footer {
+    margin-top: 18px !important;
+    gap: 14px !important;
+}
+
+html body #modal-recovery #rec-feedback[hidden],
+html body #modal-recovery #rec-feedback:empty {
+    display: none !important;
+}
+
+
+/* MARCO - VIS-34 SINHO EMPRESA MOBILE */
+
+@media (max-width: 768px) {
+
+    html body[data-panel="empresa"]
+    #section-overview #ei2-empresa-hero {
+        grid-template-columns: minmax(0,1fr) !important;
+        padding: 20px !important;
+        gap: 10px !important;
+        margin-bottom: 16px !important;
+    }
+
+    html body[data-panel="empresa"]
+    #ei2-empresa-hero .gab-v18-hero-visual {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 245px !important;
+        width: 100% !important;
+        overflow: visible !important;
+    }
+
+    html body[data-panel="empresa"]
+    #ei2-empresa-hero .gab-v18-hero-visual img.sx-mascot {
+        height: 245px !important;
+        max-height: 245px !important;
+        width: auto !important;
+        max-width: 100% !important;
+        object-fit: contain !important;
+        margin: 0 !important;
+    }
+}
+
+@media (max-width: 360px) {
+
+    html body[data-panel="empresa"]
+    #ei2-empresa-hero .gab-v18-hero-visual,
+    html body[data-panel="empresa"]
+    #ei2-empresa-hero .gab-v18-hero-visual img.sx-mascot {
+        height: 200px !important;
+        max-height: 200px !important;
+    }
+}
+
+
+/* MARCO - VIS-35 EMPRESA ACCESSIBILITY */
+
+html body[data-panel="empresa"] #section-configuracoes {
+    --mv54-card: #ffffff;
+    --mv54-surface: #f4f2fa;
+    --mv54-border: #d8d3e4;
+    --mv54-text: #191727;
+    --mv54-muted: #655e76;
+    --mv54-accent: #7134db;
+}
+
+html[data-theme="dark"] body[data-panel="empresa"] #section-configuracoes,
+html body[data-theme="dark"][data-panel="empresa"] #section-configuracoes {
+    --mv54-card: #191927;
+    --mv54-surface: #242235;
+    --mv54-border: #373347;
+    --mv54-text: #f5f3ff;
+    --mv54-muted: #bcb1d1;
+    --mv54-accent: #b794f6;
+}
+
+html:not([data-ei-contrast]) body[data-panel="empresa"]
+#section-configuracoes .ei-a11y-panel {
+    padding: 28px !important;
+    background: var(--ei-card,var(--mv54-card)) !important;
+    border: 1px solid var(--ei-border,var(--mv54-border)) !important;
+    border-radius: 12px !important;
+}
+
+html:not([data-ei-contrast]) body[data-panel="empresa"]
+#section-configuracoes .a11y-heading {
+    padding-bottom: 22px !important;
+    border-bottom: 1px solid var(--ei-border,var(--mv54-border)) !important;
+}
+
+html body[data-panel="empresa"] #section-configuracoes .a11y-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px !important;
+}
+
+html:not([data-ei-contrast]) body[data-panel="empresa"]
+#section-configuracoes .a11y-tile {
+    padding: 18px !important;
+    border: 1px solid var(--ei-border,var(--mv54-border)) !important;
+    border-radius: 14px !important;
+    background: var(--ei-surface,var(--mv54-surface)) !important;
+}
+
+html:not([data-ei-contrast]) body[data-panel="empresa"]
+#section-configuracoes .a11y-tile select,
+html:not([data-ei-contrast]) body[data-panel="empresa"]
+#section-configuracoes #ei-a11y-reset {
+    background: var(--ei-surface,var(--mv54-surface)) !important;
+    border: 1px solid var(--ei-border,var(--mv54-border)) !important;
+    border-radius: 8px !important;
+    color: var(--ei-text,var(--mv54-text)) !important;
+    min-height: 44px;
+    padding: 12px !important;
+}
+
+html:not([data-ei-contrast]) body[data-panel="empresa"]
+#section-configuracoes .a11y-icon {
+    display: grid !important;
+    place-items: center !important;
+    width: 42px !important;
+    height: 42px !important;
+    flex: 0 0 42px !important;
+    border-radius: 12px !important;
+    background: #8b5cf61a !important;
+    color: var(--ei-highlight,var(--mv54-accent)) !important;
+}
+
+html:not([data-ei-contrast]) body[data-panel="empresa"]
+#section-configuracoes .a11y-symbol {
+    color: var(--ei-highlight,var(--mv54-accent)) !important;
+}
+
+html:not([data-ei-contrast]) body[data-panel="empresa"]
+#section-configuracoes .a11y-options {
+    border: 1px solid var(--ei-border,var(--mv54-border)) !important;
+    border-radius: 14px !important;
+    overflow: hidden;
+}
+
+html body[data-panel="empresa"] #section-configuracoes .ei-a11y-check {
+    display: flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+    padding: 15px !important;
+    gap: 12px !important;
+}
+
+html:not([data-ei-contrast]) body[data-panel="empresa"]
+#section-configuracoes .ei-a11y-check + .ei-a11y-check {
+    border-top: 1px solid var(--ei-border,var(--mv54-border)) !important;
+}
+
+html:not([data-ei-contrast]) body[data-panel="empresa"]
+#section-configuracoes .a11y-footer {
+    border-top: 1px solid var(--ei-border,var(--mv54-border)) !important;
+    padding-top: 18px !important;
+}
+
+@media (max-width: 760px) {
+
+    html body[data-panel="empresa"]
+    #section-configuracoes .a11y-grid {
+        grid-template-columns: minmax(0,1fr) !important;
+    }
+
+    html body[data-panel="empresa"]
+    #section-configuracoes .ei-a11y-panel {
+        padding: 16px !important;
+    }
+}
+
+
+/* MARCO - VIS-33 RECOVERY SPACING V2 */
+
+html body #modal-recovery:has(#rec-feedback:not([hidden]):not(:empty)) .modal-auth-footer {
+    padding-top: 16px !important;
+    margin-top: 0 !important;
+}
+
+html body #modal-recovery #rec-feedback:not([hidden]):not(:empty) {
+    margin-bottom: 0 !important;
+}
+
+html body #modal-recovery #rec-feedback.success {
+    color: #86efac;
+}
+
+/* MARCO - VIS-36 EMPTY COMPANY JOBS */
+
+html body #section-vagas .marco-vagas-empty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 300px;
+    padding: 36px 24px;
+    margin: 12px 0;
+    gap: 16px;
+    border: 1px solid var(--border-color, #d8d3e4);
+    border-radius: 18px;
+    background: var(--bg-card, #ffffff);
+    box-sizing: border-box;
+}
+
+html body #section-vagas .marco-vagas-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    background: #8b5cf61a;
+    color: #7134db;
+    font-size: 32px;
+}
+
+html body #section-vagas .marco-vagas-empty h3 {
+    margin: 0;
+    color: var(--text-primary, #191727);
+    font-size: calc(22px * var(--ei-text-scale, 1));
+    font-weight: 700;
+}
+
+html body #section-vagas .marco-vagas-empty p {
+    max-width: 480px;
+    margin: 0;
+    color: var(--text-muted, #655e76);
+    font-size: calc(14px * var(--ei-text-scale, 1));
+    line-height: 1.6;
+}
+
+html body #section-vagas .marco-vagas-empty-action {
+    min-height: 44px;
+    padding: 12px 20px;
+    margin-top: 4px;
+    border-radius: 10px;
+}
+
+html[data-theme="dark"] body #section-vagas .marco-vagas-empty,
+html body[data-theme="dark"] #section-vagas .marco-vagas-empty {
+    background: #1b1a29;
+    border-color: #393349;
+}
+
+html[data-theme="dark"] body #section-vagas .marco-vagas-empty h3,
+html body[data-theme="dark"] #section-vagas .marco-vagas-empty h3 {
+    color: #f5f3ff;
+}
+
+html[data-theme="dark"] body #section-vagas .marco-vagas-empty p,
+html body[data-theme="dark"] #section-vagas .marco-vagas-empty p {
+    color: #bcb4ce;
+}
+
+html[data-theme="dark"] body #section-vagas .marco-vagas-empty-icon,
+html body[data-theme="dark"] #section-vagas .marco-vagas-empty-icon {
+    color: #b794f6;
+}
+
+html body #paginacao-vagas-empresa[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    html body #section-vagas .marco-vagas-empty {
+        padding: 28px 18px;
+        min-height: 280px;
+    }
+
+    html body #section-vagas .marco-vagas-empty h3 {
+        font-size: calc(19px * var(--ei-text-scale, 1));
+    }
+
+    html body #section-vagas .marco-vagas-empty-action {
+        max-width: 100%;
+        white-space: normal;
+    }
+}
+
+@media (forced-colors: active) {
+    html body #section-vagas .marco-vagas-empty {
+        background: Canvas !important;
+        border-color: CanvasText !important;
+    }
+
+    html body #section-vagas .marco-vagas-empty :is(h3,p,i) {
+        color: CanvasText !important;
+    }
+}
