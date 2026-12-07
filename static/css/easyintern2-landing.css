@@ -646,3 +646,25 @@ html[data-theme="light"] .landing-art-dark {
     scroll-padding-top: 130px;
   }
 }
+
+/* MARCO - VIS-27 AUDIENCE NAVIGATION */
+
+.landing-audiences .audience-card.ei-audience-highlight {
+    border-color: var(--ei-primary);
+    box-shadow:
+        0 0 0 2px var(--ei-primary),
+        0 8px 30px #8d43f840;
+}
+
+.landing-links a.ei-audience-active {
+    color: var(--ei-highlight);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-audiences .audience-card {
+        transition: none;
+    }
+}
