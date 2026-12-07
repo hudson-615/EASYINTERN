@@ -411,6 +411,7 @@
             }
 
             renderizarConversas([...conversasCarregadas.values()]);
+            if (!proxima) aquecerPrimeiraConversaV56();
             listaProntaEmpV48 = true;
 
             if (proxima || pagina === 1) {
@@ -640,6 +641,8 @@
 
     // V47.01: short-lived, session-scoped message previews (memory only).
     const cacheV47 = new Map();
+    const consultasMensagensV56 = new Map();
+    let prefetchInicialV56 = null;
     // V53: bounded render cache, only for the same authenticated session.
     const nosV53 = new Map();
     function guardarNosV53(id, painel) {
@@ -680,6 +683,10 @@
         const credencial = credencialV47();
         if (credencial !== donoCacheV47) {
             cacheV47.clear();
+            consultasMensagensV56.clear();
+            prefetchInicialV56 = null;
+            prefetchV47Ativo = false;
+            prefetchV47Ultimo = 0;
             nosV53.clear();
             estadoConversaV47.clear();
             donoCacheV47 = credencial;
@@ -703,36 +710,68 @@
         }});
         while (cacheV47.size > 8) cacheV47.delete(cacheV47.keys().next().value);
     }
-    // V47.02: intent-based prefetch, never creates chats or marks read.
+    // V56: a click adopts the same request already started by pointer/focus prefetch.
+    function consultarMensagensV56(id, credencial = token()) {
+        if (!id || !credencial || credencial !== token())
+            return Promise.reject(new Error("Sessão alterada."));
+        const chave = String(credencial) + ':' + String(id);
+        const existente = consultasMensagensV56.get(chave);
+        if (existente) return existente;
+        const tarefa = api(`/conversas/${id}/mensagens?limite=50`)
+            .then(dados => {
+                if (credencial === token()) gravarCacheV47(id, dados, credencial);
+                return dados;
+            })
+            .finally(() => {
+                if (consultasMensagensV56.get(chave) === tarefa)
+                    consultasMensagensV56.delete(chave);
+            });
+        consultasMensagensV56.set(chave, tarefa);
+        return tarefa;
+    }
+    function aquecerPrimeiraConversaV56() {
+        if (!visivel() || conversa) return;
+        const botao = el("chat-conversas")?.querySelector("button[data-mc-chat-id]");
+        const id = Number(botao?.dataset.mcChatId || 0);
+        const credencial = validarCacheV47();
+        if (!id || !credencial) return;
+        const chave = credencial + ':' + id;
+        if (prefetchInicialV56 === chave || prefetchV47Ativo || lerCacheV47(id)) return;
+        prefetchInicialV56 = chave;
+        setTimeout(() => {
+            if (credencial !== token() || !visivel() || conversa ||
+                !botao?.isConnected || prefetchV47Ativo || lerCacheV47(id)) return;
+            prefetchV47Ativo = true;
+            prefetchV47Ultimo = Date.now();
+            void consultarMensagensV56(id, credencial)
+                .catch(() => {})
+                .finally(() => { prefetchV47Ativo = false; });
+        }, 220);
+    }
+    // V47.02/V56: one speculative request at a time; it is reusable by the opening click.
     let prefetchV47Ativo = false;
     let prefetchV47Ultimo = 0;
     function prepararV47(botao, id) {
         if (!id) return;
         let timer = null;
         const cancelar = () => { clearTimeout(timer); timer = null; };
+        const iniciar = () => {
+            cancelar();
+            if (!botao.isConnected || document.visibilityState !== 'visible' ||
+                !visivel() || prefetchV47Ativo ||
+                String(conversa?.id_chat) === String(id) ||
+                Date.now() - prefetchV47Ultimo < 750 || lerCacheV47(id)) return;
+            const credencial = validarCacheV47();
+            if (!credencial) return;
+            prefetchV47Ativo = true;
+            prefetchV47Ultimo = Date.now();
+            void consultarMensagensV56(id, credencial)
+                .catch(() => {})
+                .finally(() => { prefetchV47Ativo = false; });
+        };
         const agendar = () => {
             cancelar();
-            timer = setTimeout(async () => {
-                timer = null;
-                if (!botao.isConnected || document.visibilityState !== 'visible' ||
-                    !(visivel()) || prefetchV47Ativo ||
-                    String(conversa?.id_chat) === String(id) ||
-                    Date.now() - prefetchV47Ultimo < 2000 || lerCacheV47(id)) return;
-                const credencial = validarCacheV47();
-                if (!credencial) return;
-                const epoca = versao;
-                prefetchV47Ativo = true;
-                prefetchV47Ultimo = Date.now();
-                try {
-                    const dados = await api(`/conversas/${id}/mensagens?limite=50`);
-                    if (epoca === versao && credencial === validarCacheV47() &&
-                        botao.isConnected && document.visibilityState === 'visible') {
-                        gravarCacheV47(id, dados, credencial);
-                    }
-                } catch (_) {
-                    // Speculative request: errors must not affect the open conversation.
-                } finally { prefetchV47Ativo = false; }
-            }, 180);
+            timer = setTimeout(iniciar, 90);
         };
         botao.addEventListener('pointerenter', agendar);
         botao.addEventListener('pointerleave', cancelar);
@@ -742,7 +781,10 @@
     }
 
     window.addEventListener('storage', validarCacheV47);
-    window.addEventListener('pagehide', () => { cacheV47.clear(); nosV53.clear(); estadoConversaV47.clear(); });
+    window.addEventListener('pagehide', () => {
+        cacheV47.clear(); consultasMensagensV56.clear(); prefetchInicialV56 = null;
+        nosV53.clear(); estadoConversaV47.clear();
+    });
 
     async function abrirConversa(item) {
         verificarSessao();
@@ -771,7 +813,7 @@
         window.EasyInternDetalhesV54?.('empresa');
         const historicoV54 = window.EasyInternPrepararHistoricoV54?.('empresa');
         const anexosV54 = window.EasyInternPrepararAnexosV54?.('empresa');
-        const exibirPreviaV54 = Boolean(previa && (!historicoV54 || historicoV54.cache) && (!anexosV54 || (anexosV54.cache && (anexosV54.imagensProntas?.(previa.items) ?? true))));
+        const exibirPreviaV54 = Boolean(previa);
         if (!exibirPreviaV54) {
             el("chat-mensagens").textContent = "Carregando conversa...";
             atualizarControles();
@@ -788,18 +830,13 @@
         void window.EasyInternPerfilEmpresaV54?.();
 
         try {
-            const dados = await api(
-                `/conversas/${item.id_chat}/mensagens?limite=50`
-            );
+            const dados = await consultarMensagensV56(item.id_chat, credencial);
 
-            if (atual !== versao || credencial !== token()) return;
-            if (!exibirPreviaV54) await window.EasyInternAguardarV54?.(historicoV54?.pronta, anexosV54?.pronta, anexosV54?.prepararImagens?.(dados.items));
             if (atual !== versao || credencial !== token()) return;
 
             const novas = unirMensagens([], dados.items);
             const mudou = JSON.stringify(mensagens) !== JSON.stringify(novas);
             mensagens = novas;
-            gravarCacheV47(item.id_chat, dados, credencial);
             if (!exibirPreviaV54 || mudou) {
                 const painel = el("chat-mensagens");
                 const distancia = painel.scrollHeight - painel.clientHeight - painel.scrollTop;
@@ -812,16 +849,25 @@
             anexosV54?.concluir();
             window.EasyInternFinalizarVisualV54?.('empresa');
             if (!exibirPreviaV54) {
+                try {
+                    const preparo = anexosV54?.prepararImagens?.(dados.items);
+                    if (preparo && typeof preparo.catch === "function") void preparo.catch(() => {});
+                } catch (_) {}
                 const painel = el("chat-mensagens");
                 painel.scrollTop = painel.scrollHeight;
                 restaurarPosicaoV47(item.id_chat, painel);
             }
 
+            // The conversation is interactive as soon as its messages are painted.
+            if (atual === versao) {
+                carregandoInicial = false;
+                atualizarControles();
+            }
             el("chat-mais-mensagens").hidden = !dados.tem_mais;
 
-            await registrarLeitura(item.id_chat, dados.ultimo_id);
-
-            if (atual === versao) await carregarConversas();
+            // Read receipts and list refresh are secondary; never hold the composer or first paint.
+            void registrarLeitura(item.id_chat, dados.ultimo_id).catch(() => {});
+            if (atual === versao) void carregarConversas().catch(() => {});
 
         } catch (erro) {
             cacheV47.delete(String(item.id_chat));
