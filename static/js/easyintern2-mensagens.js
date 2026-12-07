@@ -1518,6 +1518,7 @@ function dataUtcV47(valor) {
     window.addEventListener('pagehide', () => { cacheV47.clear(); nosV53.clear(); estadoConversaV47.clear(); });
 
     let aberturaV47 = null;
+    let aberturaCoordenadaV54 = null;
     let previaExibidaV47 = null;
     let recentesV51 = [];
     let maisV51 = false;
@@ -1581,11 +1582,17 @@ function dataUtcV47(valor) {
         selecionarListaV48();
 
         const previa = lerCacheV47(id);
-        previaExibidaV47 = previa ? {versao, items: previa.items || []} : null;
+        window.EasyInternDetalhesV54?.('social');
+        const historicoV54 = window.EasyInternPrepararHistoricoV54?.('social');
+        const anexosV54 = window.EasyInternPrepararAnexosV54?.('social');
+        const exibirPreviaV54 = Boolean(previa && (!historicoV54 || historicoV54.cache) && (!anexosV54 || anexosV54.cache));
+        const coordenadaV54 = {versao, historico: historicoV54, anexos: anexosV54, exibirPrevia: exibirPreviaV54};
+        aberturaCoordenadaV54 = coordenadaV54;
+        previaExibidaV47 = exibirPreviaV54 ? {versao, items: previa.items || []} : null;
         recentesV51 = previa?.items || [];
         maisV51 = Boolean(previa?.tem_mais);
         mensagens.replaceChildren();
-        if (previa) {
+        if (exibirPreviaV54) {
             recuperarNosV53(id, mensagens);
             const existentesV53 = new Map([...mensagens.children].map(no => [no.dataset.id,no]));
             // Reuse only nodes whose content still matches the cached snapshot.
@@ -1597,7 +1604,9 @@ function dataUtcV47(valor) {
             });
             if (window.EasyInternLinhaTempoV51) window.EasyInternLinhaTempoV51(mensagens,desejadosV53);
             else mensagens.replaceChildren(...desejadosV53);
-            window.EasyInternHistoricoV53?.('social');
+            historicoV54?.concluir();
+            anexosV54?.concluir();
+            window.EasyInternFinalizarVisualV54?.('social');
             atualizarSeparadoresSocial();
             sincronizarLeituraSocial(previa);
             mensagens.scrollTop = mensagens.scrollHeight;
@@ -1607,7 +1616,6 @@ function dataUtcV47(valor) {
         }
         mostrarFilaV47();
         aberturaV47 = versao;
-        window.EasyInternHistoricoV53?.('social', !previa);
         try {
             await carregarMensagens(true);
         } catch (erro) {
@@ -1617,6 +1625,9 @@ function dataUtcV47(valor) {
             if (versao === geracao) fecharConversa();
             throw erro;
         } finally {
+            historicoV54?.cancelar();
+            anexosV54?.cancelar();
+            if (aberturaCoordenadaV54 === coordenadaV54) aberturaCoordenadaV54 = null;
             if (aberturaV47 === versao) aberturaV47 = null;
         }
 
@@ -1790,6 +1801,11 @@ function dataUtcV47(valor) {
         if (versao !== geracao || atual?.id_chat !== id || credencial !== credencialV47())
             return;
 
+        const coordenadaV54 = inicial && aberturaCoordenadaV54?.versao === versao ? aberturaCoordenadaV54 : null;
+        if (coordenadaV54 && !coordenadaV54.exibirPrevia) {
+            await window.EasyInternAguardarV54?.(coordenadaV54.historico?.pronta, coordenadaV54.anexos?.pronta);
+            if (versao !== geracao || atual?.id_chat !== id || credencial !== credencialV47()) return;
+        }
         const pertoDoFim = mensagens.scrollHeight - mensagens.scrollTop - mensagens.clientHeight < 100;
 
         const preservarPrevia = inicial && previaExibidaV47?.versao === versao;
@@ -1841,7 +1857,11 @@ function dataUtcV47(valor) {
         }
 
         sincronizarLeituraSocial(dados);
-        if (inicial) window.EasyInternHistoricoV53?.('social');
+        if (coordenadaV54) {
+            coordenadaV54.historico?.concluir();
+            coordenadaV54.anexos?.concluir();
+            window.EasyInternFinalizarVisualV54?.('social');
+        } else if (inicial) window.EasyInternHistoricoV53?.('social');
         mostrarFilaV47();
 
         if (inicial && !preservarPrevia) {

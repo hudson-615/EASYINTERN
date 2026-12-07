@@ -23,6 +23,8 @@
         if (el.textContent !== texto) el.textContent = texto;
     }
 
+    const detalhesV54 = {};
+    window.EasyInternDetalhesV54 = modalidade => detalhesV54[modalidade]?.();
     function montar(painel, social) {
         if (!painel || painel.querySelector('.mc-details')) return;
 
@@ -129,8 +131,8 @@
             const alvo = social ? header : header?.parentElement;
 
             if (alvo) {
-                alvo.dataset.mcInitials =
-                    ativo ? iniciais(participante) : '?';
+                const valor = ativo ? iniciais(participante) : '?';
+                if (alvo.dataset.mcInitials !== valor) alvo.dataset.mcInitials = valor;
             }
 
             if (card) {
@@ -149,10 +151,12 @@
         const observer = new MutationObserver(registros => {
             if (agendado) return;
 
-            const relevante = registros.some(r =>
-                !detalhes.contains(r.target) &&
-                !(card && card.contains(r.target))
-            );
+            const relevante = registros.some(r => {
+                const alvo = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+                return alvo === painel || Boolean(alvo?.closest(
+                    '.sc-list, #chat-conversas, .sc-header, .ei-chat-header, #chat-form'
+                ));
+            });
 
             if (!relevante) return;
 
@@ -172,6 +176,7 @@
             attributeFilter: ['hidden', 'aria-pressed']
         });
 
+        detalhesV54[social ? 'social' : 'empresa'] = atualizar;
         atualizar();
     }
 
@@ -332,10 +337,9 @@
                 window.innerHeight - Math.max(0, topo) - 16
             );
 
-            painel.style.setProperty(
-                '--mc-workspace-height',
-                altura + 'px'
-            );
+            const valor = altura + 'px';
+            if (painel.style.getPropertyValue('--mc-workspace-height') !== valor)
+                painel.style.setProperty('--mc-workspace-height', valor);
         });
     }
 
@@ -352,8 +356,8 @@
 
             if (!horario) return;
 
-            el.dataset.mcOriginalTime = original;
-            el.title = original;
+            if (el.dataset.mcOriginalTime !== original) el.dataset.mcOriginalTime = original;
+            if (el.title !== original) el.title = original;
 
             let texto = el.querySelector('.mc-time-text');
 
@@ -375,20 +379,35 @@
     }
 
     let agendado = false;
-
-    function atualizar() {
+    let geometriaV54 = false;
+    let horariosV54 = false;
+    function agendarV54(geometria, horarios) {
+        geometriaV54 ||= geometria;
+        horariosV54 ||= horarios;
         if (agendado) return;
-
         agendado = true;
-
         requestAnimationFrame(() => {
             agendado = false;
-            ajustarAltura();
-            formatarHorarios();
+            if (geometriaV54) ajustarAltura();
+            if (horariosV54) formatarHorarios();
+            geometriaV54 = horariosV54 = false;
         });
     }
-
-    new MutationObserver(atualizar).observe(secao, {
+    function atualizar() { agendarV54(true, true); }
+    new MutationObserver(registros => {
+        let geometria = false, horarios = false;
+        for (const r of registros) {
+            const alvo = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+            if (!alvo) continue;
+            if (alvo.closest('#chat-mensagens, .sc-messages')) {
+                if (r.type === 'childList') horarios = true;
+            } else if (alvo === secao || alvo.matches('.ei-chat-layout, #em-network-panel, .em-tab') ||
+                (r.type === 'childList' && [...r.addedNodes].some(no => no.nodeType === 1 && (no.matches('.ei-chat-layout, #em-network-panel, #chat-mensagens, .sc-messages') || no.querySelector('.ei-chat-layout, #em-network-panel, #chat-mensagens, .sc-messages'))))) {
+                geometria = true; horarios = true;
+            }
+        }
+        if (geometria || horarios) agendarV54(geometria, horarios);
+    }).observe(secao, {
         childList: true,
         subtree: true,
         attributes: true,
@@ -534,6 +553,11 @@
         social?.querySelector('input')
     );
 
+    const linksV54 = new WeakMap();
+    window.EasyInternLinksV54 = modalidade => {
+        const painel = secao.querySelector(modalidade === 'social' ? '#em-network-panel' : '.ei-chat-layout');
+        linksV54.get(painel)?.();
+    };
     function instalarLinks(painel, seletor) {
         if (!painel) return;
 
@@ -624,6 +648,7 @@
             }
         }
 
+        linksV54.set(painel, atualizar);
         let agendadoV53 = false;
         new MutationObserver(() => {
             if (agendadoV53) return;
@@ -1159,6 +1184,7 @@
         attributeFilter: ['aria-pressed']
     });
 
+    window.EasyInternPerfilEmpresaV54 = atualizar;
     window.addEventListener('storage', atualizar);
     window.addEventListener('pagehide', () => {
         controle?.abort();
@@ -1598,6 +1624,18 @@
         ).forEach(el => aplicar(el, id));
     }
 
+    window.EasyInternFotoSocialV54 = () => {
+        if (sessao !== token()) { limpar(); sessao = token(); }
+        const header = painel.querySelector('.sc-header');
+        const selecionado = painel.querySelector('.sc-contact[aria-pressed="true"]');
+        const id = Number(header?.dataset.mcCandidateId || 0);
+        const registro = fotos.get(id);
+        const seguro = Boolean(sessao && !suspenso && header && !header.hidden && id > 0 &&
+            Number(selecionado?.dataset.mcSocialId) === id && registro?.url && registro.expira > Date.now());
+        aplicar(header, seguro ? id : 0);
+        aplicar(painel.querySelector('.mc-profile-avatar'), seguro ? id : 0);
+        painel.querySelectorAll('.sc-message:not(.minha)').forEach(el => aplicar(el, seguro ? id : 0));
+    };
     function agendar() {
         if (agendado) return;
 
@@ -2329,9 +2367,12 @@
         previewsV47.set(botao, p);
         const chaveDim = base + '/' + id + '/' + item.id_mensagem;
         const dim = dimensoesV53.get(chaveDim);
-        if (dim && dim.sessao === sessao && dim.expira > Date.now()) {
-            botao.style.minHeight = Math.min(dim.altura, matchMedia('(max-width:760px)').matches ? 240 : 320) + 'px';
-        }
+        // Stable thumbnail slot from the first render; full-size viewer unchanged.
+        const alturaV54 = dim && dim.sessao === sessao && dim.expira > Date.now() ? Math.max(96, Math.min(dim.altura, 260)) : 180;
+        botao.classList.add('mc-photo-inline-v47');
+        botao.style.setProperty('height', alturaV54 + 'px', 'important');
+        botao.style.setProperty('width', 'min(260px, 65vw)', 'important');
+        botao.style.setProperty('max-width', '100%', 'important');
         const valido = () => botao.isConnected && previewsV47.get(botao) === p && token() === sessao && form.dataset.mcConversationId === id;
         filaV47.push({botao, preview: p, run: async () => {
             const timeout = setTimeout(() => p.controller.abort(), 15000);
@@ -2358,6 +2399,9 @@
                 const img = new Image();
                 img.alt = 'Imagem enviada na conversa';
                 img.src = p.url;
+                img.style.setProperty('width', '100%', 'important');
+                img.style.setProperty('height', '100%', 'important');
+                img.style.setProperty('max-height', '100%', 'important');
                 await img.decode();
                 if (!valido()) return;
                 if (baixadoV53) guardarV53(blobsV53, chave, blob, sessao);
@@ -2395,7 +2439,7 @@
                     let atual = botao, zoom = 1;
                     const disponiveis = () => Array.from(document.querySelectorAll('.mc-photo-inline-v47')).filter(b => {
                         const q = previewsV47.get(b);
-                        return q && q.url && b.isConnected && q.form === form && q.id === id && q.sessao === sessao;
+                        return q && q.url && b.querySelector('img')?.complete && b.isConnected && q.form === form && q.id === id && q.sessao === sessao;
                     });
                     function render() {
                         if (!valido()) { dialog.close(); return; }
@@ -2458,6 +2502,7 @@
             finally {
                 clearTimeout(timeout);
                 botao.style.removeProperty('min-height');
+                if (!previewProntoV48) { botao.classList.remove('mc-photo-inline-v47'); botao.style.removeProperty('height'); botao.style.removeProperty('width'); botao.style.removeProperty('max-width'); }
                 if ((!valido() || !previewProntoV48) && p.url) {
                     URL.revokeObjectURL(p.url);
                     p.url = null;
@@ -2595,133 +2640,111 @@
         }
     }
 
-    function atualizar(painel, social) {
-        if (!painel) return;
-
-        const form = painel.querySelector(
-            social ? '.em-composer' : '#chat-form'
-        );
-
-        if (!form) return;
-
-        const s = estado(painel);
-
-        const credencial = token();
-        const id = form.dataset.mcConversationId || '';
-
-        const base = social
-            ? '/api/social/chat'
-            : '/api/chat';
-
-        const blocos = [...painel.querySelectorAll(
-            social
-                ? '.sc-message[data-id]'
-                : '.ei-chat-mensagem[data-mc-message-id]'
-        )];
-
-        const chave = id && credencial
-            ? id + ':' + credencial
-            : '';
-
+    function contextoAnexosV54(painel, social, preparando = false) {
+        if (!painel) return null;
+        const form = painel.querySelector(social ? '.em-composer' : '#chat-form');
+        if (!form) return null;
+        const s = estado(painel), credencial = token(), id = form.dataset.mcConversationId || '';
+        const base = social ? '/api/social/chat' : '/api/chat';
+        const chave = id && credencial ? id + ':' + credencial : '';
         if (s.chave !== chave) {
             s.controller?.abort();
-
-            s.chave = chave;
-            s.assinatura = '';
-            s.arquivos = lerV53(metadadosV53, base + '/' + id) || [];
-            s.versao++;
-            s.renderV48 = null;
-
+            s.chave = chave; s.assinatura = ''; s.versao++;
+            s.promessaV54 = null; s.aberturaV54 = null;
+            const cache = chave ? lerV53(metadadosV53, base + '/' + id) : null;
+            s.cacheV54 = cache !== null;
+            s.arquivos = cache || []; s.renderV48 = null;
             painel.querySelector('.mc-shared-files')?.remove();
         }
-
-        if (!chave || form.hidden || painel.hidden)
-            return;
-
-        const assinatura = id + '|' + blocos.map(
-            bloco => bloco.dataset.mcMessageId ||
-                bloco.dataset.id
-        ).join(',');
-
-        if (s.assinatura === assinatura) {
-            const anterior = s.renderV48;
-            const detalhes = painel.querySelector('.mc-details');
-            const area = detalhes?.querySelector('.mc-shared-files') || null;
-            if (anterior && anterior.arquivos === s.arquivos &&
-                anterior.detalhes === detalhes && anterior.area === area &&
-                anterior.blocos.length === blocos.length &&
-                blocos.every((bloco, i) => bloco === anterior.blocos[i] &&
-                    bloco.querySelector('.mc-file-card') === anterior.cards[i])) return;
-            renderizar(painel, form, base, id, blocos, s.arquivos);
-            s.renderV48 = {
-                arquivos: s.arquivos, detalhes,
-                area: detalhes?.querySelector('.mc-shared-files') || null,
-                blocos, cards: blocos.map(bloco => bloco.querySelector('.mc-file-card'))
-            };
-
-            return;
-        }
-
-        s.assinatura = assinatura;
-        // Paint known attachment metadata immediately, then revalidate normally.
-        if (s.arquivos.length) renderizar(painel, form, base, id, blocos, s.arquivos);
-        s.controller?.abort();
-
-        const controller = new AbortController();
-
+        if (!chave || (!preparando && form.hidden) || painel.hidden) return null;
+        const blocos = () => [...painel.querySelectorAll(social ? '.sc-message[data-id]' : '.ei-chat-mensagem[data-mc-message-id]')];
+        const assinatura = () => id + '|' + blocos().map(b => b.dataset.mcMessageId || b.dataset.id).join(',');
+        const valido = () => s.chave === chave && form.dataset.mcConversationId === id && token() === credencial;
+        return {painel, form, s, credencial, id, base, blocos, assinatura, valido};
+    }
+    function pintarAnexosV54(ctx) {
+        if (!ctx.valido() || ctx.s.aberturaV54 || !ctx.s.cacheV54) return;
+        const {painel, form, base, id, s} = ctx, blocos = ctx.blocos();
+        const anterior = s.renderV48, detalhes = painel.querySelector('.mc-details');
+        const area = detalhes?.querySelector('.mc-shared-files') || null;
+        if (anterior && anterior.arquivos === s.arquivos && anterior.detalhes === detalhes && anterior.area === area &&
+            anterior.blocos.length === blocos.length && blocos.every((b,i) => b === anterior.blocos[i] && b.querySelector('.mc-file-card') === anterior.cards[i])) return;
+        renderizar(painel, form, base, id, blocos, s.arquivos);
+        s.renderV48 = {arquivos:s.arquivos, detalhes, area:detalhes?.querySelector('.mc-shared-files') || null,
+            blocos, cards:blocos.map(b=>b.querySelector('.mc-file-card'))};
+    }
+    function consultarAnexosV54(ctx) {
+        const {s, base, id, credencial, painel} = ctx;
+        if (s.promessaV54) return s.promessaV54;
+        const controller = new AbortController(), versao = ++s.versao;
         s.controller = controller;
-
-        const versao = ++s.versao;
-
-        fetch(
-            base + '/conversas/' + id + '/anexos',
-            {
-                cache: 'no-store',
-                signal: controller.signal,
-                headers: {
-                    Authorization: 'Bearer ' + credencial
-                }
-            }
-        )
-        .then(async resposta => {
-            if (!resposta.ok) {
-                if ([401,403,404,409].includes(resposta.status) && token() === credencial && s.versao === versao && form.dataset.mcConversationId === id) {
-                    invalidarV53(base + '/' + id);
-                    s.arquivos = []; s.renderV48 = null;
-                    for (const bloco of blocos) {
-                        const card = bloco.querySelector('.mc-file-card');
-                        if (card) { card.remove(); const texto = bloco.querySelector('div'); if (texto) texto.hidden = false; }
-                    }
-                    limparPreviewsV47();
-                    painel.querySelector('.mc-shared-files')?.remove();
-                }
-                throw new Error('Anexos indisponiveis.');
-            }
-
-            return resposta.json();
-        })
-        .then(dados => {
-            if (s.versao !== versao ||
-                token() !== credencial ||
-                form.dataset.mcConversationId !== id)
-                return;
-
-            s.arquivos = Array.isArray(dados.items)
-                ? dados.items
-                : [];
-            guardarV53(metadadosV53, base + '/' + id, s.arquivos, credencial);
-            // Remove stale cards when the authoritative list no longer contains them.
-            const ids = new Set(s.arquivos.map(a => String(a.id_mensagem)));
-            for (const bloco of blocos) {
+        const valido = () => ctx.valido() && versao === s.versao;
+        const removerObsoletos = () => {
+            const ids = new Set(s.arquivos.map(a=>String(a.id_mensagem)));
+            for (const bloco of ctx.blocos()) {
                 if (ids.has(bloco.dataset.mcMessageId || bloco.dataset.id)) continue;
                 const card = bloco.querySelector('.mc-file-card');
                 if (card) { card.remove(); const texto = bloco.querySelector('div'); if (texto) texto.hidden = false; }
             }
-            agendar();
-        })
-        .catch(() => {
-            // Keep the original text history available.
+            limparPreviewsV47();
+        };
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        const promessa = fetch(base + '/conversas/' + id + '/anexos', {
+            cache:'no-store', signal:controller.signal, headers:{Authorization:'Bearer '+credencial}
+        }).then(async resposta => {
+            if (!valido()) return;
+            if (!resposta.ok) {
+                if ([401,403,404,409].includes(resposta.status)) {
+                    invalidarV53(base + '/' + id);
+                    s.arquivos = []; s.cacheV54 = false; s.renderV48 = null;
+                    removerObsoletos(); painel.querySelector('.mc-shared-files')?.remove();
+                }
+                return;
+            }
+            const dados = await resposta.json();
+            if (!valido()) return;
+            s.arquivos = Array.isArray(dados.items) ? dados.items : [];
+            s.cacheV54 = true;
+            guardarV53(metadadosV53, base + '/' + id, s.arquivos, credencial);
+            removerObsoletos();
+            pintarAnexosV54(ctx);
+        }).catch(()=>{}).finally(()=>{
+            clearTimeout(timeout);
+            if (s.promessaV54 === promessa) {
+                s.promessaV54 = null;
+                if (valido() && !s.aberturaV54) agendar();
+            }
         });
+        s.promessaV54 = promessa;
+        return promessa;
+    }
+    window.EasyInternPrepararAnexosV54 = modalidade => {
+        const social = modalidade === 'social';
+        const ctx = contextoAnexosV54(secao.querySelector(social ? '#em-network-panel' : '.ei-chat-layout'), social, true);
+        if (!ctx) return null;
+        const {s} = ctx, ticket = {};
+        s.aberturaV54 = ticket;
+        const cache = s.cacheV54;
+        const consulta = consultarAnexosV54(ctx);
+        return {cache, pronta: cache ? Promise.resolve() : consulta,
+            concluir() {
+                if (s.aberturaV54 !== ticket) return;
+                s.aberturaV54 = null;
+                if (!ctx.valido()) return;
+                s.assinatura = ctx.assinatura();
+                pintarAnexosV54(ctx);
+            }, cancelar() {
+                if (s.aberturaV54 === ticket) s.aberturaV54 = null;
+            }};
+    };
+    function atualizar(painel, social) {
+        const ctx = contextoAnexosV54(painel, social);
+        if (!ctx || ctx.s.aberturaV54) return;
+        const {s} = ctx, assinatura = ctx.assinatura();
+        pintarAnexosV54(ctx);
+        if (s.assinatura === assinatura || s.promessaV54) return;
+        s.assinatura = assinatura;
+        consultarAnexosV54(ctx);
     }
 
     let agendado = false;
@@ -3359,6 +3382,18 @@
         }
     }
 
+    window.EasyInternFotoEmpresaV54 = () => {
+        if (sessao !== token()) { limpar(); sessao = token(); }
+        const form = painel.querySelector('#chat-form');
+        const selecionada = painel.querySelector('.ei-chat-conversa[aria-pressed="true"]');
+        const id = Number(form?.dataset.mcConversationId || 0);
+        const registro = fotos.get(id);
+        const seguro = Boolean(sessao && !suspenso && id > 0 &&
+            Number(selecionada?.dataset.mcChatId) === id && registro?.url && registro.expira > Date.now());
+        aplicar(painel.querySelector('.ei-chat-header > div:first-child'), seguro ? id : 0);
+        aplicar(painel.querySelector('.mc-profile-avatar'), seguro ? id : 0);
+        painel.querySelectorAll('.ei-chat-mensagem:not(.minha)').forEach(el => aplicar(el, seguro ? id : 0));
+    };
     function agendar() {
         if (agendado || suspenso) return;
 
@@ -3573,3 +3608,10 @@
     document.addEventListener('focusin', agendar); document.addEventListener('focusout', agendar);
     document.addEventListener('visibilitychange', agendar);
 })();
+
+// V54.02: finish cached presentation in the same task as the timeline.
+window.EasyInternFinalizarVisualV54 = modalidade => {
+    window.EasyInternLinksV54?.(modalidade);
+    if (modalidade === 'social') window.EasyInternFotoSocialV54?.();
+    else if (modalidade === 'empresa') window.EasyInternFotoEmpresaV54?.();
+};

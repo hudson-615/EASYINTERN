@@ -138,6 +138,18 @@
         if (estadoConversa.dataset.mcEstadoConversa !== estado)
             estadoConversa.dataset.mcEstadoConversa = estado;
 
+        // V54.04: history follows the same closed-conversation policy as the API.
+        const form = el("chat-form");
+        const indisponivel = conversa.status !== "Aberto" || Boolean(conversa.expirado) || conversa.status_candidatura === "Reprovado";
+        const valorHistorico = String(indisponivel);
+        if (form.dataset.mcHistoricoIndisponivel !== valorHistorico)
+            form.dataset.mcHistoricoIndisponivel = valorHistorico;
+        if (indisponivel) {
+            const painel = el("chat-mensagens");
+            const registros = painel.querySelectorAll('.mc-call-history');
+            registros.forEach(no => no.remove());
+            if (registros.length) window.EasyInternLinhaTempoV51?.(painel);
+        }
         atualizarControles();
     }
 
@@ -756,39 +768,54 @@
 
         atualizarCabecalho();
         selecionarListaV48();
-        if (!previa) {
+        window.EasyInternDetalhesV54?.('empresa');
+        const historicoV54 = window.EasyInternPrepararHistoricoV54?.('empresa');
+        const anexosV54 = window.EasyInternPrepararAnexosV54?.('empresa');
+        const exibirPreviaV54 = Boolean(previa && (!historicoV54 || historicoV54.cache) && (!anexosV54 || anexosV54.cache));
+        if (!exibirPreviaV54) {
             el("chat-mensagens").textContent = "Carregando conversa...";
             atualizarControles();
         } else {
             if (recuperarNosV53(item.id_chat, el("chat-mensagens")))
                 escopoRenderV47 = {sessao:credencial,id:item.id_chat};
             renderizarMensagens();
-            window.EasyInternHistoricoV53?.('empresa');
+            historicoV54?.concluir();
+            anexosV54?.concluir();
+            window.EasyInternFinalizarVisualV54?.('empresa');
             restaurarPosicaoV47(item.id_chat, el("chat-mensagens"));
         }
         aviso();
-        window.EasyInternHistoricoV53?.('empresa', !previa);
+        void window.EasyInternPerfilEmpresaV54?.();
 
         try {
             const dados = await api(
                 `/conversas/${item.id_chat}/mensagens?limite=50`
             );
 
-            if (atual !== versao) return;
+            if (atual !== versao || credencial !== token()) return;
+            if (!exibirPreviaV54) await window.EasyInternAguardarV54?.(historicoV54?.pronta, anexosV54?.pronta);
+            if (atual !== versao || credencial !== token()) return;
 
             const novas = unirMensagens([], dados.items);
             const mudou = JSON.stringify(mensagens) !== JSON.stringify(novas);
             mensagens = novas;
             gravarCacheV47(item.id_chat, dados, credencial);
-            if (!previa || mudou) {
+            if (!exibirPreviaV54 || mudou) {
                 const painel = el("chat-mensagens");
                 const distancia = painel.scrollHeight - painel.clientHeight - painel.scrollTop;
-                renderizarMensagens(!previa || distancia < 100);
-                if (previa && distancia >= 100) painel.scrollTop = Math.max(0, painel.scrollHeight - painel.clientHeight - distancia);
-                else if (!previa) restaurarPosicaoV47(item.id_chat, painel);
+                renderizarMensagens(!exibirPreviaV54 || distancia < 100);
+                if (exibirPreviaV54 && distancia >= 100) painel.scrollTop = Math.max(0, painel.scrollHeight - painel.clientHeight - distancia);
+                else if (!exibirPreviaV54) restaurarPosicaoV47(item.id_chat, painel);
             }
             sincronizarLeituras(dados);
-            window.EasyInternHistoricoV53?.('empresa');
+            historicoV54?.concluir();
+            anexosV54?.concluir();
+            window.EasyInternFinalizarVisualV54?.('empresa');
+            if (!exibirPreviaV54) {
+                const painel = el("chat-mensagens");
+                painel.scrollTop = painel.scrollHeight;
+                restaurarPosicaoV47(item.id_chat, painel);
+            }
 
             el("chat-mais-mensagens").hidden = !dados.tem_mais;
 
@@ -806,6 +833,8 @@
             }
             throw erro;
         } finally {
+            historicoV54?.cancelar();
+            anexosV54?.cancelar();
             if (atual === versao) {
                 carregandoInicial = false;
                 atualizarControles();

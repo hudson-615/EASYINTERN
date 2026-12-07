@@ -8,6 +8,7 @@
     if (!secao) return;
 
     const estados = new Map();
+    const aberturasV54 = new WeakMap();
     const INTERVALO_HISTORICO = 20000;
     const LIMITE_ESTADOS = 20;
 
@@ -169,7 +170,8 @@
         return token() === ctx.credencial &&
             ctx.form.isConnected &&
             ctx.host.isConnected &&
-            Number(ctx.form.dataset.mcConversationId) === ctx.id;
+            Number(ctx.form.dataset.mcConversationId) === ctx.id &&
+            (ctx.modalidade !== 'empresa' || ctx.form.dataset.mcHistoricoIndisponivel !== 'true');
     }
 
     function contexto(modalidade) {
@@ -199,6 +201,10 @@
             !Number.isSafeInteger(id) || id <= 0)
             return null;
 
+        if (!social && form.dataset.mcHistoricoIndisponivel === 'true') {
+            estados.delete(modalidade + ':' + id);
+            return null;
+        }
         return {
             modalidade, id, form, host,
             credencial: token(),
@@ -257,7 +263,7 @@
 
     const assinaturasChamadasV51 = new WeakMap();
     function renderizar(ctx, estado) {
-        if (!contextoValido(ctx)) return;
+        if (!contextoValido(ctx) || aberturasV54.has(ctx.host)) return;
         const host = ctx.host;
         const filhosAntesV51 = [...host.children];
         const pertoFim = host.scrollHeight - host.scrollTop - host.clientHeight < 100;
@@ -285,8 +291,15 @@
         else if (ancora?.isConnected && Number.isFinite(topo)) host.scrollTop += ancora.getBoundingClientRect().top - topo;
     }
 
-    async function carregar(ctx, estado, antigo = false) {
-        if (estado.carregando || Date.now() < (estado.repetirApos || 0)) return;
+    function carregar(ctx, estado, antigo = false) {
+        if (estado.promessaV54) return estado.promessaV54;
+        const p = consultarV54(ctx, estado, antigo);
+        estado.promessaV54 = p;
+        p.finally(() => { if (estado.promessaV54 === p) estado.promessaV54 = null; });
+        return p;
+    }
+    async function consultarV54(ctx, estado, antigo = false) {
+        if (!contextoValido(ctx) || estado.carregando || Date.now() < (estado.repetirApos || 0)) return;
 
         estado.carregando = true;
 
@@ -305,6 +318,11 @@
                 }
             });
 
+            if (token() !== ctx.credencial || sessao !== ctx.credencial || estados.get(estado.chave) !== estado) return;
+            if (ctx.modalidade === 'empresa' && Number(ctx.form.dataset.mcConversationId) === ctx.id && ctx.form.dataset.mcHistoricoIndisponivel === 'true') {
+                estados.delete(estado.chave);
+                return;
+            }
             if (!resposta.ok) {
                 estado.repetirApos = Date.now() + ([401, 403, 404, 409].includes(resposta.status) ? 60000 : 20000);
                 if ([401, 403, 404, 409].includes(resposta.status)) {
@@ -324,7 +342,7 @@
 
             const dados = await resposta.json();
 
-            if (!contextoValido(ctx) || estados.get(estado.chave) !== estado) return;
+            if (token() !== ctx.credencial || sessao !== ctx.credencial || estados.get(estado.chave) !== estado) return;
 
             estado.repetirApos = 0;
             for (const item of dados.items || [])
@@ -344,7 +362,7 @@
         }
     }
 
-    window.EasyInternHistoricoV53 = (modalidade, apenasConsulta = false) => {
+    function obterEstadoV54(modalidade) {
         if (sessao !== token()) { estados.clear(); sessao = token(); }
         const ctx = contexto(modalidade);
         if (!sessao || !ctx || !contextoValido(ctx)) return;
@@ -357,13 +375,54 @@
             }
             estados.set(chave,{chave,items:new Map(),carregando:false,ultimaConsulta:0,inicializado:false});
         }
-        const estado = estados.get(chave);
-        if (!apenasConsulta) renderizar(ctx, estado);
+        return {ctx, estado: estados.get(chave)};
+    }
+    function consultarSeNecessarioV54(ctx, estado) {
+        if (estado.promessaV54) return estado.promessaV54;
         if (!estado.carregando && Date.now() >= (estado.repetirApos || 0) &&
             Date.now()-estado.ultimaConsulta >= INTERVALO_HISTORICO) {
             estado.ultimaConsulta = Date.now();
-            void carregar(ctx, estado);
+            return carregar(ctx, estado);
         }
+        return Promise.resolve();
+    }
+    window.EasyInternHistoricoV53 = (modalidade, apenasConsulta = false) => {
+        const registro = obterEstadoV54(modalidade);
+        if (!registro) return;
+        const {ctx, estado} = registro;
+        if (!apenasConsulta) renderizar(ctx, estado);
+        return consultarSeNecessarioV54(ctx, estado);
+    };
+    // The initial fetch runs concurrently with messages. Only the current opening
+    // may commit its history; regular polling cannot paint a partial timeline.
+    window.EasyInternPrepararHistoricoV54 = modalidade => {
+        const registro = obterEstadoV54(modalidade);
+        if (!registro) return null;
+        const {ctx, estado} = registro;
+        const ticket = {};
+        aberturasV54.set(ctx.host, ticket);
+        const consulta = consultarSeNecessarioV54(ctx, estado);
+        return {
+            pronta: estado.inicializado ? Promise.resolve() : consulta,
+            cache: estado.inicializado,
+            concluir() {
+                if (aberturasV54.get(ctx.host) !== ticket) return;
+                aberturasV54.delete(ctx.host);
+                if (contextoValido(ctx) && estados.get(estado.chave) === estado) renderizar(ctx, estado);
+            },
+            cancelar() {
+                if (aberturasV54.get(ctx.host) === ticket) aberturasV54.delete(ctx.host);
+            }
+        };
+    };
+    window.EasyInternAguardarV54 = async (...consultas) => {
+        let timer;
+        try {
+            await Promise.race([
+                Promise.allSettled(consultas.filter(Boolean)),
+                new Promise(resolve => { timer = setTimeout(resolve, 750); })
+            ]);
+        } finally { clearTimeout(timer); }
     };
     window.addEventListener('pagehide', () => estados.clear());
 
@@ -381,7 +440,7 @@
         for (const modalidade of ['empresa', 'social']) {
             const ctx = contexto(modalidade);
 
-            if (!ctx || !ctx.host.getClientRects().length)
+            if (!ctx || aberturasV54.has(ctx.host) || !ctx.host.getClientRects().length)
                 continue;
 
             const chave = modalidade + ':' + ctx.id;
