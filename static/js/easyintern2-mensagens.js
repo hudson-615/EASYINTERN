@@ -1585,7 +1585,7 @@ function dataUtcV47(valor) {
         window.EasyInternDetalhesV54?.('social');
         const historicoV54 = window.EasyInternPrepararHistoricoV54?.('social');
         const anexosV54 = window.EasyInternPrepararAnexosV54?.('social');
-        const exibirPreviaV54 = Boolean(previa && (!historicoV54 || historicoV54.cache) && (!anexosV54 || anexosV54.cache));
+        const exibirPreviaV54 = Boolean(previa && (!historicoV54 || historicoV54.cache) && (!anexosV54 || (anexosV54.cache && (anexosV54.imagensProntas?.(previa.items) ?? true))));
         const coordenadaV54 = {versao, historico: historicoV54, anexos: anexosV54, exibirPrevia: exibirPreviaV54};
         aberturaCoordenadaV54 = coordenadaV54;
         previaExibidaV47 = exibirPreviaV54 ? {versao, items: previa.items || []} : null;
@@ -1803,7 +1803,7 @@ function dataUtcV47(valor) {
 
         const coordenadaV54 = inicial && aberturaCoordenadaV54?.versao === versao ? aberturaCoordenadaV54 : null;
         if (coordenadaV54 && !coordenadaV54.exibirPrevia) {
-            await window.EasyInternAguardarV54?.(coordenadaV54.historico?.pronta, coordenadaV54.anexos?.pronta);
+            await window.EasyInternAguardarV54?.(coordenadaV54.historico?.pronta, coordenadaV54.anexos?.pronta, coordenadaV54.anexos?.prepararImagens?.(dados.items));
             if (versao !== geracao || atual?.id_chat !== id || credencial !== credencialV47()) return;
         }
         const pertoDoFim = mensagens.scrollHeight - mensagens.scrollTop - mensagens.clientHeight < 100;
